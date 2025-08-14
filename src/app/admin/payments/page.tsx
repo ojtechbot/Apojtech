@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState } from "react";
@@ -38,43 +39,49 @@ export default function AdminPaymentsPage() {
             <CardDescription>A list of all tutorial payment submissions.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Student Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Plan</TableHead>
-                  <TableHead>Transaction ID</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {payments.map((payment) => (
-                  <TableRow key={payment.id}>
-                    <TableCell className="font-medium">{payment.studentName}</TableCell>
-                    <TableCell>{payment.studentEmail}</TableCell>
-                    <TableCell>
-                      <Badge variant={payment.plan === 'Personal' ? "default" : "secondary"}>{payment.plan} Tutorial</Badge>
-                    </TableCell>
-                    <TableCell className="font-mono text-xs">{payment.transactionId}</TableCell>
-                    <TableCell>
-                       <Badge variant={payment.status === 'Confirmed' ? 'default' : 'outline'} className={payment.status === 'Confirmed' ? 'bg-green-500/20 text-green-700' : ''}>
-                          {payment.status === 'Confirmed' ? <CheckCircle className="mr-1.5 h-3 w-3" /> : <Clock className="mr-1.5 h-3 w-3" />}
-                          {payment.status}
-                        </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                       {payment.status === 'Pending' && (
-                         <Button size="sm" onClick={() => handleConfirmPayment(payment.id)}>
-                            Confirm Payment
-                         </Button>
-                       )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            {payments.length > 0 ? (
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Student Name</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Plan</TableHead>
+                    <TableHead>Transaction ID</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {payments.map((payment) => (
+                    <TableRow key={payment.id}>
+                        <TableCell className="font-medium">{payment.studentName}</TableCell>
+                        <TableCell>{payment.studentEmail}</TableCell>
+                        <TableCell>
+                        <Badge variant={payment.plan === 'Personal' ? "default" : "secondary"}>{payment.plan} Tutorial</Badge>
+                        </TableCell>
+                        <TableCell className="font-mono text-xs">{payment.transactionId}</TableCell>
+                        <TableCell>
+                        <Badge variant={payment.status === 'Confirmed' ? 'default' : 'outline'} className={payment.status === 'Confirmed' ? 'bg-green-500/20 text-green-700' : ''}>
+                            {payment.status === 'Confirmed' ? <CheckCircle className="mr-1.5 h-3 w-3" /> : <Clock className="mr-1.5 h-3 w-3" />}
+                            {payment.status}
+                            </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                        {payment.status === 'Pending' && (
+                            <Button size="sm" onClick={() => handleConfirmPayment(payment.id)}>
+                                Confirm Payment
+                            </Button>
+                        )}
+                        </TableCell>
+                    </TableRow>
+                    ))}
+                </TableBody>
+                </Table>
+            ) : (
+                <div className="text-center text-muted-foreground py-12">
+                    No payment submissions yet.
+                </div>
+            )}
           </CardContent>
         </Card>
     </div>

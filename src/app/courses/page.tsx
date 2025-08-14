@@ -3,7 +3,7 @@ import Image from "next/image";
 import { courses } from "@/lib/data";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 
 export default function CoursesPage() {
   return (
@@ -16,40 +16,48 @@ export default function CoursesPage() {
           Browse our catalog of expert-led courses.
         </p>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {courses.map((course) => (
-          <Card key={course.id} className="flex flex-col overflow-hidden group">
-            <div className="relative">
-              <Image
-                src={course.image}
-                alt={course.title}
-                width={400}
-                height={225}
-                className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
-                data-ai-hint="online learning"
-              />
-            </div>
-            <CardHeader>
-              <CardTitle className="font-headline text-lg h-14">{course.title}</CardTitle>
-              <CardDescription className="h-20 overflow-hidden text-ellipsis">{course.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-grow">
-               <div className="text-sm text-muted-foreground flex items-center justify-between">
-                <span>{course.category}</span>
-                <span>{course.duration}</span>
-              </div>
-            </CardContent>
-            <CardFooter>
-              <Link href={`/courses/${course.id}`} passHref className="w-full">
-                <Button className="w-full">
-                  <span>View Course</span>
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
+      {courses.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {courses.map((course) => (
+            <Card key={course.id} className="flex flex-col overflow-hidden group">
+                <div className="relative">
+                <Image
+                    src={course.image}
+                    alt={course.title}
+                    width={400}
+                    height={225}
+                    className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
+                    data-ai-hint="online learning"
+                />
+                </div>
+                <CardHeader>
+                <CardTitle className="font-headline text-lg h-14">{course.title}</CardTitle>
+                <CardDescription className="h-20 overflow-hidden text-ellipsis">{course.description}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow">
+                <div className="text-sm text-muted-foreground flex items-center justify-between">
+                    <span>{course.category}</span>
+                    <span>{course.duration}</span>
+                </div>
+                </CardContent>
+                <CardFooter>
+                <Link href={`/courses/${course.id}`} passHref className="w-full">
+                    <Button className="w-full">
+                    <span>View Course</span>
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                </Link>
+                </CardFooter>
+            </Card>
+            ))}
+        </div>
+      ) : (
+         <Card className="flex flex-col items-center justify-center p-12 text-center border-dashed">
+            <BookOpen className="h-12 w-12 text-muted-foreground mb-4" />
+            <h3 className="text-xl font-semibold">No courses available yet</h3>
+            <p className="text-muted-foreground mt-2">Please check back later for our course catalog.</p>
+        </Card>
+      )}
     </div>
   );
 }

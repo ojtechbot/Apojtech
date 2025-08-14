@@ -1,4 +1,5 @@
 
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -67,9 +68,9 @@ export default function AdminDashboard() {
             <CheckCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+12,234</div>
+            <div className="text-2xl font-bold">{assignments.length}</div>
             <p className="text-xs text-muted-foreground">
-              +19% from last month
+              +0% from last month
             </p>
           </CardContent>
         </Card>
@@ -142,6 +143,7 @@ export default function AdminDashboard() {
                 <CardDescription>Assignments that have been recently submitted.</CardDescription>
             </CardHeader>
             <CardContent>
+                {assignments.length > 0 ? (
                 <ul className="space-y-4">
                     {assignments.slice(0, 4).map(assignment => (
                         <li key={assignment.id} className="flex items-center justify-between">
@@ -156,6 +158,11 @@ export default function AdminDashboard() {
                         </li>
                     ))}
                 </ul>
+                ) : (
+                    <div className="text-center text-muted-foreground py-10">
+                        No assignments submitted yet.
+                    </div>
+                )}
             </CardContent>
         </Card>
       </div>

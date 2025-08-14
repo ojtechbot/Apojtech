@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -11,12 +12,14 @@ import { WelcomeBanner } from "./welcome-banner";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { useAuth } from "@/hooks/use-auth";
 
-const studentCourses = [courses[0], courses[2]];
+// In a real app, this would come from a database based on the logged-in user.
+// For this demo, we'll show the first course if it exists.
+const studentCourses = courses.length > 0 ? [courses[0]] : [];
 
 const quizScoresData = [
-    { name: 'Quiz 1', score: 85 },
-    { name: 'Quiz 2', score: 92 },
-    { name: 'Quiz 3', score: 78 },
+    { name: 'Quiz 1', score: 0 },
+    { name: 'Quiz 2', score: 0 },
+    { name: 'Quiz 3', score: 0 },
 ];
 
 function MyCourses() {
@@ -27,7 +30,7 @@ function MyCourses() {
                 My Courses
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {studentCourses.map((course) => (
+                {studentCourses.length > 0 ? studentCourses.map((course) => (
                     <Card key={course.id} className="flex flex-col overflow-hidden group">
                         <div className="relative">
                             <Image
@@ -51,7 +54,13 @@ function MyCourses() {
                             </Link>
                         </CardFooter>
                     </Card>
-                ))}
+                )) : (
+                     <Card className="h-full flex flex-col items-center justify-center border-dashed">
+                        <CardContent className="text-center p-6">
+                            <p className="text-muted-foreground">You are not enrolled in any courses yet.</p>
+                        </CardContent>
+                    </Card>
+                )}
                  <Link href="/courses" passHref>
                     <Card className="h-full flex flex-col items-center justify-center border-dashed hover:border-primary hover:bg-muted transition-colors">
                         <CardContent className="text-center p-6">
@@ -83,25 +92,31 @@ function StudentAnalytics() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
-                     <ResponsiveContainer width="100%" height={200}>
-                        <PieChart>
-                            <Pie
-                            data={assignmentProgressData.filter(d => d.value > 0)}
-                            cx="50%"
-                            cy="50%"
-                            labelLine={false}
-                            outerRadius={80}
-                            fill="#8884d8"
-                            dataKey="value"
-                            label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                            >
-                            {assignmentProgressData.map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={entry.fill} />
-                            ))}
-                            </Pie>
-                            <Tooltip />
-                        </PieChart>
-                    </ResponsiveContainer>
+                    {assignments.length > 0 ? (
+                        <ResponsiveContainer width="100%" height={200}>
+                            <PieChart>
+                                <Pie
+                                data={assignmentProgressData.filter(d => d.value > 0)}
+                                cx="50%"
+                                cy="50%"
+                                labelLine={false}
+                                outerRadius={80}
+                                fill="#8884d8"
+                                dataKey="value"
+                                label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                                >
+                                {assignmentProgressData.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                                ))}
+                                </Pie>
+                                <Tooltip />
+                            </PieChart>
+                        </ResponsiveContainer>
+                    ) : (
+                         <div className="flex items-center justify-center h-[200px] text-muted-foreground">
+                            No assignment data yet.
+                        </div>
+                    )}
                 </CardContent>
             </Card>
             <Card>
@@ -125,7 +140,6 @@ function StudentAnalytics() {
 }
 
 function Achievements() {
-    const achievements = allAchievements.slice(0, 3); // Show first 3 as an example
     return (
         <div className="col-span-1">
              <h2 className="text-2xl font-bold font-headline mb-4 flex items-center gap-2">
@@ -134,7 +148,7 @@ function Achievements() {
             </h2>
             <Card>
                 <CardContent className="p-6 space-y-4">
-                     {achievements.map((achievement) => (
+                     {allAchievements.length > 0 ? allAchievements.map((achievement) => (
                         <div key={achievement.id} className="flex items-center gap-4">
                             <div className="p-2 bg-secondary/20 rounded-md">
                                 <Award className="h-6 w-6 text-secondary" />
@@ -145,7 +159,11 @@ function Achievements() {
                             </div>
                             <div className="ml-auto font-bold text-primary">+{achievement.points} pts</div>
                         </div>
-                     ))}
+                     )) : (
+                         <div className="flex items-center justify-center h-24 text-muted-foreground">
+                            No achievements yet.
+                        </div>
+                     )}
                 </CardContent>
             </Card>
         </div>

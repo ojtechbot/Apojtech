@@ -1,4 +1,5 @@
 
+
 import Link from "next/link";
 import { assignments } from "@/lib/data";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -40,37 +41,45 @@ export default function AssignmentsPage() {
           View and submit your course assignments.
         </p>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {assignments.map((assignment) => (
-          <Card key={assignment.id} className="flex flex-col">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="font-headline text-lg">{assignment.title}</CardTitle>
-                <Badge className={cn("text-xs", getStatusColor(assignment.status))}>
-                  {getStatusIcon(assignment.status)}
-                  <span className="ml-1.5">{assignment.status}</span>
-                </Badge>
-              </div>
-              <CardDescription>For course: {assignment.courseName}</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-grow">
-               <p className="text-sm text-muted-foreground h-20 overflow-hidden text-ellipsis">{assignment.description}</p>
-            </CardContent>
-            <CardFooter className="flex justify-between items-center">
-                <div className="text-sm text-muted-foreground">
-                    <p>Due: {assignment.dueDate}</p>
-                    {assignment.grade && <p className="font-semibold text-foreground">Grade: {assignment.grade}</p>}
+      {assignments.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {assignments.map((assignment) => (
+            <Card key={assignment.id} className="flex flex-col">
+                <CardHeader>
+                <div className="flex items-center justify-between">
+                    <CardTitle className="font-headline text-lg">{assignment.title}</CardTitle>
+                    <Badge className={cn("text-xs", getStatusColor(assignment.status))}>
+                    {getStatusIcon(assignment.status)}
+                    <span className="ml-1.5">{assignment.status}</span>
+                    </Badge>
                 </div>
-                <Link href={`/assignments/${assignment.id}`} passHref>
-                    <Button variant="secondary" size="sm">
-                    <span>View</span>
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
-                </Link>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
+                <CardDescription>For course: {assignment.courseName}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow">
+                <p className="text-sm text-muted-foreground h-20 overflow-hidden text-ellipsis">{assignment.description}</p>
+                </CardContent>
+                <CardFooter className="flex justify-between items-center">
+                    <div className="text-sm text-muted-foreground">
+                        <p>Due: {assignment.dueDate}</p>
+                        {assignment.grade && <p className="font-semibold text-foreground">Grade: {assignment.grade}</p>}
+                    </div>
+                    <Link href={`/assignments/${assignment.id}`} passHref>
+                        <Button variant="secondary" size="sm">
+                        <span>View</span>
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    </Link>
+                </CardFooter>
+            </Card>
+            ))}
+        </div>
+      ) : (
+        <Card className="flex flex-col items-center justify-center p-12 text-center border-dashed">
+            <FileText className="h-12 w-12 text-muted-foreground mb-4" />
+            <h3 className="text-xl font-semibold">No assignments yet</h3>
+            <p className="text-muted-foreground mt-2">Check back later for new assignments.</p>
+        </Card>
+      )}
     </div>
   );
 }

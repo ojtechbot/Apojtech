@@ -16,11 +16,7 @@ import { courses, assignments } from "@/lib/data";
 
 export default function AdminDashboard() {
 
-  const recentUsers = [
-    { name: "John Doe", email: "john@example.com", status: "Active", date: "2023-10-26" },
-    { name: "Jane Smith", email: "jane@example.com", status: "Inactive", date: "2023-10-25" },
-    { name: "Sam Wilson", email: "sam@example.com", status: "Active", date: "2023-10-24" },
-  ];
+  const recentUsers: any[] = [];
 
   return (
     <div className="flex flex-col gap-8">
@@ -42,9 +38,9 @@ export default function AdminDashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+2,350</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">
-              +180.1% from last month
+              No students have signed up yet.
             </p>
           </CardContent>
         </Card>
@@ -57,8 +53,8 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{courses.length}</div>
-            <p className="text-xs text-muted-foreground">
-              +2 from last month
+             <p className="text-xs text-muted-foreground">
+              {courses.length > 0 ? `${courses.length} course(s) available.` : 'No courses available.'}
             </p>
           </CardContent>
         </Card>
@@ -69,8 +65,8 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{assignments.length}</div>
-            <p className="text-xs text-muted-foreground">
-              +0% from last month
+             <p className="text-xs text-muted-foreground">
+              {assignments.length > 0 ? `Total of ${assignments.length} submission(s).` : 'No submissions yet.'}
             </p>
           </CardContent>
         </Card>
@@ -80,9 +76,9 @@ export default function AdminDashboard() {
             <BarChart3 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+573</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">
-              +201 since last hour
+             Real-time analytics not enabled.
             </p>
           </CardContent>
         </Card>
@@ -95,45 +91,51 @@ export default function AdminDashboard() {
             <CardDescription>An overview of the most recent student sign-ups.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Sign-up Date</TableHead>
-                   <TableHead><span className="sr-only">Actions</span></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {recentUsers.map((user) => (
-                  <TableRow key={user.email}>
-                    <TableCell className="font-medium">{user.name}</TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell>
-                      <Badge variant={user.status === 'Active' ? 'default' : 'secondary'} className={user.status === 'Active' ? 'bg-green-500/20 text-green-700' : ''}>
-                        {user.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{user.date}</TableCell>
-                    <TableCell>
-                       <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                              <span className="sr-only">Open menu</span>
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem>View details</DropdownMenuItem>
-                            <DropdownMenuItem>Assign course</DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+             {recentUsers.length > 0 ? (
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Sign-up Date</TableHead>
+                    <TableHead><span className="sr-only">Actions</span></TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {recentUsers.map((user) => (
+                    <TableRow key={user.email}>
+                        <TableCell className="font-medium">{user.name}</TableCell>
+                        <TableCell>{user.email}</TableCell>
+                        <TableCell>
+                        <Badge variant={user.status === 'Active' ? 'default' : 'secondary'} className={user.status === 'Active' ? 'bg-green-500/20 text-green-700' : ''}>
+                            {user.status}
+                        </Badge>
+                        </TableCell>
+                        <TableCell>{user.date}</TableCell>
+                        <TableCell>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="h-8 w-8 p-0">
+                                <span className="sr-only">Open menu</span>
+                                <MoreVertical className="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem>View details</DropdownMenuItem>
+                                <DropdownMenuItem>Assign course</DropdownMenuItem>
+                            </DropdownMenuContent>
+                            </DropdownMenu>
+                        </TableCell>
+                    </TableRow>
+                    ))}
+                </TableBody>
+                </Table>
+             ) : (
+                <div className="text-center text-muted-foreground py-12">
+                    No students have signed up yet.
+                </div>
+             )}
           </CardContent>
         </Card>
         

@@ -19,7 +19,7 @@ import { usePathname } from "next/navigation";
 
 export function Header() {
   const pathname = usePathname();
-  const hideForRoutes = ["/admin/login", "/signin", "/signup"];
+  const hideForRoutes = ["/admin/login", "/auth"];
   
   if (hideForRoutes.includes(pathname)) {
     return null;
@@ -66,7 +66,7 @@ export function Header() {
             <span>Support</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-           <Link href="/signin">
+           <Link href="/auth">
             <DropdownMenuItem>
               <LogIn className="mr-2 h-4 w-4" />
               <span>Student Sign In</span>

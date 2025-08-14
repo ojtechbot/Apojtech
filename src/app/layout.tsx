@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import type { Metadata } from 'next';
@@ -18,7 +19,7 @@ function AppLayout({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
-  const noLayoutRoutes = ['/admin/login', '/signin', '/signup'];
+  const noLayoutRoutes = ['/admin/login', '/auth'];
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {

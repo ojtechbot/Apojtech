@@ -10,13 +10,13 @@ export default function PlaygroundPage() {
           Code Playground
         </h1>
         <p className="text-muted-foreground">
-          Practice your coding skills in this interactive environment.
+          Practice your coding skills in this interactive, project-based environment.
         </p>
       </div>
       <Card>
         <CardHeader>
-            <CardTitle>JavaScript Editor</CardTitle>
-            <CardDescription>Write and run your JavaScript code below. The output will appear in the console.</CardDescription>
+            <CardTitle>Project Editor</CardTitle>
+            <CardDescription>Create projects, add files, and run your code. Your work can be saved to the cloud.</CardDescription>
         </CardHeader>
         <CardContent>
             <CodeEditor />

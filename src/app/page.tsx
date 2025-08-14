@@ -28,9 +28,9 @@ export default function Dashboard() {
             <BookOpen className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">12</div>
+            <div className="text-2xl font-bold">{courses.length}</div>
             <p className="text-xs text-muted-foreground">
-              +2 from last month
+              Available to enroll
             </p>
           </CardContent>
         </Card>
@@ -116,8 +116,8 @@ export default function Dashboard() {
             <CardContent>
               <ul className="space-y-4">
                 <li className="flex items-center gap-4">
-                  <div className="p-2 bg-accent/20 rounded-full">
-                    <CheckCircle className="h-5 w-5 text-accent" />
+                  <div className="p-2 bg-primary/10 rounded-full">
+                    <CheckCircle className="h-5 w-5 text-primary" />
                   </div>
                   <div>
                     <p className="font-semibold text-foreground">Course Completed</p>
@@ -125,8 +125,8 @@ export default function Dashboard() {
                   </div>
                 </li>
                  <li className="flex items-center gap-4">
-                  <div className="p-2 bg-accent/20 rounded-full">
-                    <CheckCircle className="h-5 w-5 text-accent" />
+                  <div className="p-2 bg-primary/10 rounded-full">
+                    <CheckCircle className="h-5 w-5 text-primary" />
                   </div>
                   <div>
                     <p className="font-semibold text-foreground">Module Finished</p>
@@ -134,8 +134,8 @@ export default function Dashboard() {
                   </div>
                 </li>
                  <li className="flex items-center gap-4">
-                  <div className="p-2 bg-accent/20 rounded-full">
-                    <CheckCircle className="h-5 w-5 text-accent" />
+                  <div className="p-2 bg-primary/10 rounded-full">
+                    <CheckCircle className="h-5 w-5 text-primary" />
                   </div>
                   <div>
                     <p className="font-semibold text-foreground">Quiz Passed</p>

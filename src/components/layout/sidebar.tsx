@@ -17,6 +17,7 @@ import {
   Settings,
   LifeBuoy,
   Code,
+  FileText,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -62,6 +63,18 @@ export function AppSidebar() {
               <Link href="/courses">
                 <BookOpen />
                 <span>Courses</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive("/assignments")}
+              tooltip="Assignments"
+            >
+              <Link href="/assignments">
+                <FileText />
+                <span>Assignments</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

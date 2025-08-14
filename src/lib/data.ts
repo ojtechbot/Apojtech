@@ -1,3 +1,4 @@
+
 export type Course = {
   id: string;
   title: string;
@@ -9,6 +10,16 @@ export type Course = {
   image: string;
   syllabus: string;
   schedule: { day: string; time: string; topic: string }[];
+};
+
+export type Assignment = {
+    id: string;
+    title: string;
+    description: string;
+    courseName: string;
+    dueDate: string;
+    status: "Not Submitted" | "Submitted" | "Graded";
+    grade?: string;
 };
 
 export const courses: Course[] = [
@@ -170,6 +181,38 @@ Learn the principles of graphic design and apply them to real-world projects.
   },
 ];
 
+export const assignments: Assignment[] = [
+    {
+        id: "nextjs-final-project",
+        title: "Next.js Final Project",
+        description: "Build a full-stack application using the concepts learned in the Next.js Fundamentals course. The project should include multiple pages, data fetching, and a form submission.",
+        courseName: "Next.js 14 Fundamentals",
+        dueDate: "2024-09-15",
+        status: "Not Submitted",
+    },
+    {
+        id: "ai-chatbot",
+        title: "Build an AI Chatbot",
+        description: "Create a simple chatbot application that uses an LLM to respond to user queries. The focus is on prompt engineering and state management.",
+        courseName: "AI Integration for Beginners",
+        dueDate: "2024-09-20",
+        status: "Submitted",
+    },
+    {
+        id: "ts-library",
+        title: "TypeScript Utility Library",
+        description: "Develop a small, type-safe utility library using advanced TypeScript features like generics and conditional types. The library should be well-documented.",
+        courseName: "Advanced TypeScript",
+        dueDate: "2024-09-10",
+        status: "Graded",
+        grade: "95/100",
+    },
+];
+
 export function getCourseById(id: string) {
   return courses.find((course) => course.id === id);
+}
+
+export function getAssignmentById(id: string) {
+    return assignments.find((assignment) => assignment.id === id);
 }

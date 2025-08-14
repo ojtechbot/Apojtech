@@ -161,7 +161,7 @@ export function AiTutor() {
                             </CardHeader>
 
                            {view === 'chat' && activeConversation && (
-                             <CardContent className="p-0 flex-1 flex flex-col relative">
+                             <CardContent className="p-0 flex-1 flex flex-col relative overflow-hidden">
                                 <ScrollArea className="flex-1" onScroll={handleScroll} ref={scrollAreaRef}>
                                     <div className="space-y-4 p-4">
                                         {activeConversation.messages.length === 0 && (

@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -15,6 +16,7 @@ import {
   BookOpen,
   Settings,
   LifeBuoy,
+  Code,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -60,6 +62,18 @@ export function AppSidebar() {
               <Link href="/courses">
                 <BookOpen />
                 <span>Courses</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive("/playground")}
+              tooltip="Playground"
+            >
+              <Link href="/playground">
+                <Code />
+                <span>Playground</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

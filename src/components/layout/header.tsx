@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -11,11 +12,19 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SidebarTrigger } from "../ui/sidebar";
-import { LifeBuoy, LogOut, User } from "lucide-react";
+import { LifeBuoy, LogOut, User, LogIn } from "lucide-react";
 import { Logo } from "../icons";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export function Header() {
+  const pathname = usePathname();
+  const hideForRoutes = ["/admin/login", "/signin", "/signup"];
+  
+  if (hideForRoutes.includes(pathname)) {
+    return null;
+  }
+
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
       <SidebarTrigger className="sm:hidden" />
@@ -57,6 +66,18 @@ export function Header() {
             <span>Support</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+           <Link href="/signin">
+            <DropdownMenuItem>
+              <LogIn className="mr-2 h-4 w-4" />
+              <span>Student Sign In</span>
+            </DropdownMenuItem>
+          </Link>
+           <Link href="/admin/login">
+            <DropdownMenuItem>
+              <LogIn className="mr-2 h-4 w-4" />
+              <span>Admin Sign In</span>
+            </DropdownMenuItem>
+          </Link>
           <DropdownMenuItem>
             <LogOut className="mr-2 h-4 w-4" />
             <span>Logout</span>

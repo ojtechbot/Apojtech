@@ -22,6 +22,19 @@ export type Assignment = {
     grade?: string;
 };
 
+export type Question = {
+    text: string;
+    answers: string[];
+    correctAnswer: number;
+};
+
+export type Quiz = {
+    id: string;
+    title: string;
+    courseName: string;
+    questions: Question[];
+}
+
 export const courses: Course[] = [
   {
     id: "nextjs-fundamentals",
@@ -209,10 +222,56 @@ export const assignments: Assignment[] = [
     },
 ];
 
+export const quizzes: Quiz[] = [
+    {
+        id: "nextjs-basics",
+        title: "Next.js Basics Quiz",
+        courseName: "Next.js 14 Fundamentals",
+        questions: [
+            {
+                text: "What is the primary feature of the App Router in Next.js 14?",
+                answers: ["File-based routing", "Component-based routing", "API-only routing", "It does not handle routing"],
+                correctAnswer: 0,
+            },
+            {
+                text: "Which component type is recommended for fetching data in Next.js?",
+                answers: ["Client Components", "Server Components", "Both are equal", "Neither, use API Routes"],
+                correctAnswer: 1,
+            },
+            {
+                text: "How do you create a dynamic route in the App Router?",
+                answers: ["Using `[slug].js`", "Using `(slug).js`", "Using `{slug}.js`", "Using `pages/api/[slug].js`"],
+                correctAnswer: 0,
+            },
+        ],
+    },
+    {
+        id: "ai-fundamentals",
+        title: "AI Fundamentals Quiz",
+        courseName: "AI Integration for Beginners",
+        questions: [
+            {
+                text: "What does LLM stand for?",
+                answers: ["Large Learning Model", "Long Language Model", "Large Language Model", "Low Latency Model"],
+                correctAnswer: 2,
+            },
+            {
+                text: "What is 'prompt engineering'?",
+                answers: ["A type of hardware for AI", "The process of designing effective inputs for an LLM", "A new JavaScript framework", "A database for AI"],
+                correctAnswer: 1,
+            }
+        ],
+    }
+]
+
 export function getCourseById(id: string) {
   return courses.find((course) => course.id === id);
 }
 
 export function getAssignmentById(id: string) {
     return assignments.find((assignment) => assignment.id === id);
+}
+
+export function getQuizById(id: string) {
+    return quizzes.find((quiz) => quiz.id === id);
 }

@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2 } from 'lucide-react';
+import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { auth, db } from '@/lib/firebase';
@@ -11,8 +11,10 @@ import { doc, setDoc, getDoc } from "firebase/firestore";
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { generateReadme } from './actions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import JSZip from 'jszip';
 
 interface ProjectFile {
     name: string;
@@ -31,10 +33,17 @@ export function CodeEditor() {
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
+    
+    // New Project state
     const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
     const [newProjectDescription, setNewProjectDescription] = useState("");
     const [isGeneratingReadme, setIsGeneratingReadme] = useState(false);
 
+    // Rename file state
+    const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
+    const [fileToRenameIndex, setFileToRenameIndex] = useState<number | null>(null);
+    const [newFileName, setNewFileName] = useState("");
+    
     const { toast } = useToast();
 
     useEffect(() => {
@@ -45,6 +54,24 @@ export function CodeEditor() {
                 loadProject(currentUser);
             }
         });
+
+        // Check for shared project in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const sharedProject = urlParams.get('project');
+        if (sharedProject) {
+            try {
+                const decodedProject = atob(sharedProject);
+                const parsedProject = JSON.parse(decodedProject);
+                if (Array.isArray(parsedProject) && parsedProject.length > 0) {
+                    setProjectFiles(parsedProject);
+                    setActiveFileIndex(0);
+                    toast({title: "Project Loaded", description: "A shared project has been loaded."});
+                }
+            } catch (error) {
+                console.error("Failed to load shared project:", error);
+                toast({variant: "destructive", title: "Failed to load shared project."});
+            }
+        }
 
         return () => unsubscribe();
     }, []);
@@ -167,6 +194,62 @@ export function CodeEditor() {
         setProjectFiles(updatedFiles);
     }
 
+    const openRenameModal = (index: number) => {
+        setFileToRenameIndex(index);
+        setNewFileName(projectFiles[index].name);
+        setIsRenameModalOpen(true);
+    };
+
+    const handleRenameFile = () => {
+        if (fileToRenameIndex === null || !newFileName.trim()) return;
+        const updatedFiles = [...projectFiles];
+        updatedFiles[fileToRenameIndex].name = newFileName;
+        setProjectFiles(updatedFiles);
+        setIsRenameModalOpen(false);
+        setFileToRenameIndex(null);
+        setNewFileName("");
+    };
+
+    const handleDeleteFile = (index: number) => {
+        const newFiles = projectFiles.filter((_, i) => i !== index);
+        setProjectFiles(newFiles);
+        if (activeFileIndex >= index) {
+            setActiveFileIndex(Math.max(0, activeFileIndex - 1));
+        }
+    };
+
+    const handleShareProject = () => {
+        try {
+            const projectString = JSON.stringify(projectFiles);
+            const encodedProject = btoa(projectString);
+            const url = new URL(window.location.href);
+            url.searchParams.set('project', encodedProject);
+            navigator.clipboard.writeText(url.toString());
+            toast({title: "Link Copied!", description: "Shareable project link copied to clipboard."});
+        } catch(e) {
+            toast({variant: 'destructive', title: 'Error', description: 'Could not share the project.'})
+        }
+    }
+
+    const handleDownloadProject = async () => {
+        const zip = new JSZip();
+        projectFiles.forEach(file => {
+            zip.file(file.name, file.content);
+        });
+        try {
+            const content = await zip.generateAsync({ type: "blob" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(content);
+            link.download = "playground-project.zip";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            toast({ title: "Project Downloading!" });
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: "Could not create project ZIP." });
+        }
+    }
+
     const activeFile = projectFiles[activeFileIndex];
 
     if (isLoading) {
@@ -188,18 +271,48 @@ export function CodeEditor() {
                     </CardHeader>
                     <CardContent className="p-2">
                         {projectFiles.map((file, index) => (
-                             <Button 
-                                key={index} 
-                                variant={index === activeFileIndex ? "secondary" : "ghost"}
-                                className="w-full justify-start h-8 mb-1"
-                                onClick={() => setActiveFileIndex(index)}
-                             >
-                                {file.name.endsWith('.js') && <FileCode2 className="mr-2 h-4 w-4"/>}
-                                {(file.name.endsWith('.html') || file.name.endsWith('.css')) && <FileCode2 className="mr-2 h-4 w-4"/>}
-                                {file.name.endsWith('.md') && <FileText className="mr-2 h-4 w-4"/>}
-                                {file.name.endsWith('.txt') && <FileText className="mr-2 h-4 w-4"/>}
-                                {file.name}
-                            </Button>
+                             <div key={index} className="flex items-center group">
+                                <Button 
+                                    variant={index === activeFileIndex ? "secondary" : "ghost"}
+                                    className="w-full justify-start h-8 mb-1 flex-1"
+                                    onClick={() => setActiveFileIndex(index)}
+                                >
+                                    {file.name.endsWith('.js') && <FileCode2 className="mr-2 h-4 w-4"/>}
+                                    {(file.name.endsWith('.html') || file.name.endsWith('.css')) && <FileCode2 className="mr-2 h-4 w-4"/>}
+                                    {file.name.endsWith('.md') && <FileText className="mr-2 h-4 w-4"/>}
+                                    {file.name.endsWith('.txt') && <FileText className="mr-2 h-4 w-4"/>}
+                                    <span className="truncate">{file.name}</span>
+                                </Button>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 opacity-50 group-hover:opacity-100">
+                                            <MoreVertical className="h-4 w-4" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent>
+                                        <DropdownMenuItem onClick={() => openRenameModal(index)}>
+                                            <FilePenLine className="mr-2 h-4 w-4"/> Rename
+                                        </DropdownMenuItem>
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="ghost" className="w-full justify-start h-auto font-normal text-destructive hover:text-destructive px-2 py-1.5 text-sm relative select-none items-center rounded-sm">
+                                                    <Trash2 className="mr-2 h-4 w-4"/> Delete
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                    <AlertDialogDescription>This action cannot be undone. This will permanently delete the file "{file.name}".</AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleDeleteFile(index)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </div>
                         ))}
                          <DropdownMenu>
                             <DropdownMenuTrigger asChild>
@@ -217,6 +330,12 @@ export function CodeEditor() {
             </div>
             <div className="lg:col-span-3 flex flex-col gap-2">
                  <div className="flex justify-end gap-2">
+                    <Button onClick={handleShareProject} size="sm" variant="outline">
+                        <Share2 className="mr-2 h-4 w-4" /> Share
+                    </Button>
+                    <Button onClick={handleDownloadProject} size="sm" variant="outline">
+                        <Download className="mr-2 h-4 w-4" /> Download
+                    </Button>
                     <Button onClick={saveProject} size="sm" variant="outline" disabled={isSaving || !user}>
                         {isSaving ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                         {isSaving ? 'Saving...' : 'Save Project'}
@@ -230,7 +349,7 @@ export function CodeEditor() {
                     value={activeFile?.content || ""}
                     onChange={(e) => handleCodeChange(e.target.value)}
                     className="font-code h-80 rounded-md border bg-muted/50 p-4 text-sm flex-grow"
-                    placeholder="Write your code here..."
+                    placeholder={!user ? "Please sign in to start coding." : "Write your code here..."}
                     disabled={!user || !activeFile}
                 />
             </div>
@@ -256,6 +375,7 @@ export function CodeEditor() {
         </div>
         {!user && <p className="text-xs text-muted-foreground text-center mt-2">Please sign in to save and load your projects.</p>}
 
+        {/* New Project Dialog */}
         <Dialog open={isNewProjectModalOpen} onOpenChange={setIsNewProjectModalOpen}>
             <DialogContent>
                 <DialogHeader>
@@ -274,6 +394,23 @@ export function CodeEditor() {
                         {isGeneratingReadme && <Loader className="mr-2 h-4 w-4 animate-spin"/>}
                         {isGeneratingReadme ? 'Generating...' : 'Create Project'}
                     </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+
+         {/* Rename File Dialog */}
+        <Dialog open={isRenameModalOpen} onOpenChange={setIsRenameModalOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Rename File</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-2">
+                    <Label htmlFor="new-file-name">New file name</Label>
+                    <Input id="new-file-name" value={newFileName} onChange={e => setNewFileName(e.target.value)} />
+                </div>
+                <DialogFooter>
+                    <Button variant="ghost" onClick={() => setIsRenameModalOpen(false)}>Cancel</Button>
+                    <Button onClick={handleRenameFile}>Rename</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

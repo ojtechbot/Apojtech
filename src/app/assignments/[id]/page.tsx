@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { getAssignmentById } from "@/lib/data";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,8 +16,10 @@ import type { GradeAssignmentOutput } from "@/ai/flows/grade-assignment-flow";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 
-export default function AssignmentPage({ params }: { params: { id: string } }) {
-  const assignment = getAssignmentById(params.id);
+export default function AssignmentPage() {
+  const params = useParams();
+  const id = params.id as string;
+  const assignment = getAssignmentById(id);
   const [submission, setSubmission] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [gradingResult, setGradingResult] = useState<GradeAssignmentOutput | null>(null);

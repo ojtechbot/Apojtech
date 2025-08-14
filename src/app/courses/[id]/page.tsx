@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { getCourseById } from "@/lib/data";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import Image from "next/image";
 import {
   Card,
@@ -17,12 +17,10 @@ import { CourseContent } from "./course-content";
 import { SyllabusSummarizer } from "./syllabus-summarizer";
 import { Button } from "@/components/ui/button";
 
-export default function CourseDetailPage({
-  params,
-}: {
-  params: { id: string };
-}) {
-  const course = getCourseById(params.id);
+export default function CourseDetailPage() {
+  const params = useParams();
+  const id = params.id as string;
+  const course = getCourseById(id);
   const [isCompleted, setIsCompleted] = useState(false);
 
   if (!course) {

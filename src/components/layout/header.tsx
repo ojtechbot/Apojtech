@@ -12,26 +12,54 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SidebarTrigger } from "../ui/sidebar";
-import { LifeBuoy, LogOut, User, LogIn } from "lucide-react";
+import { LifeBuoy, LogOut, User, LogIn, Crown } from "lucide-react";
 import { Logo } from "../icons";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
+import { useRouter } from "next/navigation";
+import { toast } from "@/hooks/use-toast";
 
 export function Header() {
-  const pathname = usePathname();
-  const hideForRoutes = ["/admin/login", "/auth"];
-  
-  if (hideForRoutes.includes(pathname)) {
-    return null;
+  const { user, loading, logout } = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast({
+        title: "Logged Out",
+        description: "You have been successfully logged out.",
+      });
+      router.push("/auth");
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Logout Failed",
+        description: error.message || "An unknown error occurred.",
+      });
+    }
+  };
+
+  const getFallback = () => {
+    if (!user) return 'U';
+    if (user.displayName) {
+        return user.displayName.charAt(0).toUpperCase();
+    }
+    if (user.email) {
+        return user.email.charAt(0).toUpperCase();
+    }
+    return 'U';
   }
+
+  const isAdmin = user && user.email === "aziptechinc@gmail.com";
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
       <SidebarTrigger className="sm:hidden" />
       <div className="flex items-center gap-2 md:hidden">
         <Link href="/">
-            <Logo className="h-7 w-7 text-primary" />
-            <span className="sr-only">APOJ LMS Lite</span>
+          <Logo className="h-7 w-7 text-primary" />
+          <span className="sr-only">APOJ LMS Lite</span>
         </Link>
       </div>
 
@@ -44,44 +72,54 @@ export function Header() {
             variant="outline"
             size="icon"
             className="overflow-hidden rounded-full"
+            disabled={loading}
           >
             <Avatar>
-              <AvatarImage
-                src="https://i.pravatar.cc/150?u=a042581f4e29026704d"
-                alt="User"
-              />
-              <AvatarFallback>AD</AvatarFallback>
+              {user && <AvatarImage src={user.photoURL || ""} alt={user.displayName || "User"} />}
+              <AvatarFallback>{loading ? '' : getFallback()}</AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Admin</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>
-            <User className="mr-2 h-4 w-4" />
-            <span>Profile</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <LifeBuoy className="mr-2 h-4 w-4" />
-            <span>Support</span>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-           <Link href="/auth">
-            <DropdownMenuItem>
-              <LogIn className="mr-2 h-4 w-4" />
-              <span>Student Sign In</span>
-            </DropdownMenuItem>
-          </Link>
-           <Link href="/admin/login">
-            <DropdownMenuItem>
-              <LogIn className="mr-2 h-4 w-4" />
-              <span>Admin Sign In</span>
-            </DropdownMenuItem>
-          </Link>
-          <DropdownMenuItem>
-            <LogOut className="mr-2 h-4 w-4" />
-            <span>Logout</span>
-          </DropdownMenuItem>
+          {user ? (
+            <>
+              <DropdownMenuLabel>
+                {isAdmin && <span className="text-xs text-amber-500 font-bold flex items-center gap-1 mb-1"><Crown size={14}/>Admin</span>}
+                {user.displayName || user.email}
+                </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>
+                <User className="mr-2 h-4 w-4" />
+                <span>Profile</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <LifeBuoy className="mr-2 h-4 w-4" />
+                <span>Support</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Logout</span>
+              </DropdownMenuItem>
+            </>
+          ) : (
+            <>
+              <DropdownMenuLabel>Guest</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <Link href="/auth">
+                <DropdownMenuItem>
+                  <LogIn className="mr-2 h-4 w-4" />
+                  <span>Student Sign In</span>
+                </DropdownMenuItem>
+              </Link>
+              <Link href="/admin/login">
+                <DropdownMenuItem>
+                  <LogIn className="mr-2 h-4 w-4" />
+                  <span>Admin Sign In</span>
+                </DropdownMenuItem>
+              </Link>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </header>

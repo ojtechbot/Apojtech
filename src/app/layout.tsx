@@ -8,9 +8,9 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/layout/sidebar';
 import { Header } from '@/components/layout/header';
 import { Toaster } from '@/components/ui/toaster';
-import { AppPreloader } from '@/components/layout/preloader';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { AuthProvider } from '@/hooks/use-auth';
 
 // This is a client component
 function AppLayout({
@@ -30,7 +30,6 @@ function AppLayout({
   if (!isClient) {
     return (
       <body className="font-body antialiased">
-        <AppPreloader />
       </body>
     );
   }
@@ -84,7 +83,9 @@ export default function RootLayout({
           rel="stylesheet"
         ></link>
       </head>
-      <AppLayout>{children}</AppLayout>
+      <AuthProvider>
+        <AppLayout>{children}</AppLayout>
+      </AuthProvider>
     </html>
   );
 }

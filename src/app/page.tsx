@@ -1,12 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, Users, CheckCircle, BarChart3 } from "lucide-react";
+import { BookOpen, Users, CheckCircle, Award, Star } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import { courses } from "@/lib/data";
+import { courses, achievements } from "@/lib/data";
 
 export default function Dashboard() {
   const firstCourse = courses[0];
+  const totalPoints = achievements.reduce((sum, ach) => sum + ach.points, 0);
 
   return (
     <div className="flex flex-col gap-8">
@@ -23,54 +24,54 @@ export default function Dashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Total Courses
+              Enrolled Courses
             </CardTitle>
             <BookOpen className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{courses.length}</div>
+            <div className="text-2xl font-bold">3</div>
             <p className="text-xs text-muted-foreground">
-              Available to enroll
+              out of {courses.length} available
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Active Students
-            </CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+2,350</div>
-            <p className="text-xs text-muted-foreground">
-              +180.1% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Completion Rate
+              Completed Courses
             </CardTitle>
             <CheckCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">73.4%</div>
+            <div className="text-2xl font-bold">1</div>
             <p className="text-xs text-muted-foreground">
-              +5.2% from last month
+              Great progress!
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Your Progress</CardTitle>
-            <BarChart3 className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">
+              Points Earned
+            </CardTitle>
+            <Star className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">5 Courses</div>
+            <div className="text-2xl font-bold">{totalPoints}</div>
             <p className="text-xs text-muted-foreground">
-              2 completed, 3 in progress
+              Keep it up!
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Badges Unlocked</CardTitle>
+            <Award className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{achievements.length}</div>
+            <p className="text-xs text-muted-foreground">
+              View your collection
             </p>
           </CardContent>
         </Card>
@@ -115,33 +116,17 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <ul className="space-y-4">
-                <li className="flex items-center gap-4">
-                  <div className="p-2 bg-primary/10 rounded-full">
-                    <CheckCircle className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-foreground">Course Completed</p>
-                    <p className="text-sm text-muted-foreground">Introduction to AI</p>
-                  </div>
-                </li>
-                 <li className="flex items-center gap-4">
-                  <div className="p-2 bg-primary/10 rounded-full">
-                    <CheckCircle className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-foreground">Module Finished</p>
-                    <p className="text-sm text-muted-foreground">Data Structures - Chapter 3</p>
-                  </div>
-                </li>
-                 <li className="flex items-center gap-4">
-                  <div className="p-2 bg-primary/10 rounded-full">
-                    <CheckCircle className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-foreground">Quiz Passed</p>
-                    <p className="text-sm text-muted-foreground">Web Development Basics Quiz</p>
-                  </div>
-                </li>
+                {achievements.slice(0,3).map((achievement) => (
+                    <li key={achievement.id} className="flex items-center gap-4">
+                        <div className="p-2 bg-primary/10 rounded-full">
+                            <Award className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                            <p className="font-semibold text-foreground">{achievement.title}</p>
+                            <p className="text-sm text-muted-foreground">{achievement.description}</p>
+                        </div>
+                    </li>
+                ))}
               </ul>
             </CardContent>
           </Card>

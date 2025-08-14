@@ -33,7 +33,16 @@ export type Quiz = {
     title: string;
     courseName: string;
     questions: Question[];
-}
+};
+
+export type Achievement = {
+    id: string;
+    title: string;
+    description: string;
+    icon: React.ComponentType<{ className?: string }>;
+    points: number;
+};
+
 
 export const courses: Course[] = [
   {
@@ -262,7 +271,35 @@ export const quizzes: Quiz[] = [
             }
         ],
     }
+];
+
+export const achievements = [
+    {
+        id: "first-quiz",
+        title: "Quiz Novice",
+        description: "Completed your first quiz.",
+        points: 10,
+    },
+    {
+        id: "perfect-score",
+        title: "Perfectionist",
+        description: "Achieved a perfect score on a quiz.",
+        points: 50,
+    },
+    {
+        id: "first-code-save",
+        title: "Code Saver",
+        description: "Saved your first snippet in the Playground.",
+        points: 20,
+    },
+     {
+        id: "course-complete",
+        title: "Graduate",
+        description: "Completed your first course.",
+        points: 100,
+    }
 ]
+
 
 export function getCourseById(id: string) {
   return courses.find((course) => course.id === id);

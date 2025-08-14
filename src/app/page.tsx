@@ -1,115 +1,181 @@
 
+"use client";
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Search, Star, ArrowRight } from "lucide-react";
+import { ArrowRight, Award, BookOpen, CheckCircle, PieChart as PieChartIcon } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { courses, testimonials } from "@/lib/data";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { courses, achievements } from "@/lib/data";
 import { WelcomeBanner } from "./welcome-banner";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { useAuth } from "@/hooks/use-auth";
 
+const studentCourses = courses.slice(0, 2);
 
-function LatestCourses() {
-    const latestCourses = courses.slice(0, 3);
+const assignmentProgressData = [
+  { name: 'Completed', value: 1, fill: 'hsl(var(--primary))' },
+  { name: 'In Progress', value: 1, fill: 'hsl(var(--secondary))' },
+  { name: 'Not Started', value: 1, fill: 'hsl(var(--muted))' },
+];
+
+const quizScoresData = [
+    { name: 'Quiz 1', score: 85 },
+    { name: 'Quiz 2', score: 92 },
+    { name: 'Quiz 3', score: 78 },
+];
+
+function MyCourses() {
     return (
-        <div>
-            <h2 className="text-2xl font-bold font-headline mb-6">Latest Courses</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {latestCourses.map((course) => (
-                <Card key={course.id} className="flex flex-col overflow-hidden group">
-                    <div className="relative">
-                    <Image
-                        src={course.image}
-                        alt={course.title}
-                        width={400}
-                        height={225}
-                        className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
-                        data-ai-hint="online learning"
-                    />
-                    </div>
-                    <CardHeader>
-                    <CardTitle className="font-headline text-lg h-14">{course.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex-grow">
-                    <div className="text-sm text-muted-foreground flex items-center justify-between">
-                        <span>{course.category}</span>
-                        <span>{course.duration}</span>
-                    </div>
-                    </CardContent>
-                    <CardFooter>
-                    <Link href={`/courses/${course.id}`} passHref className="w-full">
-                        <Button className="w-full">
-                        <span>View Course</span>
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                        </Button>
-                    </Link>
-                    </CardFooter>
-                </Card>
+        <div className="col-span-1 lg:col-span-2">
+            <h2 className="text-2xl font-bold font-headline mb-4 flex items-center gap-2">
+                <BookOpen />
+                My Courses
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {studentCourses.map((course) => (
+                    <Card key={course.id} className="flex flex-col overflow-hidden group">
+                        <div className="relative">
+                            <Image
+                                src={course.image}
+                                alt={course.title}
+                                width={400}
+                                height={225}
+                                className="w-full h-32 object-cover transition-transform duration-300 group-hover:scale-105"
+                                data-ai-hint="online learning"
+                            />
+                        </div>
+                        <CardHeader>
+                            <CardTitle className="font-headline text-lg h-14">{course.title}</CardTitle>
+                        </CardHeader>
+                        <CardFooter>
+                            <Link href={`/courses/${course.id}`} passHref className="w-full">
+                                <Button className="w-full" variant="secondary">
+                                    <span>Continue Learning</span>
+                                    <ArrowRight className="ml-2 h-4 w-4" />
+                                </Button>
+                            </Link>
+                        </CardFooter>
+                    </Card>
                 ))}
+                 <Link href="/courses" passHref>
+                    <Card className="h-full flex flex-col items-center justify-center border-dashed hover:border-primary hover:bg-muted transition-colors">
+                        <CardContent className="text-center p-6">
+                            <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-2"/>
+                            <p className="font-semibold text-foreground">Browse All Courses</p>
+                            <p className="text-sm text-muted-foreground">Find your next challenge.</p>
+                        </CardContent>
+                    </Card>
+                </Link>
             </div>
         </div>
     )
 }
 
-function StudentTestimonials() {
+function StudentAnalytics() {
     return (
-        <div className="py-12">
-            <h2 className="text-2xl font-bold font-headline text-center mb-8">What Students Are Saying</h2>
-            <Carousel
-                opts={{
-                align: "start",
-                loop: true,
-                }}
-                className="w-full max-w-xs sm:max-w-xl md:max-w-2xl lg:max-w-4xl xl:max-w-6xl mx-auto"
-            >
-                <CarouselContent>
-                {testimonials.map((testimonial) => (
-                    <CarouselItem key={testimonial.id} className="md:basis-1/2 lg:basis-1/3">
-                    <div className="p-1 h-full">
-                        <Card className="h-full flex flex-col">
-                            <CardHeader className="flex-row items-center gap-4">
-                                <Avatar className="h-12 w-12">
-                                    <AvatarImage src={testimonial.avatar} />
-                                    <AvatarFallback>{testimonial.name.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <div>
-                                    <CardTitle className="text-base font-semibold">{testimonial.name}</CardTitle>
-                                    <CardDescription>on {testimonial.course}</CardDescription>
-                                </div>
-                            </CardHeader>
-                            <CardContent className="flex-grow">
-                                <p className="text-muted-foreground italic">"{testimonial.content}"</p>
-                            </CardContent>
-                            <CardFooter>
-                                <div className="flex text-yellow-400">
-                                    <Star className="h-5 w-5 fill-current" />
-                                    <Star className="h-5 w-5 fill-current" />
-                                    <Star className="h-5 w-5 fill-current" />
-                                    <Star className="h-5 w-5 fill-current" />
-                                    <Star className="h-5 w-5 fill-current" />
-                                </div>
-                            </CardFooter>
-                        </Card>
-                    </div>
-                    </CarouselItem>
-                ))}
-                </CarouselContent>
-                <CarouselPrevious className="ml-12" />
-                <CarouselNext className="mr-12" />
-            </Carousel>
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 font-headline">
+                       <PieChartIcon />
+                        Assignment Status
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                     <ResponsiveContainer width="100%" height={200}>
+                        <PieChart>
+                            <Pie
+                            data={assignmentProgressData}
+                            cx="50%"
+                            cy="50%"
+                            labelLine={false}
+                            outerRadius={80}
+                            fill="#8884d8"
+                            dataKey="value"
+                            label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                            >
+                            {assignmentProgressData.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={entry.fill} />
+                            ))}
+                            </Pie>
+                            <Tooltip />
+                        </PieChart>
+                    </ResponsiveContainer>
+                </CardContent>
+            </Card>
+            <Card>
+                 <CardHeader>
+                    <CardTitle className="font-headline">Recent Quiz Scores</CardTitle>
+                </CardHeader>
+                 <CardContent>
+                    <ResponsiveContainer width="100%" height={200}>
+                        <BarChart data={quizScoresData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="name" />
+                            <YAxis />
+                            <Tooltip />
+                            <Bar dataKey="score" fill="hsl(var(--primary))" />
+                        </BarChart>
+                    </ResponsiveContainer>
+                </CardContent>
+            </Card>
         </div>
-    );
+    )
 }
 
+function Achievements() {
+    return (
+        <div className="col-span-1">
+             <h2 className="text-2xl font-bold font-headline mb-4 flex items-center gap-2">
+                <Award />
+                Achievements
+            </h2>
+            <Card>
+                <CardContent className="p-6 space-y-4">
+                     {achievements.map((achievement) => (
+                        <div key={achievement.id} className="flex items-center gap-4">
+                            <div className="p-2 bg-secondary/20 rounded-md">
+                                <Award className="h-6 w-6 text-secondary" />
+                            </div>
+                            <div>
+                                <p className="font-semibold">{achievement.title}</p>
+                                <p className="text-sm text-muted-foreground">{achievement.description}</p>
+                            </div>
+                            <div className="ml-auto font-bold text-primary">+{achievement.points} pts</div>
+                        </div>
+                     ))}
+                </CardContent>
+            </Card>
+        </div>
+    )
+}
+
+
 export default function Dashboard() {
+  const { user } = useAuth();
+  
+  if (!user) {
+      return (
+           <div className="flex flex-col gap-12">
+             <WelcomeBanner />
+            <p>Please <Link href="/auth" className="underline text-primary">sign in</Link> to see your dashboard.</p>
+           </div>
+      )
+  }
 
   return (
     <div className="flex flex-col gap-12">
       <WelcomeBanner />
-      <LatestCourses />
-      <StudentTestimonials />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-8">
+            <MyCourses />
+            <StudentAnalytics />
+        </div>
+        <div className="lg:col-span-1">
+            <Achievements />
+        </div>
+      </div>
     </div>
   );
 }

@@ -22,6 +22,7 @@ import {
   MessageSquare,
   Award,
   Send,
+  Home,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -51,11 +52,11 @@ export function AppSidebar() {
             <SidebarMenuButton
               asChild
               isActive={isActive("/")}
-              tooltip="Dashboard"
+              tooltip="Home"
             >
               <Link href="/">
-                <LayoutDashboard />
-                <span>Dashboard</span>
+                <Home />
+                <span>Home</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

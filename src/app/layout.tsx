@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import type { Metadata } from 'next';
@@ -52,6 +50,7 @@ function AppLayout({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
+  const { loading } = useAuth();
   const noLayoutRoutes = ['/admin/login', '/auth'];
   const isAdminRoute = pathname.startsWith('/admin') && !noLayoutRoutes.includes(pathname);
   const [isClient, setIsClient] = useState(false);
@@ -60,10 +59,18 @@ function AppLayout({
     setIsClient(true);
   }, []);
 
-
   if (!isClient) {
     return (
       <body className="font-body antialiased">
+         <AppPreloader />
+      </body>
+    );
+  }
+
+  if (loading) {
+    return (
+      <body className="font-body antialiased">
+         <AppPreloader />
       </body>
     );
   }

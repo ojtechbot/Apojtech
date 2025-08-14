@@ -1,10 +1,8 @@
-
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { onAuthStateChanged, User, signOut } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { AppPreloader } from '@/components/layout/preloader';
 
 interface AuthContextType {
   user: User | null;
@@ -33,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={value}>
-      {loading ? <AppPreloader /> : children}
+      {children}
     </AuthContext.Provider>
   );
 }

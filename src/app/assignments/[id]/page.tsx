@@ -135,7 +135,7 @@ export default function AssignmentPage({ params }: { params: { id: string } }) {
         <Card className="self-start">
             <CardHeader>
                 <CardTitle>Submit Your Work</CardTitle>
-                <CardDescription>Paste your code or text submission into the box below.</CardDescription>
+                <CardDescription>Paste your HTML, CSS, and JS code into the box below.</CardDescription>
             </CardHeader>
             <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -145,8 +145,17 @@ export default function AssignmentPage({ params }: { params: { id: string } }) {
                             id="submission" 
                             value={submission} 
                             onChange={(e) => setSubmission(e.target.value)} 
-                            placeholder="Paste your assignment content here..."
-                            className="min-h-[250px] font-code"
+                            placeholder="/* Paste your HTML, CSS, and JS code here. For example: */
+
+// FILE: index.html
+// <h1>Hello</h1>
+
+// FILE: style.css
+// h1 { color: blue; }
+
+// FILE: script.js
+// console.log('Hello from script');"
+                            className="min-h-[350px] font-code"
                         />
                      </div>
                      <Button type="submit" className="w-full" disabled={isSubmitting || !submission}>

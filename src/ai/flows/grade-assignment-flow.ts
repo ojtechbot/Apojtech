@@ -15,7 +15,7 @@ const GradeAssignmentInputSchema = z.object({
   assignmentDescription: z
     .string()
     .describe('The detailed description or requirements of the assignment.'),
-  studentSubmission: z.string().describe("The student's submission content."),
+  studentSubmission: z.string().describe("The student's submission content, which may include code from multiple files (e.g., HTML, CSS, JS)."),
 });
 export type GradeAssignmentInput = z.infer<typeof GradeAssignmentInputSchema>;
 
@@ -45,7 +45,7 @@ const prompt = ai.definePrompt({
   output: {schema: GradeAssignmentOutputSchema},
   prompt: `You are an expert Teaching Assistant responsible for grading student assignments.
 
-Analyze the student's submission based on the assignment requirements and provide a fair grade and constructive feedback.
+Analyze the student's submission based on the assignment requirements and provide a fair grade and constructive feedback. The submission may contain code from multiple files (HTML, CSS, JavaScript).
 
 Assignment Title: {{{assignmentTitle}}}
 Assignment Description:
@@ -56,7 +56,7 @@ Student Submission:
 {{{studentSubmission}}}
 \`\`\`
 
-Please provide a numerical grade out of 100 and detailed feedback. The feedback should be encouraging, highlight what the student did well, and clearly explain areas for improvement.
+Please provide a numerical grade out of 100 and detailed feedback. The feedback should be encouraging, highlight what the student did well, and clearly explain areas for improvement, considering how the different code files work together.
 `,
 });
 

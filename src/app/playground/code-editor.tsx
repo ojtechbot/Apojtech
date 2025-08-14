@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download } from 'lucide-react';
+import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { auth, db } from '@/lib/firebase';
@@ -45,6 +45,10 @@ export function CodeEditor() {
     const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
     const [fileToRenameIndex, setFileToRenameIndex] = useState<number | null>(null);
     const [newFileName, setNewFileName] = useState("");
+
+    // Preview state
+    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+    const [previewContent, setPreviewContent] = useState('');
     
     const { toast } = useToast();
 
@@ -147,8 +151,22 @@ export function CodeEditor() {
     }
 
     const addNewFile = (extension: 'html' | 'css' | 'js' | 'txt') => {
-        const newFileName = `new-file-${projectFiles.length}.${extension}`;
-        setProjectFiles([...projectFiles, { name: newFileName, content: ''}]);
+        let defaultContent = '';
+        if (extension === 'html') {
+            defaultContent = `<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Hello, World!</h1>
+    <script src="script.js"></script>
+</body>
+</html>`;
+        }
+        const newFileName = extension === 'html' ? 'index.html' : `new-file-${projectFiles.length}.${extension}`;
+        
+        setProjectFiles([...projectFiles, { name: newFileName, content: defaultContent}]);
         setActiveFileIndex(projectFiles.length);
     }
 
@@ -184,6 +202,26 @@ export function CodeEditor() {
         } finally {
             console.log = consoleLog;
         }
+    };
+
+    const handleOpenPreview = () => {
+        const htmlFile = projectFiles.find(f => f.name.endsWith('.html'))?.content || '';
+        const cssFile = projectFiles.find(f => f.name.endsWith('.css'))?.content || '';
+        const jsFile = projectFiles.find(f => f.name.endsWith('.js'))?.content || '';
+        
+        const srcDoc = `
+            <html>
+                <head>
+                    <style>${cssFile}</style>
+                </head>
+                <body>
+                    ${htmlFile}
+                    <script>${jsFile}</script>
+                </body>
+            </html>
+        `;
+        setPreviewContent(srcDoc);
+        setIsPreviewOpen(true);
     };
     
     const clearConsole = () => {
@@ -340,6 +378,9 @@ export function CodeEditor() {
                         {isSaving ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                         {isSaving ? 'Saving...' : 'Save Project'}
                     </Button>
+                     <Button onClick={handleOpenPreview} size="sm" variant="outline" className="flex-1 sm:flex-none" disabled={!projectFiles.some(f => f.name.endsWith('.html'))}>
+                        <Eye className="mr-2 h-4 w-4" /> Preview
+                    </Button>
                     <Button onClick={runCode} size="sm" disabled={!projectFiles.some(f => f.name.endsWith('.js'))} className="flex-1 sm:flex-none">
                         <Play className="mr-2 h-4 w-4" />
                         Run JS
@@ -414,7 +455,25 @@ export function CodeEditor() {
                 </DialogFooter>
             </DialogContent>
         </Dialog>
+
+        {/* Preview Dialog */}
+        <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+            <DialogContent className="max-w-4xl h-[80vh]">
+                <DialogHeader>
+                    <DialogTitle>Live Preview</DialogTitle>
+                </DialogHeader>
+                <div className="h-full w-full border rounded-md">
+                    <iframe
+                        srcDoc={previewContent}
+                        title="Live Preview"
+                        className="w-full h-full"
+                        sandbox="allow-scripts"
+                    />
+                </div>
+            </DialogContent>
+        </Dialog>
         </>
     );
 }
 
+    

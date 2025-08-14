@@ -1,3 +1,4 @@
+
 "use client";
 
 import './globals.css';
@@ -128,16 +129,20 @@ export default function RootLayout({
           rel="stylesheet"
         ></link>
       </head>
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="system"
-        enableSystem
-        disableTransitionOnChange
-      >
+      
+      <body>
         <AuthProvider>
-          <AppLayout>{children}</AppLayout>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="system"
+              enableSystem
+              disableTransitionOnChange
+            >
+             <AppLayout>{children}</AppLayout>
+            </ThemeProvider>
         </AuthProvider>
-      </ThemeProvider>
+      </body>
+      
     </html>
   );
 }

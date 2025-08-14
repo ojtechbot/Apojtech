@@ -40,6 +40,7 @@ function AdminLayout({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
+      <AiTutor />
     </SidebarProvider>
   );
 }
@@ -52,7 +53,7 @@ function AppLayout({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
-  const { loading } = useAuth();
+  const { user, loading } = useAuth();
   const noLayoutRoutes = ['/admin/login', '/auth'];
   const isAdminRoute = pathname.startsWith('/admin') && !noLayoutRoutes.includes(pathname);
   const [isClient, setIsClient] = useState(false);
@@ -61,35 +62,25 @@ function AppLayout({
     setIsClient(true);
   }, []);
 
-  if (!isClient || loading) {
-    return (
-      <body className="font-body antialiased">
-         <AppPreloader />
-      </body>
-    );
+  if (!isClient || (loading && !user)) {
+     return <AppPreloader />;
   }
   
   if (noLayoutRoutes.includes(pathname)) {
     return (
-       <body className="font-body antialiased">
-          {children}
-          <Toaster />
-       </body>
+      <>
+        {children}
+      </>
     );
   }
 
   if (isAdminRoute) {
     return (
-      <body className="font-body antialiased">
         <AdminLayout>{children}</AdminLayout>
-        <Toaster />
-        <AiTutor />
-      </body>
     )
   }
 
   return (
-    <body className="font-body antialiased">
       <SidebarProvider>
         <div className="relative flex min-h-screen w-full">
           <AppSidebar />
@@ -100,10 +91,8 @@ function AppLayout({
             </main>
           </div>
         </div>
+        <AiTutor />
       </SidebarProvider>
-      <Toaster />
-      <AiTutor />
-    </body>
   );
 }
 
@@ -130,7 +119,7 @@ export default function RootLayout({
         ></link>
       </head>
       
-      <body>
+      <body className="font-body antialiased">
         <AuthProvider>
             <ThemeProvider
               attribute="class"
@@ -139,6 +128,7 @@ export default function RootLayout({
               disableTransitionOnChange
             >
              <AppLayout>{children}</AppLayout>
+             <Toaster />
             </ThemeProvider>
         </AuthProvider>
       </body>

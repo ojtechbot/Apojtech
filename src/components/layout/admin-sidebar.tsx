@@ -19,6 +19,7 @@ import {
   Users,
   BookOpen,
   FileText,
+  Banknote,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -100,6 +101,18 @@ export function AdminSidebar() {
               <Link href="#">
                 <FileText />
                 <span>Assignments</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive("/admin/payments")}
+              tooltip="Payments"
+            >
+              <Link href="/admin/payments">
+                <Banknote />
+                <span>Payments</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

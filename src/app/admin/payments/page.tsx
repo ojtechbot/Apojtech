@@ -1,0 +1,82 @@
+
+"use client"
+
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle, Clock } from "lucide-react";
+import { payments as initialPayments } from "@/lib/data";
+
+export default function AdminPaymentsPage() {
+  const [payments, setPayments] = useState(initialPayments);
+
+  const handleConfirmPayment = (paymentId: string) => {
+    setPayments(payments.map(p => 
+      p.id === paymentId ? { ...p, status: 'Confirmed' } : p
+    ));
+    // In a real app, you would update this in your database.
+  };
+
+  return (
+    <div className="flex flex-col gap-8">
+       <div className="flex items-center justify-between">
+        <div>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground font-headline">
+                Payments
+            </h1>
+            <p className="text-muted-foreground">
+                Review and confirm student tutorial payments.
+            </p>
+        </div>
+      </div>
+
+      <Card>
+          <CardHeader>
+            <CardTitle>Payment Submissions</CardTitle>
+            <CardDescription>A list of all tutorial payment submissions.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Student Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Plan</TableHead>
+                  <TableHead>Transaction ID</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {payments.map((payment) => (
+                  <TableRow key={payment.id}>
+                    <TableCell className="font-medium">{payment.studentName}</TableCell>
+                    <TableCell>{payment.studentEmail}</TableCell>
+                    <TableCell>
+                      <Badge variant={payment.plan === 'Personal' ? "default" : "secondary"}>{payment.plan} Tutorial</Badge>
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">{payment.transactionId}</TableCell>
+                    <TableCell>
+                       <Badge variant={payment.status === 'Confirmed' ? 'default' : 'outline'} className={payment.status === 'Confirmed' ? 'bg-green-500/20 text-green-700' : ''}>
+                          {payment.status === 'Confirmed' ? <CheckCircle className="mr-1.5 h-3 w-3" /> : <Clock className="mr-1.5 h-3 w-3" />}
+                          {payment.status}
+                        </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                       {payment.status === 'Pending' && (
+                         <Button size="sm" onClick={() => handleConfirmPayment(payment.id)}>
+                            Confirm Payment
+                         </Button>
+                       )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+    </div>
+  );
+}

@@ -23,6 +23,7 @@ import {
   Award,
   Send,
   Home,
+  Banknote,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -105,6 +106,18 @@ export function AppSidebar() {
               <Link href="/playground">
                 <Code />
                 <span>Playground</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive("/pricing")}
+              tooltip="Pricing"
+            >
+              <Link href="/pricing">
+                <Banknote />
+                <span>Pricing</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

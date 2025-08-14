@@ -1,4 +1,5 @@
 
+
 export type Course = {
   id: string;
   title: string;
@@ -50,6 +51,16 @@ export type Testimonial = {
     course: string;
     content: string;
 };
+
+export type Payment = {
+    id: string;
+    studentName: string;
+    studentEmail: string;
+    plan: 'Personal' | 'General';
+    transactionId: string;
+    status: 'Pending' | 'Confirmed';
+    date: string;
+}
 
 
 export const courses: Course[] = [
@@ -405,6 +416,27 @@ export const testimonials: Testimonial[] = [
         content: "The instructor has a real talent for breaking down complex design principles. I feel so much more confident in my design skills after completing this mastery course."
     }
 ]
+
+export const payments: Payment[] = [
+    {
+        id: '1',
+        studentName: 'John Doe',
+        studentEmail: 'john@example.com',
+        plan: 'Personal',
+        transactionId: 'TX123456789',
+        status: 'Confirmed',
+        date: '2024-07-28'
+    },
+    {
+        id: '2',
+        studentName: 'Jane Smith',
+        studentEmail: 'jane@example.com',
+        plan: 'General',
+        transactionId: 'TX987654321',
+        status: 'Pending',
+        date: '2024-07-29'
+    }
+];
 
 
 export function getCourseById(id: string) {

@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { getQuizById } from "@/lib/data";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Check, X, RefreshCw } from "lucide-react";
@@ -20,8 +20,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 
-export default function QuizPage({ params }: { params: { id: string } }) {
-  const quiz = getQuizById(params.id);
+export default function QuizPage() {
+  const params = useParams();
+  const id = params.id as string;
+  const quiz = getQuizById(id);
   const [activeQuestion, setActiveQuestion] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);

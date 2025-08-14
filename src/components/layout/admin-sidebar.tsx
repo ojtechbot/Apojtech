@@ -98,7 +98,7 @@ export function AdminSidebar() {
               isActive={isActive("/admin/assignments")}
               tooltip="Assignments"
             >
-              <Link href="#">
+              <Link href="/admin/assignments">
                 <FileText />
                 <span>Assignments</span>
               </Link>

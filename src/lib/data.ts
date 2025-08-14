@@ -21,6 +21,7 @@ export type Assignment = {
     dueDate: string;
     status: "Not Submitted" | "Submitted" | "Graded";
     grade?: string;
+    studentEmail?: string;
 };
 
 export type Question = {

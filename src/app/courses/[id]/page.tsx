@@ -1,3 +1,7 @@
+
+"use client";
+
+import { useState } from "react";
 import { getCourseById } from "@/lib/data";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -8,9 +12,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Calendar, Clock, User } from "lucide-react";
+import { Calendar, Clock, User, Check, Sparkles } from "lucide-react";
 import { CourseContent } from "./course-content";
 import { SyllabusSummarizer } from "./syllabus-summarizer";
+import { Button } from "@/components/ui/button";
 
 export default function CourseDetailPage({
   params,
@@ -18,20 +23,43 @@ export default function CourseDetailPage({
   params: { id: string };
 }) {
   const course = getCourseById(params.id);
+  const [isCompleted, setIsCompleted] = useState(false);
 
   if (!course) {
     notFound();
   }
 
+  const handleMarkComplete = () => {
+    setIsCompleted(true);
+    // In a real app, you'd also update the backend here.
+  };
+
   return (
     <div className="grid gap-8 md:grid-cols-3">
       <div className="md:col-span-2 flex flex-col gap-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground font-headline">
-            {course.title}
-          </h1>
-          <p className="text-muted-foreground mt-2">{course.description}</p>
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight text-foreground font-headline">
+                    {course.title}
+                </h1>
+                <p className="text-muted-foreground mt-2">{course.description}</p>
+            </div>
+            <Button 
+              onClick={handleMarkComplete} 
+              disabled={isCompleted} 
+              className="w-full sm:w-auto"
+            >
+              {isCompleted ? (
+                <>
+                  <Check className="mr-2 h-4 w-4" />
+                  Completed
+                </>
+              ) : (
+                "Mark as Complete"
+              )}
+            </Button>
         </div>
+
 
         <Card>
           <CardHeader>

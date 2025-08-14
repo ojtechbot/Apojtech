@@ -12,6 +12,11 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { Part } from '@genkit-ai/googleai';
 
+export interface Message {
+    role: 'user' | 'bot';
+    text: string;
+}
+
 const StudentInfoSchema = z.object({
     name: z.string().describe('The name of the student.'),
     email: z.string().describe('The email of the student.'),

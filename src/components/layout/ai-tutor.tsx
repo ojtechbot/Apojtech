@@ -3,27 +3,63 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Bot, Send, X, Loader, ArrowDown, ArrowUp } from 'lucide-react';
+import { Bot, Send, X, Loader, ArrowDown, Menu, MessageSquarePlus } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { startChat } from '@/ai/flows/tutor-chat-flow';
+import { startChat, type Message } from '@/ai/flows/tutor-chat-flow';
 import { useAuth } from '@/hooks/use-auth';
 
-interface Message {
-    role: 'user' | 'bot';
-    text: string;
+interface Conversation {
+    id: string;
+    title: string;
+    messages: Message[];
 }
 
 export function AiTutor() {
     const [isOpen, setIsOpen] = useState(false);
-    const [messages, setMessages] = useState<Message[]>([]);
+    const [conversations, setConversations] = useState<Conversation[]>([]);
+    const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const { user } = useAuth();
     const scrollAreaRef = useRef<HTMLDivElement>(null);
     const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+    const [view, setView] = useState<'chat' | 'history'>('chat');
+
+    useEffect(() => {
+        if (isOpen) {
+            try {
+                const storedConvos = localStorage.getItem('ai-tutor-conversations');
+                if (storedConvos) {
+                    const parsedConvos = JSON.parse(storedConvos);
+                    setConversations(parsedConvos);
+                    if (parsedConvos.length > 0 && !activeConversationId) {
+                        setActiveConversationId(parsedConvos[parsedConvos.length -1].id);
+                    }
+                } else {
+                     startNewChat();
+                }
+            } catch (error) {
+                console.error("Failed to parse conversations from localStorage", error);
+                startNewChat();
+            }
+             setTimeout(scrollToBottom, 100);
+        }
+    }, [isOpen]);
+    
+    useEffect(() => {
+        if (conversations.length > 0) {
+            localStorage.setItem('ai-tutor-conversations', JSON.stringify(conversations));
+        }
+    }, [conversations]);
+
+    useEffect(() => {
+        scrollToBottom();
+    }, [activeConversationId]);
+
+    const activeConversation = conversations.find(c => c.id === activeConversationId);
 
     const scrollToBottom = () => {
         if (scrollAreaRef.current) {
@@ -34,45 +70,38 @@ export function AiTutor() {
         }
     };
 
-    const scrollToTop = () => {
-        if (scrollAreaRef.current) {
-            scrollAreaRef.current.scrollTo({
-                top: 0,
-                behavior: 'smooth',
-            });
-        }
-    }
-
-    useEffect(() => {
-        if(isOpen) {
-            setTimeout(scrollToBottom, 100);
-        }
-    }, [isOpen]);
-
-    useEffect(() => {
-        scrollToBottom();
-    }, [messages]);
-
     const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
         const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
         const isAtBottom = scrollHeight - scrollTop <= clientHeight + 10;
         setShowScrollToBottom(!isAtBottom);
     };
 
+    const updateConversation = (convoId: string, newMessage: Message, newTitle?: string) => {
+        setConversations(prev =>
+            prev.map(c =>
+                c.id === convoId
+                    ? { ...c, title: newTitle || c.title, messages: [...c.messages, newMessage] }
+                    : c
+            )
+        );
+    };
+
     const handleSend = async () => {
-        if (!input.trim()) return;
+        if (!input.trim() || !activeConversation) return;
 
         const userMessage: Message = { role: 'user', text: input };
-        setMessages(prev => [...prev, userMessage]);
+        const newTitle = activeConversation.messages.length === 0 ? input : undefined;
+
+        updateConversation(activeConversation.id, userMessage, newTitle);
         setInput('');
         setIsLoading(true);
 
         try {
-            const history = messages.map(m => ({
+            const history = activeConversation.messages.map(m => ({
                 role: m.role,
                 content: [{ text: m.text }],
             }));
-
+            
             const response = await startChat({ 
                 history, 
                 message: input, 
@@ -82,14 +111,27 @@ export function AiTutor() {
                 } : undefined
             });
             const botMessage: Message = { role: 'bot', text: response.reply };
-            setMessages(prev => [...prev, botMessage]);
+            updateConversation(activeConversation.id, botMessage);
+
         } catch (error) {
             const errorMessage: Message = { role: 'bot', text: 'Sorry, I encountered an error. Please try again.' };
-            setMessages(prev => [...prev, errorMessage]);
+            updateConversation(activeConversation.id, errorMessage);
         } finally {
             setIsLoading(false);
         }
     };
+    
+    const startNewChat = () => {
+        const newId = `convo-${Date.now()}`;
+        setConversations(prev => [...prev, { id: newId, title: 'New Chat', messages: [] }]);
+        setActiveConversationId(newId);
+        setView('chat');
+    };
+
+    const switchConversation = (id: string) => {
+        setActiveConversationId(id);
+        setView('chat');
+    }
 
     return (
         <>
@@ -100,7 +142,7 @@ export function AiTutor() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 50, scale: 0.9 }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="fixed bottom-24 right-4 left-4 sm:left-auto z-50 h-[70vh] max-w-md sm:w-96 sm:h-[30rem]"
+                        className="fixed bottom-24 right-4 left-4 sm:left-auto sm:right-4 z-50 h-[70vh] max-w-md w-full sm:w-96 sm:h-[30rem]"
                     >
                         <Card className="h-full shadow-2xl flex flex-col">
                             <CardHeader className="flex flex-row items-center justify-between p-4 border-b">
@@ -108,19 +150,26 @@ export function AiTutor() {
                                     <Bot className="text-primary" />
                                     AI Tutor
                                 </CardTitle>
-                                <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
-                                    <X className="h-4 w-4" />
-                                </Button>
+                                <div className="flex items-center gap-1">
+                                    <Button variant="ghost" size="icon" onClick={() => setView(view === 'chat' ? 'history' : 'chat')}>
+                                        <Menu className="h-4 w-4" />
+                                    </Button>
+                                    <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
+                                        <X className="h-4 w-4" />
+                                    </Button>
+                                </div>
                             </CardHeader>
-                            <CardContent className="p-0 flex-1 flex flex-col relative">
+
+                           {view === 'chat' && activeConversation && (
+                             <CardContent className="p-0 flex-1 flex flex-col relative">
                                 <ScrollArea className="flex-1" onScroll={handleScroll} ref={scrollAreaRef}>
                                     <div className="space-y-4 p-4">
-                                        {messages.length === 0 && (
+                                        {activeConversation.messages.length === 0 && (
                                             <div className="text-center text-muted-foreground text-sm py-8">
                                                 Ask me anything about your courses!
                                             </div>
                                         )}
-                                        {messages.map((message, index) => (
+                                        {activeConversation.messages.map((message, index) => (
                                             <div
                                                 key={index}
                                                 className={`flex items-start gap-2.5 ${
@@ -179,6 +228,32 @@ export function AiTutor() {
                                     </form>
                                 </div>
                             </CardContent>
+                           )}
+
+                            {view === 'history' && (
+                                <CardContent className="p-0 flex-1 flex flex-col">
+                                    <div className="p-4 border-b">
+                                        <Button className="w-full" onClick={startNewChat}>
+                                            <MessageSquarePlus className="mr-2 h-4 w-4" />
+                                            New Chat
+                                        </Button>
+                                    </div>
+                                    <ScrollArea className="flex-1">
+                                        <div className="space-y-2 p-4">
+                                        {conversations.slice().reverse().map(convo => (
+                                            <Button 
+                                                key={convo.id}
+                                                variant={activeConversationId === convo.id ? 'secondary' : 'ghost'}
+                                                className="w-full justify-start"
+                                                onClick={() => switchConversation(convo.id)}
+                                            >
+                                                <p className="truncate">{convo.title}</p>
+                                            </Button>
+                                        ))}
+                                        </div>
+                                    </ScrollArea>
+                                </CardContent>
+                            )}
                         </Card>
                     </motion.div>
                 )}

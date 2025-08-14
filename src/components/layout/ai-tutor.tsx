@@ -100,7 +100,7 @@ export function AiTutor() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 50, scale: 0.9 }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="fixed bottom-24 right-4 z-50 w-[calc(100vw-2rem)] h-[70vh] max-w-md sm:w-96 sm:h-[30rem]"
+                        className="fixed bottom-24 right-4 left-4 sm:left-auto z-50 h-[70vh] max-w-md sm:w-96 sm:h-[30rem]"
                     >
                         <Card className="h-full shadow-2xl flex flex-col">
                             <CardHeader className="flex flex-row items-center justify-between p-4 border-b">

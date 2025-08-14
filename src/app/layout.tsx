@@ -1,6 +1,5 @@
 "use client";
 
-import type { Metadata } from 'next';
 import './globals.css';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/layout/sidebar';
@@ -12,6 +11,8 @@ import { useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { AppPreloader } from '@/components/layout/preloader';
 import { useRouter } from 'next/navigation';
+import { ThemeProvider } from '@/components/theme-provider';
+import { AiTutor } from '@/components/layout/ai-tutor';
 
 function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -59,15 +60,7 @@ function AppLayout({
     setIsClient(true);
   }, []);
 
-  if (!isClient) {
-    return (
-      <body className="font-body antialiased">
-         <AppPreloader />
-      </body>
-    );
-  }
-
-  if (loading) {
+  if (!isClient || loading) {
     return (
       <body className="font-body antialiased">
          <AppPreloader />
@@ -89,6 +82,7 @@ function AppLayout({
       <body className="font-body antialiased">
         <AdminLayout>{children}</AdminLayout>
         <Toaster />
+        <AiTutor />
       </body>
     )
   }
@@ -107,6 +101,7 @@ function AppLayout({
         </div>
       </SidebarProvider>
       <Toaster />
+      <AiTutor />
     </body>
   );
 }
@@ -133,9 +128,16 @@ export default function RootLayout({
           rel="stylesheet"
         ></link>
       </head>
-      <AuthProvider>
-        <AppLayout>{children}</AppLayout>
-      </AuthProvider>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        disableTransitionOnChange
+      >
+        <AuthProvider>
+          <AppLayout>{children}</AppLayout>
+        </AuthProvider>
+      </ThemeProvider>
     </html>
   );
 }

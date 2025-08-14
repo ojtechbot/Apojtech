@@ -18,6 +18,7 @@ import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
+import { ThemeToggle } from "./theme-toggle";
 
 export function Header() {
   const { user, loading, logout } = useAuth();
@@ -66,6 +67,7 @@ export function Header() {
       <div className="relative ml-auto flex-1 md:grow-0">
         {/* Can be used for a search bar later */}
       </div>
+      <ThemeToggle />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button

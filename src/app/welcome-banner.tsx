@@ -13,12 +13,12 @@ export function WelcomeBanner() {
     
     return (
         <Card className="bg-gradient-to-r from-primary/10 to-primary/20 border-primary/20 overflow-hidden">
-            <div className="p-8 grid md:grid-cols-2 items-center gap-8">
+            <div className="p-6 md:p-8 grid md:grid-cols-2 items-center gap-8">
                 <div className="space-y-4">
-                    <h1 className="text-4xl font-bold tracking-tight text-foreground font-headline">
+                    <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground font-headline">
                        Welcome back, {user?.displayName || 'Student'}!
                     </h1>
-                    <p className="text-lg text-muted-foreground">
+                    <p className="text-base sm:text-lg text-muted-foreground">
                         Ready to learn something new today? Dive into our courses and continue your journey.
                     </p>
                     <div className="relative">

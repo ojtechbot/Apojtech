@@ -100,6 +100,73 @@ This course provides a comprehensive introduction to Next.js 14, focusing on the
 - Final project showcase
 `,
   },
+   {
+    id: "intro-to-html",
+    title: "Introduction to HTML: Build Your First Web Page",
+    description: "A deep dive into the core language of the web. Learn everything from basic tags to advanced forms and accessibility to build solid, structured websites.",
+    instructor: "Alex Peterson",
+    instructorAvatar: "https://i.pravatar.cc/150?u=alex-peterson",
+    duration: "5 Weeks",
+    category: "Web Development",
+    image: "https://placehold.co/800x450.png",
+    schedule: [
+      { day: "Tuesday", time: "11:00 AM - 1:00 PM", topic: "HTML Basics" },
+      { day: "Thursday", time: "11:00 AM - 1:00 PM", topic: "Structuring Content" },
+    ],
+    syllabus: `
+# Introduction to HTML: Build Your First Web Page
+
+## Course Description
+This course is a comprehensive, beginner-friendly guide to HTML (HyperText Markup Language). You will learn how to structure web pages, from the ground up. By the end of this course, you'll be able to create well-formed, semantic, and accessible web pages.
+
+---
+
+## Week 1: The Absolute Basics
+- **What is HTML?**: Understanding its role in web development.
+- **Anatomy of an HTML Element**: Tags, attributes, and content.
+- **Your First HTML Page**: The basic document structure (\`<!DOCTYPE html>\`, \`<html>\`, \`head\`, \`body\`).
+- **Headings & Paragraphs**: Structuring text with \`<h1>\`-\`<h6>\` and \`<p>\`.
+- **Text Formatting**: Using \`<strong>\`, \`<em>\`, \`<b>\`, and \`<i>\`.
+
+| Topic                          | Element(s)                                    |
+| ------------------------------ | --------------------------------------------- |
+| Document Structure             | \`<!DOCTYPE>\`, \`<html>\`, \`<head>\`, \`<body>\` |
+| Metadata                       | \`<title>\`, \`<meta>\`, \`<link>\`                |
+| Text Content                   | \`<h1>\`-\`<h6>\`, \`<p>\`, \`<span>\`             |
+
+---
+
+## Week 2: Lists, Links, and Images
+- **Ordered & Unordered Lists**: Creating lists with \`<ul>\`, \`<ol>\`, and \`<li>\`.
+- **Hyperlinks**: Connecting pages with the \`<a>\` tag and its attributes (\`href\`, \`target\`).
+- **Embedding Images**: Displaying images using the \`<img>\` tag and the crucial \`src\` and \`alt\` attributes.
+- **File Paths**: Understanding relative vs. absolute paths.
+
+---
+
+## Week 3: Structuring Content with Semantic HTML
+- **Why Semantics Matter**: The importance of using the right tag for the right job for SEO and accessibility.
+- **Layout Elements**: Structuring your page with \`<header>\`, \`<footer>\`, \`<nav>\`, \`<main>\`, \`<article>\`, and \`<section>\`.
+- **The Generic Containers**: When and how to use \`<div>\` and \`<span>\`.
+- **Figures & Captions**: Using \`<figure>\` and \`<figcaption>\` for images and diagrams.
+
+---
+
+## Week 4: Tables and Forms
+- **Creating Tables**: Structuring data with \`<table>\`, \`<tr>\`, \`<th>\`, \`<td>\`, \`<thead>\`, \`<tbody>\`, and \`<tfoot>\`.
+- **Building Forms**: Creating interactive forms with \`<form>\` and the \`action\` attribute.
+- **Input Types**: Exploring various \`<input>\` types (\`text\`, \`password\`, \`email\`, \`checkbox\`, \`radio\`, \`submit\`).
+- **Labels & Text Areas**: Using \`<label>\` for accessibility and \`<textarea>\` for multi-line input.
+
+---
+
+## Week 5: Multimedia and Accessibility
+- **Embedding Audio & Video**: Using the \`<audio>\` and \`<video>\` elements with controls.
+- **Accessibility (a11y)**: Introduction to ARIA roles and making your HTML accessible to all users.
+- **HTML Validation**: How to check your code for errors and best practices.
+- **Final Project**: Combine everything you've learned to build a multi-page personal portfolio website.
+`,
+  },
   {
     id: "ai-integration-basics",
     title: "AI Integration for Beginners",

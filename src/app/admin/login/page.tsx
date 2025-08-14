@@ -15,8 +15,8 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
 export default function AdminLoginPage() {
-  const [email, setEmail] = useState("aziptechinc@gmail.com");
-  const [password, setPassword] = useState("Beesystem1#");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -26,15 +26,10 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setIsLoading(true);
     
-    if (email !== "aziptechinc@gmail.com") {
-        toast({
-            variant: "destructive",
-            title: "Access Denied",
-            description: "This email is not authorized for admin access.",
-        });
-        setIsLoading(false);
-        return;
-    }
+    // In a real application, you would want to verify if the user has admin privileges
+    // on your backend after they successfully authenticate with Firebase.
+    // For this demo, we'll assume any successful login is a potential admin,
+    // but the root layout will still perform the final check.
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
@@ -45,10 +40,16 @@ export default function AdminLoginPage() {
       router.push("/admin/dashboard");
     } catch (error: any) {
       console.error("Firebase Auth Error:", error);
+      let description = "An unknown error occurred.";
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+        description = "Invalid email or password. Please try again.";
+      } else {
+        description = error.message;
+      }
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: error.message || "An unknown error occurred.",
+        description: description,
       });
     } finally {
         setIsLoading(false);

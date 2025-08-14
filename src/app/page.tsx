@@ -11,7 +11,7 @@ import { WelcomeBanner } from "./welcome-banner";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { useAuth } from "@/hooks/use-auth";
 
-const studentCourses = courses.slice(0, 2);
+const studentCourses = [courses[0], courses[2]];
 
 const quizScoresData = [
     { name: 'Quiz 1', score: 85 },

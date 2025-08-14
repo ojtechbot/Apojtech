@@ -19,6 +19,7 @@ import {
   Code,
   FileText,
   ClipboardCheck,
+  MessageSquare,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -101,6 +102,18 @@ export function AppSidebar() {
               <Link href="/playground">
                 <Code />
                 <span>Playground</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive("/community/discussion-board")}
+              tooltip="Discussions"
+            >
+              <Link href="/community/discussion-board">
+                <MessageSquare />
+                <span>Discussions</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

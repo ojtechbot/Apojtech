@@ -15,6 +15,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import JSZip from 'jszip';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 
 interface ProjectFile {
     name: string;
@@ -258,13 +260,11 @@ export function CodeEditor() {
 
     return (
         <>
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-            <div className="lg:col-span-1 flex flex-col gap-2">
-                <div className="flex gap-2">
-                    <Button onClick={() => setIsNewProjectModalOpen(true)} size="sm" variant="outline" className="flex-1">
-                        <FolderPlus className="mr-2 h-4 w-4" /> New Project
-                    </Button>
-                </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="md:col-span-1 flex flex-col gap-2">
+                <Button onClick={() => setIsNewProjectModalOpen(true)} size="sm" variant="outline" className="flex-1">
+                    <FolderPlus className="mr-2 h-4 w-4" /> New Project
+                </Button>
                  <Card className="flex-grow">
                     <CardHeader className="p-2 border-b">
                         <CardTitle className="text-sm">Files</CardTitle>
@@ -328,19 +328,19 @@ export function CodeEditor() {
                     </CardContent>
                 </Card>
             </div>
-            <div className="lg:col-span-3 flex flex-col gap-2">
-                 <div className="flex justify-end gap-2">
-                    <Button onClick={handleShareProject} size="sm" variant="outline">
+            <div className="md:col-span-2 lg:col-span-3 flex flex-col gap-2">
+                 <div className="flex flex-wrap justify-end gap-2">
+                    <Button onClick={handleShareProject} size="sm" variant="outline" className="flex-1 sm:flex-none">
                         <Share2 className="mr-2 h-4 w-4" /> Share
                     </Button>
-                    <Button onClick={handleDownloadProject} size="sm" variant="outline">
+                    <Button onClick={handleDownloadProject} size="sm" variant="outline" className="flex-1 sm:flex-none">
                         <Download className="mr-2 h-4 w-4" /> Download
                     </Button>
-                    <Button onClick={saveProject} size="sm" variant="outline" disabled={isSaving || !user}>
+                    <Button onClick={saveProject} size="sm" variant="outline" disabled={isSaving || !user} className="flex-1 sm:flex-none">
                         {isSaving ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                         {isSaving ? 'Saving...' : 'Save Project'}
                     </Button>
-                    <Button onClick={runCode} size="sm" disabled={!projectFiles.some(f => f.name.endsWith('.js'))}>
+                    <Button onClick={runCode} size="sm" disabled={!projectFiles.some(f => f.name.endsWith('.js'))} className="flex-1 sm:flex-none">
                         <Play className="mr-2 h-4 w-4" />
                         Run JS
                     </Button>
@@ -418,6 +418,3 @@ export function CodeEditor() {
     );
 }
 
-// Dummy components to avoid breaking the UI temporarily
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';

@@ -9,35 +9,54 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/icons";
-import { toast } from "@/hooks/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { CheckCircle, Eye, EyeOff } from "lucide-react";
+import { CheckCircle, Eye, EyeOff, Loader } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 function SignInForm() {
   const router = useRouter();
+  const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
-  const handleLogin = (e: React.FormEvent) => {
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: "Login Successful",
-      description: "Welcome back!",
-    });
-    router.push("/");
+    setIsLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({
+        title: "Login Successful",
+        description: "Welcome back!",
+      });
+      router.push("/");
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: error.message || "An unknown error occurred.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <form onSubmit={handleLogin} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" type="email" placeholder="student@example.com" required />
+        <Input id="email" type="email" placeholder="student@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       <div className="space-y-2">
         <Label htmlFor="password">Password</Label>
         <div className="relative">
-          <Input id="password" type={showPassword ? "text" : "password"} required />
+          <Input id="password" type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} />
           <Button
             type="button"
             variant="ghost"
@@ -58,8 +77,8 @@ function SignInForm() {
           Forgot password?
         </Link>
       </div>
-      <Button type="submit" className="w-full">
-        Sign In
+      <Button type="submit" className="w-full" disabled={isLoading}>
+        {isLoading ? <Loader className="animate-spin" /> : "Sign In"}
       </Button>
     </form>
   );
@@ -67,25 +86,44 @@ function SignInForm() {
 
 function SignUpForm({ onSignupSuccess }: { onSignupSuccess: () => void }) {
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const { toast } = useToast();
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSignupSuccess();
+    setIsLoading(true);
+    try {
+      await createUserWithEmailAndPassword(auth, email, password);
+      // We can also save the user's name to Firestore here if needed
+      onSignupSuccess();
+    } catch (error: any) {
+       toast({
+        variant: "destructive",
+        title: "Sign-up Failed",
+        description: error.message || "An unknown error occurred.",
+      });
+    } finally {
+        setIsLoading(false);
+    }
   };
+  
   return (
     <form onSubmit={handleSignup} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="name">Full Name</Label>
-        <Input id="name" type="text" placeholder="John Doe" required />
+        <Input id="name" type="text" placeholder="John Doe" required value={name} onChange={e => setName(e.target.value)}/>
       </div>
       <div className="space-y-2">
         <Label htmlFor="email-signup">Email</Label>
-        <Input id="email-signup" type="email" placeholder="student@example.com" required />
+        <Input id="email-signup" type="email" placeholder="student@example.com" required value={email} onChange={e => setEmail(e.target.value)} />
       </div>
       <div className="space-y-2">
         <Label htmlFor="password-signup">Password</Label>
         <div className="relative">
-            <Input id="password-signup" type={showPassword ? "text" : "password"} required />
+            <Input id="password-signup" type={showPassword ? "text" : "password"} required value={password} onChange={e => setPassword(e.target.value)} />
             <Button
                 type="button"
                 variant="ghost"
@@ -97,8 +135,8 @@ function SignUpForm({ onSignupSuccess }: { onSignupSuccess: () => void }) {
             </Button>
         </div>
       </div>
-      <Button type="submit" className="w-full">
-        Sign Up
+      <Button type="submit" className="w-full" disabled={isLoading}>
+        {isLoading ? <Loader className="animate-spin" /> : "Sign Up"}
       </Button>
     </form>
   );

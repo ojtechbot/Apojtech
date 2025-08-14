@@ -9,29 +9,49 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/icons";
 import { toast } from "@/hooks/use-toast";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader } from "lucide-react";
 import Link from "next/link";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 export default function AdminLoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("aziptechinc@gmail.com");
+  const [password, setPassword] = useState("Beesystem1#");
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email === "aziptechinc@gmail.com" && password === "Beesystem1#") {
+    setIsLoading(true);
+    
+    // For now, we keep the original check for the specific admin user
+    if (email !== "aziptechinc@gmail.com") {
+        toast({
+            variant: "destructive",
+            title: "Access Denied",
+            description: "This email is not authorized for admin access.",
+        });
+        setIsLoading(false);
+        return;
+    }
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: "Login Successful",
         description: "Redirecting to dashboard...",
       });
       router.push("/");
-    } else {
+    } catch (error: any) {
+      console.error("Firebase Auth Error:", error);
       toast({
         variant: "destructive",
-        title: "Invalid Credentials",
-        description: "Please check your email and password.",
+        title: "Login Failed",
+        description: error.message || "An unknown error occurred.",
       });
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -79,8 +99,8 @@ export default function AdminLoginPage() {
                 </Button>
               </div>
             </div>
-            <Button type="submit" className="w-full">
-              Sign In
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? <Loader className="animate-spin" /> : 'Sign In'}
             </Button>
           </form>
             <div className="mt-4 text-center text-sm">

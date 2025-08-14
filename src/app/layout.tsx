@@ -6,11 +6,44 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/layout/sidebar';
+import { AdminSidebar } from '@/components/layout/admin-sidebar';
 import { Header } from '@/components/layout/header';
 import { Toaster } from '@/components/ui/toaster';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { AuthProvider } from '@/hooks/use-auth';
+import { AuthProvider, useAuth } from '@/hooks/use-auth';
+import { AppPreloader } from '@/components/layout/preloader';
+import { useRouter } from 'next/navigation';
+
+function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && user?.email !== "aziptechinc@gmail.com") {
+      router.replace('/auth');
+    }
+  }, [user, loading, router]);
+  
+  if (loading || user?.email !== "aziptechinc@gmail.com") {
+    return <AppPreloader />;
+  }
+
+  return (
+    <SidebarProvider>
+      <div className="relative flex min-h-screen w-full">
+        <AdminSidebar />
+        <div className="flex-1 flex flex-col">
+          <Header />
+          <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8 overflow-auto">
+            {children}
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
+  );
+}
+
 
 // This is a client component
 function AppLayout({
@@ -20,6 +53,7 @@ function AppLayout({
 }>) {
   const pathname = usePathname();
   const noLayoutRoutes = ['/admin/login', '/auth'];
+  const isAdminRoute = pathname.startsWith('/admin') && !noLayoutRoutes.includes(pathname);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -33,7 +67,7 @@ function AppLayout({
       </body>
     );
   }
-
+  
   if (noLayoutRoutes.includes(pathname)) {
     return (
        <body className="font-body antialiased">
@@ -41,6 +75,15 @@ function AppLayout({
           <Toaster />
        </body>
     );
+  }
+
+  if (isAdminRoute) {
+    return (
+      <body className="font-body antialiased">
+        <AdminLayout>{children}</AdminLayout>
+        <Toaster />
+      </body>
+    )
   }
 
   return (

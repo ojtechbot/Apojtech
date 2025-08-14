@@ -26,7 +26,6 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setIsLoading(true);
     
-    // For now, we keep the original check for the specific admin user
     if (email !== "aziptechinc@gmail.com") {
         toast({
             variant: "destructive",
@@ -41,9 +40,9 @@ export default function AdminLoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: "Login Successful",
-        description: "Redirecting to dashboard...",
+        description: "Redirecting to admin dashboard...",
       });
-      router.push("/");
+      router.push("/admin/dashboard");
     } catch (error: any) {
       console.error("Firebase Auth Error:", error);
       toast({

@@ -43,6 +43,14 @@ export type Achievement = {
     points: number;
 };
 
+export type Testimonial = {
+    id: string;
+    name: string;
+    avatar: string;
+    course: string;
+    content: string;
+};
+
 
 export const courses: Course[] = [
   {
@@ -364,6 +372,37 @@ export const achievements = [
         title: "Graduate",
         description: "Completed your first course.",
         points: 100,
+    }
+]
+
+export const testimonials: Testimonial[] = [
+    {
+        id: "1",
+        name: "Sarah L.",
+        avatar: "https://i.pravatar.cc/150?u=sarah-l",
+        course: "Next.js 14 Fundamentals",
+        content: "This was the best Next.js course I've taken! The explanations were clear and the projects were very practical. Highly recommended for anyone wanting to get up to speed with the App Router."
+    },
+    {
+        id: "2",
+        name: "Mike T.",
+        avatar: "https://i.pravatar.cc/150?u=mike-t",
+        course: "AI Integration for Beginners",
+        content: "I never thought I could add AI to my apps this easily. The Genkit examples were fantastic and I built my first AI-powered feature in just a weekend. A++ course!"
+    },
+    {
+        id: "3",
+        name: "Jessica P.",
+        avatar: "https://i.pravatar.cc/150?u=jessica-p",
+        course: "Advanced TypeScript",
+        content: "Finally, a TypeScript course that goes beyond the basics. The sections on generics and conditional types blew my mind. My code has never been more type-safe. Thank you!"
+    },
+     {
+        id: "4",
+        name: "David C.",
+        avatar: "https://i.pravatar.cc/150?u=david-c",
+        course: "Graphic Design Mastery",
+        content: "The instructor has a real talent for breaking down complex design principles. I feel so much more confident in my design skills after completing this mastery course."
     }
 ]
 

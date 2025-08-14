@@ -21,6 +21,7 @@ import {
   ClipboardCheck,
   MessageSquare,
   Award,
+  Send,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -115,6 +116,18 @@ export function AppSidebar() {
               <Link href="/community/discussion-board">
                 <MessageSquare />
                 <span>Discussions</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+            <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive("/feedback")}
+              tooltip="Feedback"
+            >
+              <Link href="#">
+                <Send />
+                <span>Feedback</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

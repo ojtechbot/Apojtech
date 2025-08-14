@@ -28,7 +28,7 @@ export function AdminSidebar() {
   const pathname = usePathname();
 
   const isActive = (path: string) => {
-    return pathname === path;
+    return pathname.startsWith(path);
   };
 
   return (
@@ -85,7 +85,7 @@ export function AdminSidebar() {
               isActive={isActive("/admin/courses")}
               tooltip="Courses"
             >
-              <Link href="#">
+              <Link href="/admin/courses">
                 <BookOpen />
                 <span>Courses</span>
               </Link>

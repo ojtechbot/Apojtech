@@ -6,18 +6,12 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Award, BookOpen, CheckCircle, PieChart as PieChartIcon } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { courses, achievements } from "@/lib/data";
+import { courses, achievements as allAchievements, assignments } from "@/lib/data";
 import { WelcomeBanner } from "./welcome-banner";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { useAuth } from "@/hooks/use-auth";
 
 const studentCourses = courses.slice(0, 2);
-
-const assignmentProgressData = [
-  { name: 'Completed', value: 1, fill: 'hsl(var(--primary))' },
-  { name: 'In Progress', value: 1, fill: 'hsl(var(--secondary))' },
-  { name: 'Not Started', value: 1, fill: 'hsl(var(--muted))' },
-];
 
 const quizScoresData = [
     { name: 'Quiz 1', score: 85 },
@@ -73,6 +67,12 @@ function MyCourses() {
 }
 
 function StudentAnalytics() {
+    const assignmentProgressData = [
+      { name: 'Graded', value: assignments.filter(a => a.status === 'Graded').length, fill: 'hsl(var(--primary))' },
+      { name: 'Submitted', value: assignments.filter(a => a.status === 'Submitted').length, fill: 'hsl(var(--secondary))' },
+      { name: 'Not Started', value: assignments.filter(a => a.status === 'Not Submitted').length, fill: 'hsl(var(--muted))' },
+    ];
+
     return (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
             <Card>
@@ -86,7 +86,7 @@ function StudentAnalytics() {
                      <ResponsiveContainer width="100%" height={200}>
                         <PieChart>
                             <Pie
-                            data={assignmentProgressData}
+                            data={assignmentProgressData.filter(d => d.value > 0)}
                             cx="50%"
                             cy="50%"
                             labelLine={false}
@@ -125,6 +125,7 @@ function StudentAnalytics() {
 }
 
 function Achievements() {
+    const achievements = allAchievements.slice(0, 3); // Show first 3 as an example
     return (
         <div className="col-span-1">
              <h2 className="text-2xl font-bold font-headline mb-4 flex items-center gap-2">

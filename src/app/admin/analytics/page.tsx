@@ -3,12 +3,21 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { courses, assignments } from "@/lib/data";
 
-const courseEnrollmentData: any[] = [];
+const lessonsPerCourseData = courses.map(course => ({
+  name: course.title,
+  lessons: course.lessons.length,
+}));
 
-const studentProgressData: any[] = [];
+const assignmentStatusData = [
+  { name: 'Graded', value: assignments.filter(a => a.status === 'Graded').length, fill: 'hsl(var(--primary))' },
+  { name: 'Submitted', value: assignments.filter(a => a.status === 'Submitted').length, fill: 'hsl(var(--secondary))' },
+  { name: 'Not Submitted', value: assignments.filter(a => a.status === 'Not Submitted').length, fill: 'hsl(var(--muted))' },
+].filter(item => item.value > 0);
 
-const COLORS = ['#FFBB28', '#00C49F', '#0088FE'];
+
+const COLORS = ['hsl(var(--primary))', 'hsl(var(--secondary))', 'hsl(var(--muted))'];
 
 export default function AnalyticsPage() {
   return (
@@ -24,39 +33,39 @@ export default function AnalyticsPage() {
       <div className="grid gap-8 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Course Enrollment</CardTitle>
-            <CardDescription>Number of students enrolled in each course.</CardDescription>
+            <CardTitle>Lessons Per Course</CardTitle>
+            <CardDescription>Number of lessons in each course.</CardDescription>
           </CardHeader>
           <CardContent>
-            {courseEnrollmentData.length > 0 ? (
+            {lessonsPerCourseData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={courseEnrollmentData}>
+                <BarChart data={lessonsPerCourseData}>
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
+                    <XAxis dataKey="name" angle={-15} textAnchor="end" height={50} />
+                    <YAxis allowDecimals={false} />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="students" fill="hsl(var(--primary))" />
+                    <Bar dataKey="lessons" fill="hsl(var(--primary))" />
                 </BarChart>
                 </ResponsiveContainer>
             ) : (
                 <div className="text-center text-muted-foreground py-20">
-                   No enrollment data available.
+                   No course data available.
                 </div>
             )}
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Student Progress</CardTitle>
-            <CardDescription>Overall student progress across all courses.</CardDescription>
+            <CardTitle>Assignment Status</CardTitle>
+            <CardDescription>Overall status of student assignments.</CardDescription>
           </CardHeader>
           <CardContent>
-            {studentProgressData.length > 0 ? (
+            {assignmentStatusData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                     <Pie
-                    data={studentProgressData}
+                    data={assignmentStatusData}
                     cx="50%"
                     cy="50%"
                     labelLine={false}
@@ -65,8 +74,8 @@ export default function AnalyticsPage() {
                     dataKey="value"
                     label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
                     >
-                    {studentProgressData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    {assignmentStatusData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.fill} />
                     ))}
                     </Pie>
                     <Tooltip />
@@ -75,7 +84,7 @@ export default function AnalyticsPage() {
                 </ResponsiveContainer>
             ) : (
                 <div className="text-center text-muted-foreground py-20">
-                   No student progress data available.
+                   No assignment data available.
                 </div>
             )}
           </CardContent>

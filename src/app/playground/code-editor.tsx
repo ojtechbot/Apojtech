@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Sparkles } from 'lucide-react';
+import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Sparkles, Upload, Folder, Star } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { auth, db } from '@/lib/firebase';
@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
 interface ProjectFile {
@@ -81,6 +82,10 @@ export function CodeEditor() {
     const [newProjectDescription, setNewProjectDescription] = useState("");
     const [isGenerating, setIsGenerating] = useState(false);
 
+    // New Folder state
+    const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
+    const [newFolderName, setNewFolderName] = useState("");
+
     // Rename file state
     const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
     const [fileToRenameIndex, setFileToRenameIndex] = useState<number | null>(null);
@@ -90,14 +95,23 @@ export function CodeEditor() {
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     const [previewContent, setPreviewContent] = useState('');
     
-    const { toast } = useToast();
+    // Advanced Editor Payment State
+    const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+    const [isPaymentConfirmOpen, setIsPaymentConfirmOpen] = useState(false);
+    const [paymentWhatsappLink, setPaymentWhatsappLink] = useState('');
+    const [paymentFormData, setPaymentFormData] = useState({ name: '', email: '', transactionId: '' });
+    const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
 
-    useEffect(() => {
+    const { toast } = useToast();
+    const importZipRef = useRef<HTMLInputElement>(null);
+
+     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             setUser(currentUser);
             setIsLoading(false);
             if (currentUser) {
                 loadProject(currentUser);
+                setPaymentFormData(prev => ({...prev, name: currentUser.displayName || '', email: currentUser.email || ''}));
             }
         });
 
@@ -199,6 +213,48 @@ export function CodeEditor() {
         setNewProjectDescription("");
         setIsNewProjectModalOpen(false);
     }
+    
+    const handleCreateFolder = () => {
+        if (!newFolderName.trim()) {
+            toast({ variant: 'destructive', title: 'Folder name cannot be empty.' });
+            return;
+        }
+        const folderName = newFolderName.trim();
+        // Create a placeholder file inside the folder
+        const placeholderFile = { name: `${folderName}/.placeholder`, content: '' };
+        setProjectFiles([...projectFiles, placeholderFile]);
+        setNewFolderName("");
+        setIsNewFolderModalOpen(false);
+        // A more robust solution would render a proper tree view, but this is a simple start.
+        toast({ title: "Folder created", description: "A placeholder file was added to create the folder."});
+    };
+
+    const handleImportZip = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        const zip = new JSZip();
+        try {
+            const content = await zip.loadAsync(file);
+            const files: ProjectFile[] = [];
+            for (const filename in content.files) {
+                if (!content.files[filename].dir) {
+                    const fileContent = await content.files[filename].async('string');
+                    files.push({ name: filename, content: fileContent });
+                }
+            }
+            if (files.length > 0) {
+                setProjectFiles(files);
+                setActiveFileIndex(0);
+                toast({ title: 'Project Imported', description: `Successfully imported ${files.length} files.` });
+            } else {
+                toast({ variant: 'destructive', title: 'Empty ZIP', description: 'The selected ZIP file is empty.' });
+            }
+        } catch (error) {
+            toast({ variant: 'destructive', title: 'Import Failed', description: 'Could not read the ZIP file.' });
+        }
+    };
+
 
     const addNewFile = (extension: 'html' | 'css' | 'js' | 'txt') => {
         let defaultContent = '';
@@ -338,7 +394,39 @@ export function CodeEditor() {
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Could not create project ZIP." });
         }
-    }
+    };
+    
+    const handleAdvancedEditorPaymentSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsSubmittingPayment(true);
+        const message = `
+*Advanced Editor Payment Submission*
+
+*Full Name:* ${paymentFormData.name}
+*Email:* ${paymentFormData.email}
+*Transaction ID/Ref:* ${paymentFormData.transactionId}
+
+Please attach the receipt screenshot.
+        `;
+        const encodedMessage = encodeURIComponent(message);
+        const link = `https://wa.me/2348081428591?text=${encodedMessage}`;
+        setPaymentWhatsappLink(link);
+        setIsSubmittingPayment(false);
+        setIsPaymentModalOpen(false);
+        setIsPaymentConfirmOpen(true);
+    };
+
+    const handleAdvancedTabClick = () => {
+        const isAdmin = user?.email === "aziptechinc@gmail.com";
+        // In a real app, you'd also check if the user has paid.
+        const hasPaid = false; 
+        if (isAdmin || hasPaid) {
+            // Allow access, do nothing to prevent tab switch
+        } else {
+            setIsPaymentModalOpen(true);
+        }
+    };
+
 
     const activeFile = projectFiles[activeFileIndex];
 
@@ -350,9 +438,15 @@ export function CodeEditor() {
         <>
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
             <div className="md:col-span-1 flex flex-col gap-2">
-                <Button onClick={() => setIsNewProjectModalOpen(true)} size="sm" variant="outline" className="flex-1">
-                    <FolderPlus className="mr-2 h-4 w-4" /> New Project
-                </Button>
+                 <div className="flex gap-2">
+                    <Button onClick={() => setIsNewProjectModalOpen(true)} size="sm" variant="outline" className="flex-1">
+                        <FolderPlus className="mr-2 h-4 w-4" /> New Project
+                    </Button>
+                    <input type="file" ref={importZipRef} onChange={handleImportZip} accept=".zip" className="hidden" />
+                    <Button onClick={() => importZipRef.current?.click()} size="sm" variant="outline" className="flex-1">
+                        <Upload className="mr-2 h-4 w-4" /> Import ZIP
+                    </Button>
+                </div>
                  <Card className="flex-grow">
                     <CardHeader className="p-2 border-b">
                         <CardTitle className="text-sm">Files</CardTitle>
@@ -369,8 +463,10 @@ export function CodeEditor() {
                                     {(file.name.endsWith('.html') || file.name.endsWith('.css')) && <FileCode2 className="mr-2 h-4 w-4"/>}
                                     {file.name.endsWith('.md') && <FileText className="mr-2 h-4 w-4"/>}
                                     {file.name.endsWith('.txt') && <FileText className="mr-2 h-4 w-4"/>}
-                                    <span className="truncate">{file.name}</span>
+                                    {file.name.includes('/') && !file.name.endsWith('.placeholder') && <Folder className="mr-2 h-4 w-4 text-yellow-500"/>}
+                                    <span className="truncate">{file.name.replace(/\/$/, '')}</span>
                                 </Button>
+                                {!file.name.endsWith('.placeholder') && (
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 opacity-50 group-hover:opacity-100">
@@ -400,19 +496,25 @@ export function CodeEditor() {
                                         </AlertDialog>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
+                                )}
                             </div>
                         ))}
-                         <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button size="sm" variant="outline" className="w-full mt-2"><FilePlus className="mr-2 h-4 w-4" /> Add File</Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                                <DropdownMenuItem onClick={() => addNewFile('js')}>JavaScript (.js)</DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => addNewFile('html')}>HTML (.html)</DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => addNewFile('css')}>CSS (.css)</DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => addNewFile('txt')}>Text (.txt)</DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        <div className="flex gap-2 mt-2">
+                             <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button size="sm" variant="outline" className="w-full"><FilePlus className="mr-2 h-4 w-4" /> Add File</Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    <DropdownMenuItem onClick={() => addNewFile('js')}>JavaScript (.js)</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => addNewFile('html')}>HTML (.html)</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => addNewFile('css')}>CSS (.css)</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => addNewFile('txt')}>Text (.txt)</DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                             <Button size="sm" variant="outline" className="w-full" onClick={() => setIsNewFolderModalOpen(true)}>
+                                <FolderPlus className="mr-2 h-4 w-4" /> Add Folder
+                            </Button>
+                        </div>
                     </CardContent>
                 </Card>
             </div>
@@ -436,13 +538,35 @@ export function CodeEditor() {
                         Run JS
                     </Button>
                 </div>
-                <Textarea
-                    value={activeFile?.content || ""}
-                    onChange={(e) => handleCodeChange(e.target.value)}
-                    className="font-code h-80 rounded-md border bg-muted/50 p-4 text-sm flex-grow"
-                    placeholder={!user ? "Please sign in to start coding." : "Write your code here..."}
-                    disabled={!user || !activeFile}
-                />
+                 <Tabs defaultValue="standard">
+                    <TabsList>
+                        <TabsTrigger value="standard">Standard Editor</TabsTrigger>
+                        <TabsTrigger value="advanced" onMouseDown={handleAdvancedTabClick} onFocus={(e) => e.preventDefault()}>
+                            <Star className="mr-2 h-4 w-4 text-amber-500"/>
+                             Advanced Editor
+                        </TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="standard">
+                        <Textarea
+                            value={activeFile?.content || ""}
+                            onChange={(e) => handleCodeChange(e.target.value)}
+                            className="font-code h-80 rounded-md border bg-muted/50 p-4 text-sm flex-grow"
+                            placeholder={!user ? "Please sign in to start coding." : "Write your code here..."}
+                            disabled={!user || !activeFile}
+                        />
+                    </TabsContent>
+                     <TabsContent value="advanced">
+                        <Card className="h-80 flex flex-col items-center justify-center text-center">
+                            <CardHeader>
+                                <CardTitle>Advanced Editor</CardTitle>
+                                <CardDescription>Coming Soon!</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p>This area will feature a more powerful code editor like Monaco.</p>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                </Tabs>
             </div>
         </div>
 
@@ -516,6 +640,24 @@ export function CodeEditor() {
                 </DialogFooter>
             </DialogContent>
         </Dialog>
+        
+        {/* New Folder Dialog */}
+        <Dialog open={isNewFolderModalOpen} onOpenChange={setIsNewFolderModalOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Create New Folder</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-2">
+                    <Label htmlFor="new-folder-name">Folder name</Label>
+                    <Input id="new-folder-name" value={newFolderName} onChange={e => setNewFolderName(e.target.value)} />
+                </div>
+                <DialogFooter>
+                    <Button variant="ghost" onClick={() => setIsNewFolderModalOpen(false)}>Cancel</Button>
+                    <Button onClick={handleCreateFolder}>Create Folder</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+
 
          {/* Rename File Dialog */}
         <Dialog open={isRenameModalOpen} onOpenChange={setIsRenameModalOpen}>
@@ -550,8 +692,69 @@ export function CodeEditor() {
                 </div>
             </DialogContent>
         </Dialog>
+
+         {/* Advanced Editor Payment Dialog */}
+        <Dialog open={isPaymentModalOpen} onOpenChange={setIsPaymentModalOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Unlock Advanced Editor</DialogTitle>
+                    <DialogDescription>
+                        To access the advanced editor, please make a payment of ₦5,000.
+                    </DialogDescription>
+                </DialogHeader>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-base">Bank Details</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-1 text-sm">
+                        <p><strong>Account Number:</strong> <span className="font-mono text-primary">6118503261</span></p>
+                        <p><strong>Bank:</strong> <span className="font-mono text-primary">OPay</span></p>
+                        <p><strong>Account Name:</strong> <span className="font-mono text-primary">POMARI OSAIN JUSTIN</span></p>
+                    </CardContent>
+                </Card>
+                <form onSubmit={handleAdvancedEditorPaymentSubmit} className="space-y-4">
+                    <p className="text-sm text-muted-foreground">After payment, please fill the form below to confirm.</p>
+                     <div className="space-y-2">
+                        <Label htmlFor="adv-name">Full Name</Label>
+                        <Input id="adv-name" value={paymentFormData.name} onChange={e => setPaymentFormData({...paymentFormData, name: e.target.value})} required />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="adv-email">Email</Label>
+                        <Input id="adv-email" type="email" value={paymentFormData.email} onChange={e => setPaymentFormData({...paymentFormData, email: e.target.value})} required />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="adv-transactionId">Transaction ID / Reference</Label>
+                        <Input id="adv-transactionId" value={paymentFormData.transactionId} onChange={e => setPaymentFormData({...paymentFormData, transactionId: e.target.value})} placeholder="e.g., 9876543210" required />
+                    </div>
+                    <DialogFooter>
+                        <Button variant="ghost" onClick={() => setIsPaymentModalOpen(false)} type="button">Cancel</Button>
+                        <Button type="submit" disabled={isSubmittingPayment}>
+                            {isSubmittingPayment && <Loader className="mr-2 h-4 w-4 animate-spin"/>}
+                            Submit
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+        
+        <AlertDialog open={isPaymentConfirmOpen} onOpenChange={setIsPaymentConfirmOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Redirecting to WhatsApp</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Please click the button below to open WhatsApp and send your pre-filled payment details to the instructor for confirmation. You will need to manually attach your payment receipt.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <Button variant="ghost" onClick={() => setIsPaymentConfirmOpen(false)}>Cancel</Button>
+                    <AlertDialogAction asChild>
+                        <a href={paymentWhatsappLink} target="_blank" rel="noopener noreferrer">
+                            Open WhatsApp
+                        </a>
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
         </>
     );
 }
-
-    

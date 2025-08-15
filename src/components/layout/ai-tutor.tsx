@@ -189,9 +189,9 @@ export function AiTutor() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 50, scale: 0.9 }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="fixed bottom-24 right-4 left-4 sm:left-auto sm:right-4 z-50 h-[70vh] max-w-md w-full sm:w-96 sm:h-[calc(100vh-10rem)]"
+                        className="fixed inset-0 sm:bottom-24 sm:right-4 sm:left-auto sm:top-auto z-50 sm:max-w-md sm:w-full sm:h-[70vh] sm:h-[calc(100vh-10rem)]"
                     >
-                        <Card className="h-full shadow-2xl flex flex-col">
+                        <Card className="h-full shadow-2xl flex flex-col sm:rounded-lg">
                             <CardHeader className="flex flex-row items-center justify-between p-4 border-b">
                                 <CardTitle className="text-lg flex items-center gap-2 font-headline">
                                     <Bot className="text-primary" />

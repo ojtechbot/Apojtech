@@ -74,7 +74,7 @@ export function AdminSidebar() {
               isActive={isActive("/admin/users")}
               tooltip="Users"
             >
-              <Link href="#">
+              <Link href="/admin/users">
                 <Users />
                 <span>Users</span>
               </Link>

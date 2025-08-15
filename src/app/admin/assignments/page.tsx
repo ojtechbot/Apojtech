@@ -49,8 +49,9 @@ export default function AdminAssignmentsPage() {
         status: "Not Submitted"
     };
 
+    initialAssignments.push(newAssignment); // Add to the global array
     setAssignments([...assignments, newAssignment]);
-    // In a real app, you would also save this to your database.
+    
     toast({title: "Assignment Created", description: `Assigned "${newAssignment.title}" to ${newAssignment.studentEmail}.`});
     
     // Add notification for the student

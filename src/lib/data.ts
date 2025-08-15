@@ -1,5 +1,12 @@
 
 
+export type Lesson = {
+  id: string;
+  title: string;
+  type: 'text' | 'video' | 'pdf';
+  content: string; // URL for video/pdf, markdown for text
+};
+
 export type Course = {
   id: string;
   title: string;
@@ -9,7 +16,7 @@ export type Course = {
   duration: string;
   category: string;
   image: string;
-  syllabus: string;
+  lessons: Lesson[];
   schedule: { day: string; time: string; topic: string }[];
 };
 
@@ -47,7 +54,6 @@ export type Achievement = {
 export type Testimonial = {
     id: string;
     name: string;
-    avatar: string;
     course: string;
     content: string;
 };
@@ -72,14 +78,19 @@ export const courses: Course[] = [
     instructorAvatar: "https://i.pravatar.cc/150?u=pomari-osain-justin",
     duration: "12 Weeks",
     category: "Web Development",
-    image: "https://placehold.co/800x450.png",
+    image: "https://placehold.co/600x400.png",
     schedule: [
       { day: "Daily", time: "9:00 AM (Morning Session)", topic: "Interactive Lessons & Projects" },
       { day: "Daily", time: "9:00 PM (Evening Session)", topic: "Review & Q&A" },
       { day: "Weekends", time: "Flexible", topic: "Project Work & Mentorship" },
     ],
-    syllabus: `
-# Full-Stack Web Development Mastery
+    lessons: [
+        {
+            id: 'lesson-1',
+            title: 'Welcome & Course Overview',
+            type: 'text',
+            content: `
+# Welcome to Full-Stack Web Development Mastery!
 
 ## Course Description
 This course is your one-stop shop to becoming a full-stack web developer. We'll cover the entire development lifecycle, from foundational HTML and CSS to building complex, AI-powered applications with Next.js. All classes are held in our exclusive WhatsApp group.
@@ -90,25 +101,33 @@ This course is your one-stop shop to becoming a full-stack web developer. We'll 
 Our classes are designed to be flexible for everyone. We have two main sessions every day (Lagos, Nigeria Time - WAT):
 - **Morning Session:** 9:00 AM
 - **Evening Session:** 9:00 PM
-
-## Modules Overview
-
-### Part 1: The Foundations (Weeks 1-3)
-- **HTML5 & CSS3**: From basics to advanced layouts with Flexbox and Grid.
-- **JavaScript Deep Dive**: ES6+ features, DOM manipulation, and asynchronous programming.
-
-### Part 2: Frontend Development with React & Next.js (Weeks 4-8)
-- **React Fundamentals**: Components, state, props, and hooks.
-- **Next.js 14**: Mastering the App Router, Server Components, and data fetching strategies.
-- **Styling**: Using Tailwind CSS for utility-first design.
-- **UI/UX Principles**: Creating beautiful and intuitive user interfaces.
-
+`
+        },
+        {
+            id: 'lesson-2',
+            title: 'Introduction to React & Next.js',
+            type: 'video',
+            content: 'https://www.youtube.com/embed/_6_kC3u4o84' // Placeholder video
+        },
+        {
+            id: 'lesson-3',
+            title: 'Styling with Tailwind CSS',
+            type: 'pdf',
+            content: 'https://www.tutorialspoint.com/tailwind_css/tailwind_css_tutorial.pdf' // Placeholder PDF
+        },
+        {
+            id: 'lesson-4',
+            title: 'Backend & AI Integration',
+            type: 'text',
+            content: `
 ### Part 3: Backend & AI Integration (Weeks 9-12)
 - **API Development**: Creating robust API routes in Next.js.
 - **Database Integration**: Connecting to databases like Firestore.
 - **AI with Genkit**: Integrating Large Language Models (LLMs) to build smart features like chatbots and content generators.
 - **Deployment**: Deploying your full-stack application to the world.
-`,
+`
+        }
+    ],
   },
 ];
 

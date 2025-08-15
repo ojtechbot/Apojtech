@@ -12,35 +12,78 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Calendar, Clock, User, Check, Sparkles } from "lucide-react";
+import { Calendar, Clock, User, Check, FileText, Video, File, ListVideo } from "lucide-react";
 import { CourseContent } from "./course-content";
-import { SyllabusSummarizer } from "./syllabus-summarizer";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+function LessonContentDisplay({ lesson }: { lesson: { type: string; content: string } }) {
+    switch(lesson.type) {
+        case 'text':
+            return <CourseContent content={lesson.content} />;
+        case 'video':
+            return (
+                <div className="aspect-video">
+                    <iframe 
+                        className="w-full h-full rounded-lg"
+                        src={lesson.content}
+                        title="Course Video"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                        allowFullScreen>
+                    </iframe>
+                </div>
+            );
+        case 'pdf':
+            return (
+                 <div className="h-[80vh]">
+                     <iframe 
+                        src={lesson.content}
+                        className="w-full h-full rounded-lg border"
+                        title="PDF Lesson">
+                    </iframe>
+                 </div>
+            )
+        default:
+            return <p>Unsupported lesson format.</p>
+    }
+}
+
 
 export default function CourseDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const course = getCourseById(id);
-  const [isCompleted, setIsCompleted] = useState(false);
 
   if (!course) {
     notFound();
   }
+  
+  const [selectedLesson, setSelectedLesson] = useState(course.lessons[0]);
+  const [isCompleted, setIsCompleted] = useState(false);
 
   const handleMarkComplete = () => {
     setIsCompleted(true);
     // In a real app, you'd also update the backend here.
   };
 
+  const getLessonIcon = (type: string) => {
+    switch(type) {
+        case 'text': return <FileText className="h-4 w-4" />;
+        case 'video': return <Video className="h-4 w-4" />;
+        case 'pdf': return <File className="h-4 w-4" />;
+        default: return <FileText className="h-4 w-4" />;
+    }
+  }
+
   return (
-    <div className="grid gap-8 md:grid-cols-3">
-      <div className="md:col-span-2 flex flex-col gap-8">
+    <div className="grid gap-8 md:grid-cols-3 lg:grid-cols-4">
+      <div className="md:col-span-2 lg:col-span-3 flex flex-col gap-8">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
             <div>
+                <p className="text-sm text-primary font-medium mb-1">{course.category}</p>
                 <h1 className="text-3xl font-bold tracking-tight text-foreground font-headline">
                     {course.title}
                 </h1>
-                <p className="text-muted-foreground mt-2">{course.description}</p>
             </div>
             <Button 
               onClick={handleMarkComplete} 
@@ -61,16 +104,34 @@ export default function CourseDetailPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Syllabus</CardTitle>
+            <CardTitle className="font-headline">{selectedLesson.title}</CardTitle>
           </CardHeader>
           <CardContent>
-            <SyllabusSummarizer content={course.syllabus} />
-            <CourseContent content={course.syllabus} />
+            <LessonContentDisplay lesson={selectedLesson} />
           </CardContent>
         </Card>
       </div>
 
-      <div className="md:col-span-1 flex flex-col gap-8">
+      <div className="md:col-span-1 lg:col-span-1 flex flex-col gap-8">
+        <Card>
+          <CardHeader>
+             <CardTitle className="font-headline text-lg flex items-center gap-2">
+              <ListVideo className="h-5 w-5" />
+              Course Lessons
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col gap-2">
+                {course.lessons.map(lesson => (
+                    <button key={lesson.id} onClick={() => setSelectedLesson(lesson)} className={cn("flex items-center gap-3 text-left p-3 rounded-md text-sm transition-colors", selectedLesson.id === lesson.id ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-muted')}>
+                       {getLessonIcon(lesson.type)}
+                       <span className="flex-1">{lesson.title}</span>
+                    </button>
+                ))}
+            </div>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader className="p-0 overflow-hidden">
             <Image
@@ -111,29 +172,6 @@ export default function CourseDetailPage() {
                 </div>
               </div>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-headline text-lg flex items-center gap-2">
-              <Calendar className="h-5 w-5" />
-              Schedule
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-3">
-              {course.schedule.map((item, index) => (
-                <li key={index} className="flex flex-col">
-                  <span className="font-semibold text-foreground">
-                    {item.day}s at {item.time}
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    {item.topic}
-                  </span>
-                </li>
-              ))}
-            </ul>
           </CardContent>
         </Card>
       </div>

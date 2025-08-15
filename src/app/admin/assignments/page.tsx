@@ -57,6 +57,7 @@ export default function AdminAssignmentsPage() {
     addNotification({
         title: 'New Assignment!',
         description: `You have been assigned: "${newAssignment.title}"`,
+        path: `/assignments/${newAssignment.id}`
     });
 
     setIsCreateModalOpen(false);

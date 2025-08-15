@@ -11,6 +11,8 @@ import { Bell, CheckCheck } from "lucide-react";
 import { useNotifications } from "@/hooks/use-notifications";
 import { ScrollArea } from "../ui/scroll-area";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 export function NotificationCenter() {
     const { notifications, hasUnread, markAllAsRead } = useNotifications();
@@ -41,13 +43,20 @@ export function NotificationCenter() {
                          <ScrollArea className="h-96">
                             {notifications.length > 0 ? (
                                 <div className="divide-y">
-                                {notifications.map((notification) => (
-                                    <div key={notification.id} className="p-4 space-y-1">
-                                        <p className="font-semibold">{notification.title}</p>
-                                        <p className="text-sm text-muted-foreground">{notification.description}</p>
-                                        <p className="text-xs text-muted-foreground/80">{new Date(notification.timestamp).toLocaleString()}</p>
-                                    </div>
-                                ))}
+                                {notifications.map((notification) => {
+                                    const Wrapper = notification.path ? Link : 'div';
+                                    const props = notification.path ? { href: notification.path } : {};
+
+                                    return (
+                                        <Wrapper key={notification.id} {...props}>
+                                            <div className={cn("p-4 space-y-1 hover:bg-muted/50 cursor-pointer", !notification.read && "bg-primary/5")}>
+                                                <p className="font-semibold">{notification.title}</p>
+                                                <p className="text-sm text-muted-foreground">{notification.description}</p>
+                                                <p className="text-xs text-muted-foreground/80">{new Date(notification.timestamp).toLocaleString()}</p>
+                                            </div>
+                                        </Wrapper>
+                                    )
+                                })}
                                 </div>
                             ) : (
                                 <div className="text-center text-muted-foreground p-8">

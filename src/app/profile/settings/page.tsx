@@ -119,6 +119,7 @@ export default function ProfileSettingsPage() {
       addNotification({
         title: "Profile Updated",
         description: "Your account details have been changed.",
+        path: "/profile/settings"
       });
     } catch (error) {
       toast({

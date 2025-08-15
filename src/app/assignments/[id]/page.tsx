@@ -65,6 +65,7 @@ export default function AssignmentPage() {
       addNotification({
         title: 'Assignment Graded!',
         description: `Your grade for "${assignment.title}" is ${result.result?.grade}/100.`,
+        path: `/assignments/${assignment.id}`
       });
     }
 

@@ -10,6 +10,7 @@ export interface Notification {
   description: string;
   timestamp: number;
   read: boolean;
+  path?: string; // Add optional path for navigation
 }
 
 interface NotificationContextType {

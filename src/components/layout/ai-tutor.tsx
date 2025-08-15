@@ -311,7 +311,7 @@ export function AiTutor() {
 
                            {activeConversation ? (
                              <div className="flex-1 flex flex-col relative overflow-hidden">
-                                <ScrollArea className="flex-1" onScroll={handleScroll} ref={scrollAreaRef}>
+                                <ScrollArea className="h-full" onScroll={handleScroll} ref={scrollAreaRef}>
                                     <div className="space-y-4 p-4">
                                         {activeConversation.messages.length === 0 && (
                                             <div className="text-center text-muted-foreground text-sm py-8">
@@ -352,16 +352,17 @@ export function AiTutor() {
                                             </div>
                                         )}
                                     </div>
+                                    </ScrollArea>
                                     <AnimatePresence>
                                     {showScrollToBottom && (
-                                        <motion.div initial={{opacity:0, y:10}} animate={{opacity:1, y:0}} exit={{opacity:0, y:10}} className="absolute bottom-4 right-4">
+                                        <motion.div initial={{opacity:0, y:10}} animate={{opacity:1, y:0}} exit={{opacity:0, y:10}} className="absolute bottom-16 right-4">
                                             <Button size="icon" className="rounded-full shadow-lg" onClick={scrollToBottom}>
                                                 <ArrowDown className="h-5 w-5"/>
                                             </Button>
                                         </motion.div>
                                     )}
                                     </AnimatePresence>
-                                </ScrollArea>
+                                
                                 <div className="p-4 border-t bg-background">
                                     <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="flex items-center gap-2">
                                         <Input

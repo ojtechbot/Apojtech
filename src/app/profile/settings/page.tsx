@@ -22,7 +22,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useNotifications } from "@/hooks/use-notifications";
-import { generateAvatar } from "./actions";
+import { generateAvatarAction } from "./actions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
 
@@ -116,7 +116,7 @@ export default function ProfileSettingsPage() {
       return;
     }
     setIsGenerating(true);
-    const result = await generateAvatar({ description: generatorPrompt });
+    const result = await generateAvatarAction({ description: generatorPrompt });
     if (result.error || !result.result) {
       toast({ variant: "destructive", title: "Generation Failed", description: result.error });
     } else {

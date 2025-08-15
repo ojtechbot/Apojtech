@@ -205,7 +205,7 @@ export function AiTutor() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 50, scale: 0.9 }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="fixed inset-0 sm:bottom-24 sm:right-4 sm:left-auto sm:top-auto z-50 sm:max-w-md sm:w-full sm:h-[70vh] sm:h-[calc(100vh-10rem)]"
+                        className="fixed inset-0 sm:bottom-24 sm:right-4 sm:left-auto sm:top-auto z-50 sm:max-w-md sm:w-full h-full sm:h-[70vh] sm:h-[calc(100vh-10rem)]"
                     >
                         <Card className="h-full shadow-2xl flex flex-col sm:rounded-lg">
                             <CardHeader className="flex flex-row items-center justify-between p-4 border-b">
@@ -225,8 +225,8 @@ export function AiTutor() {
 
                            {view === 'chat' && activeConversation && (
                              <CardContent className="p-0 flex-1 flex flex-col relative overflow-hidden">
-                                <div className="flex-1 overflow-hidden relative">
-                                    <ScrollArea className="absolute inset-0" onScroll={handleScroll} ref={scrollAreaRef}>
+                                <div className="flex-1 overflow-auto relative">
+                                    <ScrollArea className="h-full" onScroll={handleScroll} ref={scrollAreaRef}>
                                         <div className="space-y-4 p-4">
                                             {activeConversation.messages.length === 0 && (
                                                 <div className="text-center text-muted-foreground text-sm py-8">

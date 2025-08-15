@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { getCourseById } from "@/lib/data";
-import { notFound, useParams } from "next/navigation";
+import { notFound, useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   Card,
@@ -16,6 +16,7 @@ import { Calendar, Clock, User, Check, FileText, Video, File, ListVideo } from "
 import { CourseContent } from "./course-content";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 function LessonContentDisplay({ lesson }: { lesson: { type: string; content: string } }) {
     switch(lesson.type) {
@@ -51,6 +52,8 @@ function LessonContentDisplay({ lesson }: { lesson: { type: string; content: str
 
 export default function CourseDetailPage() {
   const params = useParams();
+  const router = useRouter();
+  const { toast } = useToast();
   const id = params.id as string;
   const course = getCourseById(id);
 
@@ -63,7 +66,12 @@ export default function CourseDetailPage() {
 
   const handleMarkComplete = () => {
     setIsCompleted(true);
+    toast({
+        title: "Course Completed!",
+        description: "Congratulations! You're being redirected to your certificate."
+    })
     // In a real app, you'd also update the backend here.
+    router.push(`/courses/${id}/certificate`);
   };
 
   const getLessonIcon = (type: string) => {

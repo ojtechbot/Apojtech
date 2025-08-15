@@ -95,7 +95,7 @@ export default function AdminDashboard() {
                         <li key={assignment.id} className="flex items-center justify-between">
                             <div>
                                 <Link href="#" className="font-medium hover:underline">{assignment.title}</Link>
-                                <p className="text-sm text-muted-foreground">{assignment.courseName} - {assignment.studentEmail}</p>
+                                <p className="text-sm text-muted-foreground">{assignment.courseName} - <span className="font-medium text-foreground">{assignment.studentEmail}</span></p>
                             </div>
                             <div className="text-right">
                                 <Badge variant={assignment.status === 'Graded' ? 'default' : 'secondary'}>{assignment.status}</Badge>

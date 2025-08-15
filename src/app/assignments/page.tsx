@@ -1,4 +1,5 @@
 
+"use client";
 
 import Link from "next/link";
 import { assignments } from "@/lib/data";
@@ -7,8 +8,11 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, Clock, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function AssignmentsPage() {
+  const { user } = useAuth();
+
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "Graded":
@@ -30,6 +34,8 @@ export default function AssignmentsPage() {
             return "bg-muted text-muted-foreground border-border";
     }
   }
+  
+  const userAssignments = user ? assignments.filter(a => a.studentEmail === user.email) : [];
 
   return (
     <div className="flex flex-col gap-8">
@@ -41,9 +47,9 @@ export default function AssignmentsPage() {
           View and submit your course assignments.
         </p>
       </div>
-      {assignments.length > 0 ? (
+      {userAssignments.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {assignments.map((assignment) => (
+            {userAssignments.map((assignment) => (
             <Card key={assignment.id} className="flex flex-col">
                 <CardHeader>
                 <div className="flex items-center justify-between">
@@ -77,7 +83,7 @@ export default function AssignmentsPage() {
         <Card className="flex flex-col items-center justify-center p-12 text-center border-dashed">
             <FileText className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-xl font-semibold">No assignments yet</h3>
-            <p className="text-muted-foreground mt-2">Check back later for new assignments.</p>
+            <p className="text-muted-foreground mt-2">Check back later for new assignments, or make sure your instructor has assigned them to your email address.</p>
         </Card>
       )}
     </div>

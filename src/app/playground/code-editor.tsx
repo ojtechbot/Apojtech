@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye } from 'lucide-react';
+import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Sparkles } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { auth, db } from '@/lib/firebase';
@@ -17,6 +17,9 @@ import { Label } from '@/components/ui/label';
 import JSZip from 'jszip';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { cn } from '@/lib/utils';
+
 
 interface ProjectFile {
     name: string;
@@ -28,6 +31,42 @@ const initialProject: ProjectFile[] = [{
     content: 'console.log("Hello, World!");'
 }];
 
+const websiteTemplate: ProjectFile[] = [
+    {
+        name: "index.html",
+        content: `<!DOCTYPE html>
+<html>
+<head>
+    <title>My Website</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Welcome to My Website!</h1>
+    <p>This is a paragraph.</p>
+    <script src="script.js"></script>
+</body>
+</html>`
+    },
+    {
+        name: "style.css",
+        content: `body {
+    font-family: sans-serif;
+    line-height: 1.5;
+    background-color: #f0f0f0;
+    color: #333;
+}
+
+h1 {
+    color: #007bff;
+}`
+    },
+    {
+        name: "script.js",
+        content: `console.log("Hello from the script file!");`
+    }
+];
+
+
 export function CodeEditor() {
     const [projectFiles, setProjectFiles] = useState<ProjectFile[]>(initialProject);
     const [activeFileIndex, setActiveFileIndex] = useState(0);
@@ -38,8 +77,9 @@ export function CodeEditor() {
     
     // New Project state
     const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
+    const [newProjectType, setNewProjectType] = useState<"ai" | "website" | "empty">("ai");
     const [newProjectDescription, setNewProjectDescription] = useState("");
-    const [isGeneratingReadme, setIsGeneratingReadme] = useState(false);
+    const [isGenerating, setIsGenerating] = useState(false);
 
     // Rename file state
     const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
@@ -130,22 +170,32 @@ export function CodeEditor() {
     }
     
     const handleCreateNewProject = async () => {
-        if(!newProjectDescription.trim()) {
-            toast({ variant: "destructive", title: "Description is required."});
-            return;
+        setIsGenerating(true);
+
+        let newProject: ProjectFile[] = [];
+
+        if (newProjectType === "ai") {
+            if(!newProjectDescription.trim()) {
+                toast({ variant: "destructive", title: "Description is required."});
+                setIsGenerating(false);
+                return;
+            }
+            const result = await generateReadme({ description: newProjectDescription });
+            if(result.error || !result.result) {
+                toast({ variant: "destructive", title: "Error generating README", description: result.error });
+                newProject = [{ name: "README.md", content: `Project: ${newProjectDescription}` }];
+            } else {
+                newProject = [{ name: "README.md", content: result.result.readme }];
+            }
+        } else if (newProjectType === "website") {
+            newProject = [...websiteTemplate];
+        } else if (newProjectType === "empty") {
+            newProject = [{ name: "script.js", content: ""}];
         }
-        setIsGeneratingReadme(true);
-        const result = await generateReadme({ description: newProjectDescription });
-        if(result.error || !result.result) {
-            toast({ variant: "destructive", title: "Error generating README", description: result.error });
-            const newProject = [{ name: "README.md", content: `Project: ${newProjectDescription}` }];
-            setProjectFiles(newProject);
-        } else {
-            const newProject = [{ name: "README.md", content: result.result.readme }];
-            setProjectFiles(newProject);
-        }
+        
+        setProjectFiles(newProject);
         setActiveFileIndex(0);
-        setIsGeneratingReadme(false);
+        setIsGenerating(false);
         setNewProjectDescription("");
         setIsNewProjectModalOpen(false);
     }
@@ -422,18 +472,46 @@ export function CodeEditor() {
                 <DialogHeader>
                     <DialogTitle>Create New Project</DialogTitle>
                     <DialogDescription>
-                        Describe your project, and we'll generate a README.md file to get you started.
+                        Choose a template to start your new project.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="space-y-2">
-                    <Label htmlFor="project-description">Project Description</Label>
-                    <Input id="project-description" value={newProjectDescription} onChange={e => setNewProjectDescription(e.target.value)} placeholder="e.g., A simple to-do list app" />
-                </div>
+                <RadioGroup value={newProjectType} onValueChange={(value: "ai" | "website" | "empty") => setNewProjectType(value)} className="grid grid-cols-1 gap-4">
+                     <Label htmlFor="type-ai" className={cn("p-4 rounded-md border-2 has-[:checked]:border-primary flex flex-col gap-2 cursor-pointer", newProjectType === 'ai' && "border-primary")}>
+                        <div className="flex items-center gap-2">
+                            <RadioGroupItem value="ai" id="type-ai" />
+                            <span className="font-semibold flex items-center gap-2"><Sparkles className="text-primary"/> AI-Generated README</span>
+                        </div>
+                        <p className="text-sm text-muted-foreground ml-6">Describe your project, and AI will create a README.md file for you.</p>
+                        {newProjectType === "ai" && (
+                            <div className="ml-6 mt-2">
+                                <Input 
+                                    value={newProjectDescription} 
+                                    onChange={e => setNewProjectDescription(e.target.value)} 
+                                    placeholder="e.g., A simple to-do list app"
+                                />
+                            </div>
+                        )}
+                    </Label>
+                    <Label htmlFor="type-website" className={cn("p-4 rounded-md border-2 has-[:checked]:border-primary flex flex-col gap-2 cursor-pointer", newProjectType === 'website' && "border-primary")}>
+                        <div className="flex items-center gap-2">
+                            <RadioGroupItem value="website" id="type-website" />
+                            <span className="font-semibold flex items-center gap-2"><FileCode2 /> Basic Website</span>
+                        </div>
+                         <p className="text-sm text-muted-foreground ml-6">Includes `index.html`, `style.css`, and `script.js` files to get you started.</p>
+                    </Label>
+                     <Label htmlFor="type-empty" className={cn("p-4 rounded-md border-2 has-[:checked]:border-primary flex flex-col gap-2 cursor-pointer", newProjectType === 'empty' && "border-primary")}>
+                         <div className="flex items-center gap-2">
+                            <RadioGroupItem value="empty" id="type-empty" />
+                            <span className="font-semibold flex items-center gap-2"><FileText /> Empty Project</span>
+                        </div>
+                         <p className="text-sm text-muted-foreground ml-6">Starts with a single, empty `script.js` file.</p>
+                    </Label>
+                </RadioGroup>
                 <DialogFooter>
                     <Button variant="ghost" onClick={() => setIsNewProjectModalOpen(false)}>Cancel</Button>
-                    <Button onClick={handleCreateNewProject} disabled={isGeneratingReadme}>
-                        {isGeneratingReadme && <Loader className="mr-2 h-4 w-4 animate-spin"/>}
-                        {isGeneratingReadme ? 'Generating...' : 'Create Project'}
+                    <Button onClick={handleCreateNewProject} disabled={isGenerating}>
+                        {isGenerating && <Loader className="mr-2 h-4 w-4 animate-spin"/>}
+                        {isGenerating ? 'Generating...' : 'Create Project'}
                     </Button>
                 </DialogFooter>
             </DialogContent>
@@ -475,5 +553,3 @@ export function CodeEditor() {
         </>
     );
 }
-
-    

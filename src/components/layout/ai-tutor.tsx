@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Bot, Send, X, Loader, ArrowDown, Menu, MessageSquarePlus } from 'lucide-react';
+import { Bot, Send, X, Loader, ArrowDown, Menu, MessageSquarePlus, MessageSquare } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { startChat, type Message } from '@/ai/flows/tutor-chat-flow';
 import { useAuth } from '@/hooks/use-auth';
@@ -142,7 +142,7 @@ export function AiTutor() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 50, scale: 0.9 }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="fixed bottom-24 right-4 left-4 sm:left-auto sm:right-4 z-50 h-[70vh] max-w-md w-full sm:w-96 sm:h-[30rem]"
+                        className="fixed bottom-24 right-4 left-4 sm:left-auto sm:right-4 z-50 h-[70vh] max-w-md w-full sm:w-96 sm:h-[calc(100vh-10rem)]"
                     >
                         <Card className="h-full shadow-2xl flex flex-col">
                             <CardHeader className="flex flex-row items-center justify-between p-4 border-b">
@@ -261,10 +261,10 @@ export function AiTutor() {
 
             <Button
                 size="icon"
-                className="fixed bottom-4 right-4 rounded-full h-14 w-14 shadow-2xl z-40"
+                className="fixed bottom-20 right-4 rounded-full h-14 w-14 shadow-2xl z-40 sm:bottom-4"
                 onClick={() => setIsOpen(!isOpen)}
             >
-                {isOpen ? <X className="h-6 w-6" /> : <Bot className="h-6 w-6" />}
+                {isOpen ? <X className="h-6 w-6" /> : <MessageSquare className="h-6 w-6" />}
             </Button>
         </>
     );

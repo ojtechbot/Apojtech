@@ -12,18 +12,19 @@ import { WelcomeBanner } from "./welcome-banner";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { useAuth } from "@/hooks/use-auth";
 import { useState, useEffect } from "react";
+import type { Course } from "@/lib/data";
 
-// In a real app, this would come from a database based on the logged-in user.
-// For this demo, we'll show the first course if it exists.
-const studentCourses = courses.length > 0 ? [courses[0]] : [];
-
-const quizScoresData = [
-    { name: 'Quiz 1', score: 0 },
-    { name: 'Quiz 2', score: 0 },
-    { name: 'Quiz 3', score: 0 },
-];
 
 function MyCourses() {
+    const [studentCourses, setStudentCourses] = useState<Course[]>([]);
+    
+    useEffect(() => {
+        // In a real app, this would come from a database based on the logged-in user.
+        // For this demo, we'll show the first course if it exists.
+        // Loading it in useEffect prevents hydration errors if the courses array is mutated elsewhere.
+        setStudentCourses(courses.length > 0 ? [courses[0]] : []);
+    }, []);
+
     return (
         <div className="col-span-1 lg:col-span-2">
             <h2 className="text-2xl font-bold font-headline mb-4 flex items-center gap-2">
@@ -133,7 +134,7 @@ function StudentAnalytics() {
                 </CardHeader>
                  <CardContent>
                     <ResponsiveContainer width="100%" height={200}>
-                        <BarChart data={quizScoresData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                        <BarChart data={[]} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="name" />
                             <YAxis />
@@ -141,6 +142,9 @@ function StudentAnalytics() {
                             <Bar dataKey="score" fill="hsl(var(--primary))" />
                         </BarChart>
                     </ResponsiveContainer>
+                     <div className="flex items-center justify-center text-muted-foreground text-sm">
+                        Quiz score tracking is not yet implemented.
+                     </div>
                 </CardContent>
             </Card>
         </div>

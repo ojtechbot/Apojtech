@@ -61,11 +61,6 @@ export default function EditCoursePage() {
     }, 1000);
   };
   
-  // This is necessary to avoid hydration errors with react-beautiful-dnd
-  if (!isClient) {
-      return <div className="flex justify-center items-center h-96"><Loader className="animate-spin" /></div>;
-  }
-
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -95,31 +90,35 @@ export default function EditCoursePage() {
             <CardDescription>Drag and drop lessons to reorder them.</CardDescription>
         </CardHeader>
         <CardContent>
-            <DragDropContext onDragEnd={onDragEnd}>
-                <Droppable droppableId="lessons">
-                    {(provided) => (
-                        <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-2">
-                            {lessons.map((lesson, index) => (
-                                <Draggable key={lesson.id} draggableId={lesson.id} index={index}>
-                                    {(provided) => (
-                                        <div
-                                            ref={provided.innerRef}
-                                            {...provided.draggableProps}
-                                            {...provided.dragHandleProps}
-                                            className="flex items-center gap-2 p-3 rounded-md border bg-card hover:bg-muted"
-                                        >
-                                            <GripVertical className="h-5 w-5 text-muted-foreground" />
-                                            <p className="font-medium flex-1">{lesson.title}</p>
-                                            <Badge variant="outline" className="text-xs">{lesson.type}</Badge>
-                                        </div>
-                                    )}
-                                </Draggable>
-                            ))}
-                            {provided.placeholder}
-                        </div>
-                    )}
-                </Droppable>
-            </DragDropContext>
+            {isClient ? (
+                <DragDropContext onDragEnd={onDragEnd}>
+                    <Droppable droppableId="lessons">
+                        {(provided) => (
+                            <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-2">
+                                {lessons.map((lesson, index) => (
+                                    <Draggable key={lesson.id} draggableId={lesson.id} index={index}>
+                                        {(provided) => (
+                                            <div
+                                                ref={provided.innerRef}
+                                                {...provided.draggableProps}
+                                                {...provided.dragHandleProps}
+                                                className="flex items-center gap-2 p-3 rounded-md border bg-card hover:bg-muted"
+                                            >
+                                                <GripVertical className="h-5 w-5 text-muted-foreground" />
+                                                <p className="font-medium flex-1">{lesson.title}</p>
+                                                <Badge variant="outline" className="text-xs">{lesson.type}</Badge>
+                                            </div>
+                                        )}
+                                    </Draggable>
+                                ))}
+                                {provided.placeholder}
+                            </div>
+                        )}
+                    </Droppable>
+                </DragDropContext>
+            ) : (
+                <div className="flex justify-center items-center h-40"><Loader className="animate-spin" /></div>
+            )}
         </CardContent>
       </Card>
     </div>

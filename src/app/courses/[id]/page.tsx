@@ -12,11 +12,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Calendar, Clock, User, Check, FileText, Video, File, ListVideo } from "lucide-react";
+import { Calendar, Clock, User, Check, FileText, Video, File, ListVideo, Bot } from "lucide-react";
 import { CourseContent } from "./course-content";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { CourseHelper } from "./course-helper";
 
 function LessonContentDisplay({ lesson }: { lesson: { type: string; content: string } }) {
     switch(lesson.type) {
@@ -56,6 +57,7 @@ export default function CourseDetailPage() {
   const { toast } = useToast();
   const id = params.id as string;
   const course = getCourseById(id);
+  const [isCourseHelperOpen, setIsCourseHelperOpen] = useState(false);
 
   if (!course) {
     notFound();
@@ -84,6 +86,7 @@ export default function CourseDetailPage() {
   }
 
   return (
+    <>
     <div className="grid gap-8 md:grid-cols-3 lg:grid-cols-4">
       <div className="md:col-span-2 lg:col-span-3 flex flex-col gap-8">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -93,20 +96,26 @@ export default function CourseDetailPage() {
                     {course.title}
                 </h1>
             </div>
-            <Button 
-              onClick={handleMarkComplete} 
-              disabled={isCompleted} 
-              className="w-full sm:w-auto"
-            >
-              {isCompleted ? (
-                <>
-                  <Check className="mr-2 h-4 w-4" />
-                  Completed
-                </>
-              ) : (
-                "Mark as Complete"
-              )}
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-2">
+                 <Button onClick={() => setIsCourseHelperOpen(true)} variant="outline" className="w-full sm:w-auto">
+                    <Bot className="mr-2 h-4 w-4" />
+                    Ask Course Helper
+                </Button>
+                <Button 
+                onClick={handleMarkComplete} 
+                disabled={isCompleted} 
+                className="w-full sm:w-auto"
+                >
+                {isCompleted ? (
+                    <>
+                    <Check className="mr-2 h-4 w-4" />
+                    Completed
+                    </>
+                ) : (
+                    "Mark as Complete"
+                )}
+                </Button>
+            </div>
         </div>
 
 
@@ -184,5 +193,7 @@ export default function CourseDetailPage() {
         </Card>
       </div>
     </div>
+    <CourseHelper course={course} isOpen={isCourseHelperOpen} onOpenChange={setIsCourseHelperOpen} />
+    </>
   );
 }

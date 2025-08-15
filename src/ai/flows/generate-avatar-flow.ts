@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A Genkit flow to generate a user avatar image.
@@ -33,7 +34,7 @@ const generateAvatarFlow = ai.defineFlow(
     outputSchema: GenerateAvatarOutputSchema,
   },
   async input => {
-    const {media} = await ai.generate({
+    const response = await ai.generate({
       // IMPORTANT: ONLY this model can generate images.
       model: 'googleai/gemini-2.0-flash-preview-image-generation',
       prompt: `Generate a square profile picture avatar based on the following description: "${input.description}". The avatar should be clean, modern, and suitable for a user profile.`,
@@ -45,6 +46,7 @@ const generateAvatarFlow = ai.defineFlow(
       },
     });
 
+    const media = response.media();
     if (!media?.url) {
       throw new Error('Image generation failed to return an avatar.');
     }

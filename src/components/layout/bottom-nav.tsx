@@ -25,6 +25,7 @@ export function BottomNav() {
           <Link
             key={item.href}
             href={item.href}
+            prefetch={true}
             className={cn(
               "flex flex-col items-center gap-1 text-xs font-medium transition-colors",
               isActive ? "text-primary" : "text-muted-foreground hover:text-primary"

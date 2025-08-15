@@ -708,11 +708,11 @@ Please attach the receipt screenshot.
 
         {/* Preview Dialog */}
         <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-            <DialogContent className="w-[95vw] h-[85vh] max-w-none">
-                <DialogHeader>
+            <DialogContent className="w-screen h-screen max-w-full p-0 sm:p-4">
+                <DialogHeader className="p-4 border-b">
                     <DialogTitle>Live Preview</DialogTitle>
                 </DialogHeader>
-                <div className="h-full w-full border rounded-md">
+                <div className="h-full w-full bg-white">
                     <iframe
                         srcDoc={previewContent}
                         title="Live Preview"

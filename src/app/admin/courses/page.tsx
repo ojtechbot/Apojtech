@@ -1,5 +1,7 @@
 
 
+"use client";
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -92,7 +94,9 @@ export default function AdminCoursesPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                                 <DropdownMenuItem>View Details</DropdownMenuItem>
-                                <DropdownMenuItem>Edit</DropdownMenuItem>
+                                <Link href={`/admin/courses/edit/${course.id}`} passHref>
+                                    <DropdownMenuItem>Edit</DropdownMenuItem>
+                                </Link>
                                 <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                             </DropdownMenu>

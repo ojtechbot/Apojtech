@@ -30,10 +30,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./theme-toggle";
 import { useUnreadDiscussions } from "@/hooks/use-unread-discussions";
+import React, { useState, useEffect } from "react";
 
 export function AppSidebar() {
   const pathname = usePathname();
   const { unreadCount } = useUnreadDiscussions();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   const isActive = (path: string) => {
     if (path === '/') return pathname === '/';
@@ -145,7 +152,7 @@ export function AppSidebar() {
               <Link href="/community/discussion-board">
                 <MessageSquare />
                 <span>Discussions</span>
-                 {unreadCount > 0 && <SidebarMenuBadge>{unreadCount}</SidebarMenuBadge>}
+                 {isClient && unreadCount > 0 && <SidebarMenuBadge>{unreadCount}</SidebarMenuBadge>}
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

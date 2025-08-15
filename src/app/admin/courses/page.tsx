@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from '@/components/ui/label';
 import Link from "next/link";
 import { courses as initialCourses, Course } from "@/lib/data";
-import { createCourseFromContent } from "./actions";
+import { createCourseFromContentAction } from "./actions";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 
@@ -36,7 +36,7 @@ export default function AdminCoursesPage() {
       return;
     }
     setIsImporting(true);
-    const result = await createCourseFromContent({ content: importContent });
+    const result = await createCourseFromContentAction({ content: importContent });
     if (result.error || !result.result) {
       toast({ variant: "destructive", title: "Error Importing Course", description: result.error });
     } else {

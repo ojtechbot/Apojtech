@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Bot, Send, X, Loader, ArrowDown, Menu, MessageSquarePlus, MessageSquare } from 'lucide-react';
+import { Bot, Send, X, Loader, ArrowDown, Menu, MessageSquarePlus, MessageSquare, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { startChat, type Message } from '@/ai/flows/tutor-chat-flow';
 import { useAuth } from '@/hooks/use-auth';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+
 
 interface Conversation {
     id: string;
@@ -64,6 +66,8 @@ export function AiTutor() {
                     setConversations(parsedConvos);
                     if (parsedConvos.length > 0 && !activeConversationId) {
                         setActiveConversationId(parsedConvos[parsedConvos.length -1].id);
+                    } else if (parsedConvos.length === 0) {
+                        startNewChat();
                     }
                 } else {
                      startNewChat();
@@ -74,11 +78,13 @@ export function AiTutor() {
             }
              setTimeout(scrollToBottom, 100);
         }
-    }, [isOpen, activeConversationId]);
+    }, [isOpen]);
     
     useEffect(() => {
         if (conversations.length > 0) {
             localStorage.setItem('ai-tutor-conversations', JSON.stringify(conversations));
+        } else if (conversations.length === 0 && localStorage.getItem('ai-tutor-conversations')) {
+            localStorage.removeItem('ai-tutor-conversations');
         }
     }, [conversations]);
 
@@ -117,7 +123,7 @@ export function AiTutor() {
         if (!input.trim() || !activeConversation) return;
 
         const userMessage: Message = { role: 'user', text: input };
-        const newTitle = activeConversation.messages.length === 0 ? input : undefined;
+        const newTitle = activeConversation.messages.length === 0 ? input.substring(0, 30) + '...' : undefined;
 
         updateConversation(activeConversation.id, userMessage, newTitle);
         setInput('');
@@ -160,6 +166,19 @@ export function AiTutor() {
         setActiveConversationId(id);
         setView('chat');
     }
+
+    const deleteConversation = (id: string) => {
+        setConversations(prev => prev.filter(c => c.id !== id));
+        if(activeConversationId === id) {
+            const remainingConversations = conversations.filter(c => c.id !== id);
+            if(remainingConversations.length > 0) {
+                setActiveConversationId(remainingConversations[remainingConversations.length -1].id);
+            } else {
+                startNewChat();
+            }
+        }
+    }
+
 
     return (
         <>
@@ -269,15 +288,38 @@ export function AiTutor() {
                                     <ScrollArea className="flex-1">
                                         <div className="space-y-2 p-4">
                                         {conversations.slice().reverse().map(convo => (
-                                            <Button 
-                                                key={convo.id}
-                                                variant={activeConversationId === convo.id ? 'secondary' : 'ghost'}
-                                                className="w-full justify-start"
-                                                onClick={() => switchConversation(convo.id)}
-                                            >
-                                                <p className="truncate">{convo.title}</p>
-                                            </Button>
+                                            <div key={convo.id} className="flex items-center group">
+                                                <Button 
+                                                    variant={activeConversationId === convo.id ? 'secondary' : 'ghost'}
+                                                    className="w-full justify-start text-left flex-1 h-auto py-2"
+                                                    onClick={() => switchConversation(convo.id)}
+                                                >
+                                                    <p className="truncate">{convo.title}</p>
+                                                </Button>
+                                                 <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive">
+                                                            <Trash2 className="h-4 w-4"/>
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This will permanently delete this chat history. This action cannot be undone.
+                                                        </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => deleteConversation(convo.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </div>
                                         ))}
+                                        {conversations.length === 0 && (
+                                            <p className="text-sm text-center text-muted-foreground py-4">No chat history.</p>
+                                        )}
                                         </div>
                                     </ScrollArea>
                                 </CardContent>

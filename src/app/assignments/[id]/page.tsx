@@ -15,6 +15,8 @@ import { gradeSubmission } from "./actions";
 import type { GradeAssignmentOutput } from "@/ai/flows/grade-assignment-flow";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
+import { useNotifications } from "@/hooks/use-notifications";
+
 
 export default function AssignmentPage() {
   const params = useParams();
@@ -25,6 +27,8 @@ export default function AssignmentPage() {
   const [gradingResult, setGradingResult] = useState<GradeAssignmentOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
+  const { addNotification } = useNotifications();
+
 
   if (!assignment) {
     notFound();
@@ -57,6 +61,10 @@ export default function AssignmentPage() {
       toast({
         title: "Submission Graded!",
         description: "Your assignment has been graded by the AI assistant.",
+      });
+      addNotification({
+        title: 'Assignment Graded!',
+        description: `Your grade for "${assignment.title}" is ${result.result?.grade}/100.`,
       });
     }
 

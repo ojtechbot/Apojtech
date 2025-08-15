@@ -19,6 +19,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { useNotifications } from "@/hooks/use-notifications";
+
 
 const profileSchema = z.object({
   fullName: z.string().min(2, { message: "Full name must be at least 2 characters." }),
@@ -34,6 +36,7 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 export default function ProfileSettingsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { addNotification } = useNotifications();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -112,6 +115,10 @@ export default function ProfileSettingsPage() {
       toast({
         title: "Profile Updated",
         description: "Your profile has been saved successfully.",
+      });
+      addNotification({
+        title: "Profile Updated",
+        description: "Your account details have been changed.",
       });
     } catch (error) {
       toast({

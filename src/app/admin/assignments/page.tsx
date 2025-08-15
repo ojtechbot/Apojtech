@@ -20,6 +20,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { assignments as initialAssignments, courses } from "@/lib/data";
 import type { Assignment } from "@/lib/data";
+import { useNotifications } from "@/hooks/use-notifications";
+
 
 export default function AdminAssignmentsPage() {
   const [assignments, setAssignments] = useState<Assignment[]>(initialAssignments);
@@ -31,6 +33,8 @@ export default function AdminAssignmentsPage() {
       studentEmail: ""
   });
   const { toast } = useToast();
+  const { addNotification } = useNotifications();
+
 
   const handleCreateAssignment = () => {
     if(!newAssignmentData.title || !newAssignmentData.courseName || !newAssignmentData.studentEmail) {
@@ -48,6 +52,13 @@ export default function AdminAssignmentsPage() {
     setAssignments([...assignments, newAssignment]);
     // In a real app, you would also save this to your database.
     toast({title: "Assignment Created", description: `Assigned "${newAssignment.title}" to ${newAssignment.studentEmail}.`});
+    
+    // Add notification for the student
+    addNotification({
+        title: 'New Assignment!',
+        description: `You have been assigned: "${newAssignment.title}"`,
+    });
+
     setIsCreateModalOpen(false);
     setNewAssignmentData({ title: "", description: "", courseName: "", studentEmail: "" });
   };

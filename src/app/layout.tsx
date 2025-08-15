@@ -15,6 +15,8 @@ import { useRouter } from 'next/navigation';
 import { ThemeProvider } from '@/components/theme-provider';
 import { AiTutor } from '@/components/layout/ai-tutor';
 import { BottomNav } from '@/components/layout/bottom-nav';
+import { NotificationProvider } from '@/hooks/use-notifications';
+
 
 function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -121,6 +123,7 @@ export default function RootLayout({
       
       <body className="font-body antialiased">
         <AuthProvider>
+          <NotificationProvider>
             <ThemeProvider
               attribute="class"
               defaultTheme="system"
@@ -131,6 +134,7 @@ export default function RootLayout({
              <Toaster />
              <AiTutor />
             </ThemeProvider>
+          </NotificationProvider>
         </AuthProvider>
       </body>
       

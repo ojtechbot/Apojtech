@@ -19,6 +19,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
 import { ThemeToggle } from "./theme-toggle";
+import { NotificationCenter } from "./notification-center";
+
 
 export function Header() {
   const { user, loading, logout } = useAuth();
@@ -68,6 +70,7 @@ export function Header() {
         {/* Can be used for a search bar later */}
       </div>
       <ThemeToggle />
+      {user && <NotificationCenter />}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button

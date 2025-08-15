@@ -27,6 +27,33 @@ export function AiTutor() {
     const scrollAreaRef = useRef<HTMLDivElement>(null);
     const [showScrollToBottom, setShowScrollToBottom] = useState(false);
     const [view, setView] = useState<'chat' | 'history'>('chat');
+    const [showNotification, setShowNotification] = useState(false);
+    const [showNotificationDot, setShowNotificationDot] = useState(false);
+    
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (!isOpen) {
+                setShowNotification(true);
+                setShowNotificationDot(true);
+            }
+        }, 5000); // Show notification after 5 seconds
+        
+        const hideTimer = setTimeout(() => {
+            setShowNotification(false);
+        }, 15000); // Hide notification bubble after 15 seconds
+
+        return () => {
+            clearTimeout(timer);
+            clearTimeout(hideTimer);
+        };
+    }, [isOpen]);
+    
+    const handleOpenTutor = () => {
+        setIsOpen(!isOpen);
+        setShowNotification(false);
+        setShowNotificationDot(false);
+    }
+
 
     useEffect(() => {
         if (isOpen) {
@@ -47,7 +74,7 @@ export function AiTutor() {
             }
              setTimeout(scrollToBottom, 100);
         }
-    }, [isOpen]);
+    }, [isOpen, activeConversationId]);
     
     useEffect(() => {
         if (conversations.length > 0) {
@@ -259,14 +286,31 @@ export function AiTutor() {
                     </motion.div>
                 )}
             </AnimatePresence>
-
-            <Button
-                size="icon"
-                className="fixed bottom-20 right-4 rounded-full h-14 w-14 shadow-2xl z-40 sm:bottom-4"
-                onClick={() => setIsOpen(!isOpen)}
-            >
-                {isOpen ? <X className="h-6 w-6" /> : <MessageSquare className="h-6 w-6" />}
-            </Button>
+            
+            <div className="fixed bottom-20 right-4 sm:bottom-4 z-40">
+                <AnimatePresence>
+                {showNotification && !isOpen && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                        className="absolute bottom-full right-0 mb-2 w-max max-w-xs rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm shadow-lg"
+                    >
+                       Got a question? Ask me anything!
+                    </motion.div>
+                )}
+                </AnimatePresence>
+                <Button
+                    size="icon"
+                    className="relative rounded-full h-14 w-14 shadow-2xl"
+                    onClick={handleOpenTutor}
+                >
+                     {showNotificationDot && !isOpen && (
+                        <span className="absolute top-0 right-0 block h-3 w-3 rounded-full bg-red-500 ring-2 ring-background animate-pulse" />
+                    )}
+                    {isOpen ? <X className="h-6 w-6" /> : <MessageSquare className="h-6 w-6" />}
+                </Button>
+            </div>
         </>
     );
 }

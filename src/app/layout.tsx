@@ -16,6 +16,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { AiTutor } from '@/components/layout/ai-tutor';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { NotificationProvider } from '@/hooks/use-notifications';
+import { UnreadDiscussionsProvider } from '@/hooks/use-unread-discussions';
 
 
 function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -124,16 +125,18 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <AuthProvider>
           <NotificationProvider>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="system"
-              enableSystem
-              disableTransitionOnChange
-            >
-             <AppLayout>{children}</AppLayout>
-             <Toaster />
-             <AiTutor />
-            </ThemeProvider>
+            <UnreadDiscussionsProvider>
+                <ThemeProvider
+                attribute="class"
+                defaultTheme="system"
+                enableSystem
+                disableTransitionOnChange
+                >
+                <AppLayout>{children}</AppLayout>
+                <Toaster />
+                <AiTutor />
+                </ThemeProvider>
+            </UnreadDiscussionsProvider>
           </NotificationProvider>
         </AuthProvider>
       </body>

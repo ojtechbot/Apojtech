@@ -9,6 +9,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
+  SidebarMenuBadge,
 } from "@/components/ui/sidebar";
 import { Logo } from "@/components/icons";
 import {
@@ -28,9 +29,11 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./theme-toggle";
+import { useUnreadDiscussions } from "@/hooks/use-unread-discussions";
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { unreadCount } = useUnreadDiscussions();
 
   const isActive = (path: string) => {
     if (path === '/') return pathname === '/';
@@ -142,6 +145,7 @@ export function AppSidebar() {
               <Link href="/community/discussion-board">
                 <MessageSquare />
                 <span>Discussions</span>
+                 {unreadCount > 0 && <SidebarMenuBadge>{unreadCount}</SidebarMenuBadge>}
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

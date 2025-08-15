@@ -16,6 +16,8 @@ import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useUnreadDiscussions } from "@/hooks/use-unread-discussions";
+
 
 interface Post {
     id: string;
@@ -41,6 +43,7 @@ export default function DiscussionPostPage() {
     const id = params.id as string;
     const { user } = useAuth();
     const { toast } = useToast();
+    const { markAsRead } = useUnreadDiscussions();
 
     const [post, setPost] = useState<Post | null>(null);
     const [replies, setReplies] = useState<Reply[]>([]);
@@ -50,6 +53,9 @@ export default function DiscussionPostPage() {
 
     useEffect(() => {
         if (!id) return;
+
+        // Mark this post as read as soon as we have the ID
+        markAsRead(id);
 
         const postRef = doc(db, "discussions", id);
 
@@ -75,7 +81,7 @@ export default function DiscussionPostPage() {
         });
 
         return () => unsubscribe();
-    }, [id]);
+    }, [id, markAsRead]);
 
     const handleReplySubmit = async (e: React.FormEvent) => {
         e.preventDefault();

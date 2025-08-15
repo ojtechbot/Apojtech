@@ -14,6 +14,8 @@ import { Loader, Send, MessageSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useNotifications } from "@/hooks/use-notifications";
+import { useUnreadDiscussions } from "@/hooks/use-unread-discussions";
 
 interface Post {
     id: string;
@@ -30,6 +32,8 @@ interface Post {
 export default function DiscussionBoardPage() {
     const { user } = useAuth();
     const { toast } = useToast();
+    const { addNotification } = useNotifications();
+    const { setAllPosts, unreadCount } = useUnreadDiscussions();
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
     const [posts, setPosts] = useState<Post[]>([]);
@@ -44,11 +48,12 @@ export default function DiscussionBoardPage() {
                 postsData.push({ id: doc.id, ...doc.data() } as Post);
             });
             setPosts(postsData);
+            setAllPosts(postsData.map(p => p.id));
             setIsFetching(false);
         });
 
         return () => unsubscribe();
-    }, []);
+    }, [setAllPosts]);
 
     const handleCreatePost = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -63,7 +68,7 @@ export default function DiscussionBoardPage() {
 
         setIsLoading(true);
         try {
-            await addDoc(collection(db, "discussions"), {
+            const newPostRef = await addDoc(collection(db, "discussions"), {
                 title,
                 content,
                 authorName: user.displayName || user.email,
@@ -75,6 +80,12 @@ export default function DiscussionBoardPage() {
             setTitle("");
             setContent("");
             toast({ title: "Post created successfully!" });
+            addNotification({
+                title: "New Discussion Post!",
+                description: `"${title}" by ${user.displayName || user.email}`,
+                path: `/community/discussion-board/${newPostRef.id}`
+            });
+
         } catch (error) {
             toast({ variant: "destructive", title: "Error creating post." });
         } finally {
@@ -93,7 +104,7 @@ export default function DiscussionBoardPage() {
             
             <div className="grid lg:grid-cols-3 gap-8 items-start">
                 <div className="lg:col-span-2 space-y-6">
-                    <h2 className="text-2xl font-bold font-headline">Threads</h2>
+                    <h2 className="text-2xl font-bold font-headline">Threads ({posts.length})</h2>
                     {isFetching ? (
                         <div className="flex justify-center items-center h-40"><Loader className="animate-spin" /></div>
                     ) : posts.length === 0 ? (

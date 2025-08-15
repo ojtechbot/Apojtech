@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { onAuthStateChanged, User, signOut } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 
@@ -8,6 +8,7 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -27,7 +28,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => signOut(auth);
 
-  const value = { user, loading, logout };
+  const refreshUser = useCallback(async () => {
+    if (auth.currentUser) {
+        await auth.currentUser.reload();
+        const refreshedUser = auth.currentUser;
+        setUser(refreshedUser);
+    }
+  }, []);
+
+  const value = { user, loading, logout, refreshUser };
 
   return (
     <AuthContext.Provider value={value}>

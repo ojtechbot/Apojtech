@@ -3,8 +3,10 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { db } from "@/lib/firebase";
+import { db, app } from "@/lib/firebase";
+import { getStorage, ref, uploadString, getDownloadURL } from "firebase/storage";
 import { doc, getDoc, setDoc } from "firebase/firestore";
+import { updateProfile } from "firebase/auth";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -13,13 +15,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader, User, CalendarIcon } from "lucide-react";
+import { Loader, User, CalendarIcon, Sparkles } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useNotifications } from "@/hooks/use-notifications";
+import { generateAvatar } from "./actions";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
 
 const profileSchema = z.object({
@@ -33,20 +37,30 @@ const profileSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
+// Initialize Firebase Storage
+const storage = getStorage(app);
+
 export default function ProfileSettingsPage() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { toast } = useToast();
   const { addNotification } = useNotifications();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+
+  // AI Generator State
+  const [isGeneratorOpen, setIsGeneratorOpen] = useState(false);
+  const [generatorPrompt, setGeneratorPrompt] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generatedAvatar, setGeneratedAvatar] = useState<string | null>(null);
+
 
   const {
     control,
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -70,7 +84,7 @@ export default function ProfileSettingsPage() {
             ...data,
             dob: data.dob ? data.dob.toDate() : undefined,
           });
-          setAvatarPreview(data.photoURL);
+          setAvatarPreview(data.photoURL || user.photoURL);
         } else {
           // If no profile, use auth data as baseline
           reset({
@@ -84,34 +98,87 @@ export default function ProfileSettingsPage() {
       fetchProfile();
     }
   }, [user, reset]);
-
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      setAvatarFile(file);
-      setAvatarPreview(URL.createObjectURL(file));
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setAvatarPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
     }
   };
+
+  const handleGenerateAndSet = async () => {
+    if (!generatorPrompt.trim()) {
+      toast({ variant: "destructive", title: "Prompt is empty", description: "Please describe the avatar you want to generate." });
+      return;
+    }
+    setIsGenerating(true);
+    const result = await generateAvatar({ description: generatorPrompt });
+    if (result.error || !result.result) {
+      toast({ variant: "destructive", title: "Generation Failed", description: result.error });
+    } else {
+      setGeneratedAvatar(result.result.avatarDataUri);
+    }
+    setIsGenerating(false);
+  }
+
+  const setGeneratedAsPreview = () => {
+      if(generatedAvatar) {
+          setAvatarPreview(generatedAvatar);
+          setGeneratedAvatar(null);
+          setGeneratorPrompt("");
+          setIsGeneratorOpen(false);
+      }
+  }
+
+
+  const uploadAvatar = async (dataUri: string): Promise<string | null> => {
+    if (!user) return null;
+    // We expect a data URI like 'data:image/png;base64,iVBORw0KGgo...'
+    const storageRef = ref(storage, `avatars/${user.uid}/profile.png`);
+    try {
+        const snapshot = await uploadString(storageRef, dataUri, 'data_url');
+        const downloadURL = await getDownloadURL(snapshot.ref);
+        return downloadURL;
+    } catch (error) {
+        console.error("Avatar upload error:", error);
+        toast({ variant: "destructive", title: "Avatar Upload Failed", description: "Could not upload your new profile picture." });
+        return null;
+    }
+  }
 
   const onSubmit = async (data: ProfileFormValues) => {
     if (!user) return;
     setIsSaving(true);
     
-    // Placeholder for avatar upload logic
-    if (avatarFile) {
-        // In a real app, you would upload the file to Firebase Storage
-        // and get a download URL to save in Firestore.
-        // For now, we'll just show a toast.
-        toast({ title: "Avatar upload placeholder", description: "In a real app, this would upload the new avatar." });
+    let finalAvatarUrl = user.photoURL;
+
+    // Check if the avatar preview has changed from the original user photoURL
+    if (avatarPreview && avatarPreview !== user.photoURL) {
+      const uploadedUrl = await uploadAvatar(avatarPreview);
+      if(uploadedUrl) {
+        finalAvatarUrl = uploadedUrl;
+      }
     }
 
     try {
+      // Update Firebase Auth profile
+      await updateProfile(user, {
+        displayName: data.fullName,
+        photoURL: finalAvatarUrl,
+      });
+
+      // Update Firestore profile
       const profileData = {
         ...data,
-        // The photoURL would come from the storage upload result
-        photoURL: avatarPreview,
+        photoURL: finalAvatarUrl,
+        email: user.email, // ensure email is saved
       };
       await setDoc(doc(db, "users", user.uid), profileData, { merge: true });
+
       toast({
         title: "Profile Updated",
         description: "Your profile has been saved successfully.",
@@ -121,24 +188,26 @@ export default function ProfileSettingsPage() {
         description: "Your account details have been changed.",
         path: "/profile/settings"
       });
-    } catch (error) {
+      refreshUser(); // This function will re-fetch the user object to reflect changes app-wide
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to update profile.",
+        description: error.message || "Failed to update profile.",
       });
     } finally {
       setIsSaving(false);
     }
   };
   
-  const getFallback = (name: string) => name ? name.charAt(0).toUpperCase() : <User />;
+  const getFallback = (name?: string) => name ? name.charAt(0).toUpperCase() : <User />;
 
   if (isLoading) {
     return <div className="flex justify-center items-center h-96"><Loader className="animate-spin" /></div>;
   }
 
   return (
+    <>
     <div className="flex flex-col gap-8">
         <div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground font-headline">
@@ -157,15 +226,21 @@ export default function ProfileSettingsPage() {
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
                      <div className="flex items-center gap-6">
                         <Avatar className="h-24 w-24">
-                            <AvatarImage src={avatarPreview || user?.photoURL || undefined} />
+                            <AvatarImage src={avatarPreview || undefined} />
                             <AvatarFallback className="text-3xl">
-                                {getFallback(control._getWatch("fullName"))}
+                                {getFallback(control._getWatch("fullName") || user?.displayName || user?.email || "")}
                             </AvatarFallback>
                         </Avatar>
                         <div className="space-y-2">
-                             <Label htmlFor="avatar-upload">Profile Picture</Label>
-                             <Input id="avatar-upload" type="file" accept="image/*" onChange={handleAvatarChange} className="max-w-sm"/>
-                             <p className="text-xs text-muted-foreground">PNG, JPG, GIF up to 10MB.</p>
+                             <Label htmlFor="avatar-upload">Change Avatar</Label>
+                             <div className="flex flex-col sm:flex-row gap-2">
+                                <Input id="avatar-upload" type="file" accept="image/*" onChange={handleAvatarFileChange} className="max-w-xs"/>
+                                <Button type="button" variant="outline" onClick={() => setIsGeneratorOpen(true)}>
+                                    <Sparkles className="mr-2 h-4 w-4" />
+                                    Generate with AI
+                                </Button>
+                             </div>
+                             <p className="text-xs text-muted-foreground">Upload a new picture or generate one with AI.</p>
                         </div>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -235,5 +310,44 @@ export default function ProfileSettingsPage() {
             </CardContent>
         </Card>
     </div>
+
+    {/* AI Avatar Generator Dialog */}
+    <Dialog open={isGeneratorOpen} onOpenChange={setIsGeneratorOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Generate Avatar with AI</DialogTitle>
+                <DialogDescription>
+                    Describe the avatar you want to create. Be creative!
+                </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                    <Label htmlFor="prompt">Your Prompt</Label>
+                    <Input id="prompt" value={generatorPrompt} onChange={e => setGeneratorPrompt(e.target.value)} placeholder="e.g., A minimalist phoenix logo, vibrant colors" />
+                </div>
+                {isGenerating && (
+                    <div className="flex justify-center items-center h-48 bg-muted rounded-md">
+                        <Loader className="animate-spin h-8 w-8 text-primary" />
+                    </div>
+                )}
+                {generatedAvatar && (
+                     <div className="flex flex-col items-center gap-4">
+                        <Avatar className="h-48 w-48 border-4 border-primary">
+                            <AvatarImage src={generatedAvatar} />
+                            <AvatarFallback>AI</AvatarFallback>
+                        </Avatar>
+                        <Button onClick={setGeneratedAsPreview}>Use this Image</Button>
+                    </div>
+                )}
+            </div>
+            <DialogFooter>
+                <Button variant="ghost" onClick={() => setIsGeneratorOpen(false)}>Cancel</Button>
+                <Button onClick={handleGenerateAndSet} disabled={isGenerating}>
+                    {isGenerating ? 'Generating...' : 'Generate'}
+                </Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+    </>
   );
 }

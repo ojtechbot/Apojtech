@@ -1,13 +1,39 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow read/write access to all collections for any authenticated user.
-    // In a production app, you should restrict this further.
-    // For example, only admins should be able to read/write to 'editorRequests'.
-    match /{document=**} {
+    // Allow users to read and write their own document in the 'users' collection
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Allow logged-in users to read from the 'discussions' collection
+    match /discussions/{postId} {
+      allow read: if request.auth != null;
+      // Allow users to create posts and update reply counts if they are logged in
+      allow create, update: if request.auth != null;
+
+      // Allow logged-in users to read and create replies
+      match /replies/{replyId} {
+        allow read, create: if request.auth != null;
+      }
+    }
+
+    // Allow admins to read/write editor requests
+    match /editorRequests/{requestId} {
+      // A more secure rule would be to check for an admin claim on the user's token
       allow read, write: if request.auth != null;
+    }
+  }
+}
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow users to read, write, and delete their own avatar.
+    // The avatar must be stored at a path like: /avatars/{userId}/profile.png
+    match /avatars/{userId}/{allPaths=**} {
+      allow read: if true; // Avatars are public
+      allow write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }

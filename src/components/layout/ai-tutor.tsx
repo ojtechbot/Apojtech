@@ -5,13 +5,13 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Bot, Send, X, Loader, ArrowDown, MessageSquarePlus, Trash2 } from 'lucide-react';
+import { Bot, Send, X, Loader, ArrowDown, MessageSquarePlus, Trash2, PanelLeft } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { startChat, type Message } from '@/ai/flows/tutor-chat-flow';
 import { useAuth } from '@/hooks/use-auth';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogTrigger, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogHeader, AlertDialogFooter, AlertDialogTitle as AlertDialogTitleComponent, AlertDialogDescription as AlertDialogDescriptionComponent } from '@/components/ui/alert-dialog';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs';
+import { cn } from '@/lib/utils';
 
 
 interface Conversation {
@@ -31,6 +31,7 @@ const suggestions = [
 
 export function AiTutor() {
     const [isOpen, setIsOpen] = useState(false);
+    const [isHistoryOpen, setIsHistoryOpen] = useState(false);
     const [conversations, setConversations] = useState<Conversation[]>([]);
     const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
     const [input, setInput] = useState('');
@@ -180,10 +181,12 @@ export function AiTutor() {
         const newId = `convo-${Date.now()}`;
         setConversations(prev => [...prev, { id: newId, title: 'New Chat', messages: [] }]);
         setActiveConversationId(newId);
+        setIsHistoryOpen(false);
     };
 
     const switchConversation = (id: string) => {
         setActiveConversationId(id);
+        setIsHistoryOpen(false);
     }
 
     const deleteConversation = (id: string) => {
@@ -203,7 +206,7 @@ export function AiTutor() {
         <>
             <Dialog open={isOpen} onOpenChange={setIsOpen}>
                 <DialogTrigger asChild>
-                    <div className="fixed bottom-20 right-4 sm:bottom-4 z-40">
+                    <div className="fixed bottom-4 right-4 z-40">
                          <AnimatePresence>
                         {showNotification && !isOpen && (
                             <motion.div
@@ -235,21 +238,19 @@ export function AiTutor() {
                     </div>
                 </DialogTrigger>
                 <DialogContent className="max-w-4xl h-[80vh] flex flex-col p-0 gap-0">
-                     <DialogHeader className="p-4 border-b">
-                        <DialogTitle className="flex items-center gap-2 font-headline">
-                            <Bot className="text-primary"/>
-                            AI Tutor
-                        </DialogTitle>
-                        <DialogDescription>
-                           Your general-purpose AI assistant. Ask me anything!
-                        </DialogDescription>
-                    </DialogHeader>
                     <div className="flex-1 flex overflow-hidden">
-                        <div className="w-1/3 border-r flex flex-col">
-                            <div className="p-2 border-b">
+                        <div className={cn(
+                            "w-full md:w-1/3 border-r flex flex-col transition-all duration-300",
+                            "md:static absolute top-0 bottom-0 z-10 bg-background",
+                            isHistoryOpen ? "left-0" : "-left-full"
+                        )}>
+                            <div className="p-2 border-b flex justify-between items-center">
                                 <Button className="w-full" variant="outline" onClick={startNewChat}>
                                     <MessageSquarePlus className="mr-2 h-4 w-4" />
                                     New Chat
+                                </Button>
+                                <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsHistoryOpen(false)}>
+                                    <X className="h-4 w-4" />
                                 </Button>
                             </div>
                             <ScrollArea className="flex-1">
@@ -290,7 +291,24 @@ export function AiTutor() {
                                 </div>
                             </ScrollArea>
                         </div>
-                        <div className="w-2/3 flex flex-col">
+                        <div className="w-full md:w-2/3 flex flex-col">
+                            <DialogHeader className="p-4 border-b flex-row items-center justify-between">
+                                <div className='flex items-center gap-2'>
+                                <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsHistoryOpen(true)}>
+                                    <PanelLeft className="h-4 w-4" />
+                                </Button>
+                                <DialogTitle className="flex items-center gap-2 font-headline">
+                                    <Bot className="text-primary"/>
+                                    AI Tutor
+                                </DialogTitle>
+                                </div>
+                                <DialogClose asChild>
+                                    <Button variant="ghost" size="icon">
+                                        <X className="h-4 w-4" />
+                                    </Button>
+                                </DialogClose>
+                            </DialogHeader>
+
                            {activeConversation ? (
                              <div className="flex-1 flex flex-col relative overflow-hidden">
                                 <div className="flex-1 relative">
@@ -373,5 +391,3 @@ export function AiTutor() {
         </>
     );
 }
-
-    

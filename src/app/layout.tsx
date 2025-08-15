@@ -41,7 +41,6 @@ function AdminLayout({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
-      <AiTutor />
     </SidebarProvider>
   );
 }
@@ -93,7 +92,6 @@ function AppLayout({
             {user && <BottomNav />}
           </div>
         </div>
-        <AiTutor />
       </SidebarProvider>
   );
 }
@@ -131,6 +129,7 @@ export default function RootLayout({
             >
              <AppLayout>{children}</AppLayout>
              <Toaster />
+             <AiTutor />
             </ThemeProvider>
         </AuthProvider>
       </body>

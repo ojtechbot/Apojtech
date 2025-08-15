@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   output: 'export', // Essential for static export to Firebase Hosting
   trailingSlash: true, // Recommended for Firebase Hosting
+  skipTrailingSlashRedirect: true,
+  skipMiddlewareUrlNormalize: true,
   typescript: {
     ignoreBuildErrors: true,
   },

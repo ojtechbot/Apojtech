@@ -133,7 +133,30 @@ Our classes are designed to be flexible for everyone. We have two main sessions 
 
 export const assignments: Assignment[] = [];
 
-export const quizzes: Quiz[] = [];
+export const quizzes: Quiz[] = [
+    {
+        id: 'quiz-1',
+        title: 'React & Next.js Fundamentals',
+        courseName: 'Full-Stack Web Development Mastery',
+        questions: [
+            {
+                text: 'What is JSX?',
+                answers: ['A JavaScript syntax extension', 'A CSS preprocessor', 'A database query language', 'A templating engine'],
+                correctAnswer: 0
+            },
+            {
+                text: 'Which hook is used to manage state in a functional component?',
+                answers: ['useEffect', 'useState', 'useContext', 'useReducer'],
+                correctAnswer: 1
+            },
+            {
+                text: 'What is the primary advantage of Next.js over create-react-app?',
+                answers: ['Built-in CSS support', 'Easier state management', 'Server-side rendering and static site generation', 'A larger component library'],
+                correctAnswer: 2
+            }
+        ]
+    }
+];
 
 export const achievements: Achievement[] = [];
 

@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
@@ -416,13 +417,16 @@ Please attach the receipt screenshot.
         setIsPaymentConfirmOpen(true);
     };
 
-    const handleAdvancedTabClick = () => {
+    const handleAdvancedTabClick = (e: React.MouseEvent<HTMLButtonElement>) => {
         const isAdmin = user?.email === "aziptechinc@gmail.com";
-        // In a real app, you'd also check if the user has paid.
+        // In a real app, you'd also check if the user has paid via a Firestore field.
         const hasPaid = false; 
+        
         if (isAdmin || hasPaid) {
             // Allow access, do nothing to prevent tab switch
         } else {
+            // Prevent the tab from switching and open the modal
+            e.preventDefault();
             setIsPaymentModalOpen(true);
         }
     };
@@ -538,10 +542,22 @@ Please attach the receipt screenshot.
                         Run JS
                     </Button>
                 </div>
-                 <Tabs defaultValue="standard">
+                 <Tabs defaultValue="standard" onValueChange={(value) => {
+                    if (value === 'advanced') {
+                         const isAdmin = user?.email === "aziptechinc@gmail.com";
+                         const hasPaid = false; // Placeholder
+                         if (!isAdmin && !hasPaid) {
+                             setIsPaymentModalOpen(true);
+                         }
+                    }
+                 }}>
                     <TabsList>
                         <TabsTrigger value="standard">Standard Editor</TabsTrigger>
-                        <TabsTrigger value="advanced" onMouseDown={handleAdvancedTabClick} onFocus={(e) => e.preventDefault()}>
+                        <TabsTrigger value="advanced" onMouseDown={(e) => {
+                             const isAdmin = user?.email === "aziptechinc@gmail.com";
+                             const hasPaid = false; // Placeholder
+                             if (!isAdmin && !hasPaid) e.preventDefault();
+                        }} onClick={(e) => handleAdvancedTabClick(e)}>
                             <Star className="mr-2 h-4 w-4 text-amber-500"/>
                              Advanced Editor
                         </TabsTrigger>
@@ -556,15 +572,13 @@ Please attach the receipt screenshot.
                         />
                     </TabsContent>
                      <TabsContent value="advanced">
-                        <Card className="h-80 flex flex-col items-center justify-center text-center">
-                            <CardHeader>
-                                <CardTitle>Advanced Editor</CardTitle>
-                                <CardDescription>Coming Soon!</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <p>This area will feature a more powerful code editor like Monaco.</p>
-                            </CardContent>
-                        </Card>
+                        <Textarea
+                            value={activeFile?.content || ""}
+                            onChange={(e) => handleCodeChange(e.target.value)}
+                            className="font-code h-80 rounded-md border bg-muted/50 p-4 text-sm flex-grow"
+                            placeholder={"Advanced Monaco editor will be here. For now, enjoy the same great editor!"}
+                            disabled={!user || !activeFile}
+                        />
                     </TabsContent>
                 </Tabs>
             </div>

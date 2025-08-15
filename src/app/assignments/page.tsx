@@ -18,12 +18,16 @@ export default function AssignmentsPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // Only perform filtering once authentication is no longer loading
     if (!authLoading) {
       if (user) {
+        // Filter assignments based on the authenticated user's email
         setUserAssignments(assignments.filter(a => a.studentEmail === user.email));
       } else {
+        // If no user, there are no assignments to show
         setUserAssignments([]);
       }
+      // Data is ready, stop loading
       setIsLoading(false);
     }
   }, [user, authLoading]); 

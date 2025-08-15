@@ -536,7 +536,7 @@ export function CodeEditor() {
 
         {/* Preview Dialog */}
         <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-            <DialogContent className="max-w-4xl h-[80vh]">
+            <DialogContent className="w-[95vw] h-[85vh] max-w-none">
                 <DialogHeader>
                     <DialogTitle>Live Preview</DialogTitle>
                 </DialogHeader>
@@ -553,3 +553,5 @@ export function CodeEditor() {
         </>
     );
 }
+
+    

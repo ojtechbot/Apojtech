@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { getQuizById } from "@/lib/data";
+import { getQuizById, quizzes } from "@/lib/data";
 import { notFound, useParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+
+export async function generateStaticParams() {
+  return quizzes.map((quiz) => ({
+    id: quiz.id,
+  }));
+}
 
 export default function QuizPage() {
   const params = useParams();

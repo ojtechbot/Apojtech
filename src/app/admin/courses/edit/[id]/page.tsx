@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import { useParams, notFound, useRouter } from "next/navigation";
 import Link from "next/link";
-import { getCourseById, courses as allCourses, Course } from "@/lib/data";
+import { getCourseById, courses as allCourses, Course, courses } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Loader, Save } from "lucide-react";
@@ -16,6 +16,11 @@ const LessonDnd = dynamic(() => import('./lesson-dnd').then(mod => mod.LessonDnd
   loading: () => <div className="flex justify-center items-center h-40"><Loader className="animate-spin" /></div>
 });
 
+export async function generateStaticParams() {
+  return courses.map((course) => ({
+    id: course.id,
+  }));
+}
 
 export default function EditCoursePage() {
   const params = useParams();
@@ -33,6 +38,7 @@ export default function EditCoursePage() {
       setCourse(courseData);
       setLessons(courseData.lessons);
     }
+    // Removed notFound() call from here as it's not meant for client-side effects
   }, [id]);
   
   if (!course) {

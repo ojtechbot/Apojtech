@@ -18,6 +18,16 @@ import { Progress } from "@/components/ui/progress";
 import { useNotifications } from "@/hooks/use-notifications";
 import { useAuth } from "@/hooks/use-auth";
 
+export async function generateStaticParams() {
+  // In a real app, you might fetch these from a database
+  // For the demo, we return an empty array if there are no assignments yet,
+  // or map over existing ones. This might mean newly created assignments
+  // won't have static pages until the next build, which is a limitation
+  // of `output: export` with fully dynamic content.
+  return assignments.map((assignment) => ({
+    id: assignment.id,
+  }));
+}
 
 export default function AssignmentPage() {
   const params = useParams();
@@ -33,6 +43,9 @@ export default function AssignmentPage() {
 
 
   if (!assignment) {
+    // This can happen if the page is accessed for an assignment
+    // that was created after the site was last built.
+    // A notFound() is appropriate here.
     notFound();
   }
 

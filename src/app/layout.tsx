@@ -14,6 +14,7 @@ import { AppPreloader } from '@/components/layout/preloader';
 import { useRouter } from 'next/navigation';
 import { ThemeProvider } from '@/components/theme-provider';
 import { AiTutor } from '@/components/layout/ai-tutor';
+import { BottomNav } from '@/components/layout/bottom-nav';
 
 function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -86,9 +87,10 @@ function AppLayout({
           <AppSidebar />
           <div className="flex-1 flex flex-col">
             <Header />
-            <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8 overflow-auto">
+            <main className="flex-1 bg-background p-4 sm:p-6 lg:p-8 overflow-auto pb-20 sm:pb-8">
               {children}
             </main>
+            {user && <BottomNav />}
           </div>
         </div>
         <AiTutor />

@@ -18,6 +18,7 @@ interface NotificationContextType {
   hasUnread: boolean;
   addNotification: (notification: Omit<Notification, 'id' | 'timestamp' | 'read'>) => void;
   markAllAsRead: () => void;
+  deleteNotification: (id: string) => void;
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
@@ -78,8 +79,12 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       );
   }, []);
 
+  const deleteNotification = useCallback((id: string) => {
+    setNotifications(prev => prev.filter(n => n.id !== id));
+  }, []);
 
-  const value = { notifications, hasUnread, addNotification, markAllAsRead };
+
+  const value = { notifications, hasUnread, addNotification, markAllAsRead, deleteNotification };
 
   return (
     <NotificationContext.Provider value={value}>

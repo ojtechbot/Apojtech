@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { db } from "@/lib/firebase";
 import { collection, onSnapshot, query, orderBy, doc, updateDoc, Timestamp } from "firebase/firestore";
+import { useNotifications } from "@/hooks/use-notifications";
 
 export interface EditorRequest {
     id: string;
@@ -25,6 +26,8 @@ export default function AdminRequestsPage() {
   const [requests, setRequests] = useState<EditorRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+  const { addNotification } = useNotifications();
+
 
   useEffect(() => {
     const q = query(collection(db, "editorRequests"), orderBy("createdAt", "desc"));
@@ -44,13 +47,21 @@ export default function AdminRequestsPage() {
     return () => unsubscribe();
   }, [toast]);
 
-  const handleRequestStatusChange = async (requestId: string, newStatus: 'Approved' | 'Rejected') => {
-    const requestRef = doc(db, "editorRequests", requestId);
+  const handleRequestStatusChange = async (request: EditorRequest, newStatus: 'Approved' | 'Rejected') => {
+    const requestRef = doc(db, "editorRequests", request.id);
     try {
         await updateDoc(requestRef, { status: newStatus });
         toast({
             title: "Request Updated",
             description: `The request has been ${newStatus.toLowerCase()}.`
+        });
+        // This is a placeholder for sending a notification to a specific user.
+        // In a real app, this would use a backend service to target the right user.
+        console.log(`Notification for ${request.studentEmail}: Your editor request was ${newStatus.toLowerCase()}`);
+        addNotification({
+            title: `Editor Request ${newStatus}`,
+            description: `Your request for the advanced code editor has been ${newStatus.toLowerCase()}.`,
+            path: '/playground'
         })
     } catch (error) {
          toast({variant: "destructive", title: "Error", description: "Could not update the request."});
@@ -126,10 +137,10 @@ export default function AdminRequestsPage() {
                         <TableCell className="text-right">
                         {request.status === 'Pending' && (
                             <div className="flex gap-2 justify-end">
-                                <Button size="sm" variant="outline" onClick={() => handleRequestStatusChange(request.id, 'Rejected')}>
+                                <Button size="sm" variant="outline" onClick={() => handleRequestStatusChange(request, 'Rejected')}>
                                     <X className="mr-2 h-4 w-4" /> Reject
                                 </Button>
-                                <Button size="sm" onClick={() => handleRequestStatusChange(request.id, 'Approved')}>
+                                <Button size="sm" onClick={() => handleRequestStatusChange(request, 'Approved')}>
                                     <Check className="mr-2 h-4 w-4" /> Approve
                                 </Button>
                             </div>

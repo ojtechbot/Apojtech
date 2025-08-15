@@ -1,5 +1,4 @@
 
-
 export type Lesson = {
   id: string;
   title: string;
@@ -74,7 +73,7 @@ export type EditorRequest = {
     studentEmail: string;
     transactionId: string;
     status: 'Pending' | 'Approved' | 'Rejected';
-    date: string;
+    createdAt: any; // Firestore Timestamp
 }
 
 
@@ -173,32 +172,7 @@ export const testimonials: Testimonial[] = [];
 
 export const payments: Payment[] = [];
 
-export const editorRequests: EditorRequest[] = [
-    {
-        id: 'req-1',
-        studentName: 'Jane Doe',
-        studentEmail: 'jane.doe@example.com',
-        transactionId: 'TXN12345ABC',
-        status: 'Pending',
-        date: '2024-07-29'
-    },
-    {
-        id: 'req-2',
-        studentName: 'John Smith',
-        studentEmail: 'john.smith@example.com',
-        transactionId: 'TXN67890DEF',
-        status: 'Approved',
-        date: '2024-07-28'
-    },
-    {
-        id: 'req-3',
-        studentName: 'Emily White',
-        studentEmail: 'emily.white@example.com',
-        transactionId: 'TXN54321GHI',
-        status: 'Rejected',
-        date: '2024-07-27'
-    }
-];
+export const editorRequests: EditorRequest[] = [];
 
 
 export function getCourseById(id: string) {

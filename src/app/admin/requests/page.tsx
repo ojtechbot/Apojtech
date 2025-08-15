@@ -1,30 +1,60 @@
 
 "use client"
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Check, X, Clock } from "lucide-react";
-import { editorRequests as initialRequests } from "@/lib/data";
-import type { EditorRequest } from "@/lib/data";
+import { Check, X, Clock, Loader } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, query, orderBy, doc, updateDoc, Timestamp } from "firebase/firestore";
+
+export interface EditorRequest {
+    id: string;
+    studentName: string;
+    studentEmail: string;
+    transactionId: string;
+    status: 'Pending' | 'Approved' | 'Rejected';
+    createdAt: Timestamp;
+}
 
 export default function AdminRequestsPage() {
-  const [requests, setRequests] = useState<EditorRequest[]>(initialRequests);
+  const [requests, setRequests] = useState<EditorRequest[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  const handleRequestStatusChange = (requestId: string, newStatus: 'Approved' | 'Rejected') => {
-    setRequests(requests.map(r => 
-      r.id === requestId ? { ...r, status: newStatus } : r
-    ));
-    toast({
-        title: "Request Updated",
-        description: `The request has been ${newStatus.toLowerCase()}.`
-    })
-    // In a real app, you would update this in your database.
+  useEffect(() => {
+    const q = query(collection(db, "editorRequests"), orderBy("createdAt", "desc"));
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        const requestsData: EditorRequest[] = [];
+        querySnapshot.forEach((doc) => {
+            requestsData.push({ id: doc.id, ...doc.data() } as EditorRequest);
+        });
+        setRequests(requestsData);
+        setIsLoading(false);
+    }, (error) => {
+        console.error("Error fetching editor requests: ", error);
+        toast({variant: "destructive", title: "Error", description: "Could not fetch editor requests."});
+        setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [toast]);
+
+  const handleRequestStatusChange = async (requestId: string, newStatus: 'Approved' | 'Rejected') => {
+    const requestRef = doc(db, "editorRequests", requestId);
+    try {
+        await updateDoc(requestRef, { status: newStatus });
+        toast({
+            title: "Request Updated",
+            description: `The request has been ${newStatus.toLowerCase()}.`
+        })
+    } catch (error) {
+         toast({variant: "destructive", title: "Error", description: "Could not update the request."});
+    }
   };
   
   const getStatusBadgeVariant = (status: EditorRequest['status']) => {
@@ -64,13 +94,18 @@ export default function AdminRequestsPage() {
             <CardDescription>A list of all student payment submissions for the advanced editor.</CardDescription>
           </CardHeader>
           <CardContent>
-            {requests.length > 0 ? (
+            {isLoading ? (
+                <div className="flex justify-center items-center py-20">
+                    <Loader className="animate-spin h-8 w-8 text-primary" />
+                </div>
+             ) : requests.length > 0 ? (
                 <Table>
                 <TableHeader>
                     <TableRow>
                     <TableHead>Student Name</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Transaction ID</TableHead>
+                    <TableHead>Date</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Action</TableHead>
                     </TableRow>
@@ -81,6 +116,7 @@ export default function AdminRequestsPage() {
                         <TableCell className="font-medium">{request.studentName}</TableCell>
                         <TableCell>{request.studentEmail}</TableCell>
                         <TableCell className="font-mono text-xs">{request.transactionId}</TableCell>
+                        <TableCell className="text-muted-foreground text-xs">{request.createdAt?.toDate().toLocaleDateString()}</TableCell>
                         <TableCell>
                         <Badge variant={getStatusBadgeVariant(request.status)}>
                             {getStatusBadgeIcon(request.status)}

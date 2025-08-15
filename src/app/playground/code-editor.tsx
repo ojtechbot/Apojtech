@@ -8,7 +8,7 @@ import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, 
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { auth, db } from '@/lib/firebase';
-import { doc, setDoc, getDoc } from "firebase/firestore";
+import { doc, setDoc, getDoc, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { generateReadme } from './actions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -397,10 +397,21 @@ export function CodeEditor() {
         }
     };
     
-    const handleAdvancedEditorPaymentSubmit = (e: React.FormEvent) => {
+    const handleAdvancedEditorPaymentSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmittingPayment(true);
-        const message = `
+        try {
+             // Save to Firestore
+            await addDoc(collection(db, "editorRequests"), {
+                studentName: paymentFormData.name,
+                studentEmail: paymentFormData.email,
+                transactionId: paymentFormData.transactionId,
+                status: 'Pending',
+                createdAt: serverTimestamp()
+            });
+
+            // Create WhatsApp link
+            const message = `
 *Advanced Editor Payment Submission*
 
 *Full Name:* ${paymentFormData.name}
@@ -408,13 +419,18 @@ export function CodeEditor() {
 *Transaction ID/Ref:* ${paymentFormData.transactionId}
 
 Please attach the receipt screenshot.
-        `;
-        const encodedMessage = encodeURIComponent(message);
-        const link = `https://wa.me/2348081428591?text=${encodedMessage}`;
-        setPaymentWhatsappLink(link);
-        setIsSubmittingPayment(false);
-        setIsPaymentModalOpen(false);
-        setIsPaymentConfirmOpen(true);
+            `;
+            const encodedMessage = encodeURIComponent(message);
+            const link = `https://wa.me/2348081428591?text=${encodedMessage}`;
+            setPaymentWhatsappLink(link);
+            
+            setIsPaymentModalOpen(false);
+            setIsPaymentConfirmOpen(true);
+        } catch (error) {
+            toast({ variant: "destructive", title: "Submission Failed", description: "Could not save your request. Please try again."})
+        } finally {
+            setIsSubmittingPayment(false);
+        }
     };
 
     const handleAdvancedTabClick = (e: React.MouseEvent<HTMLButtonElement>) => {

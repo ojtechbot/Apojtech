@@ -118,6 +118,7 @@ export function AiTutor() {
             updateConversation(activeConversation.id, errorMessage);
         } finally {
             setIsLoading(false);
+            setTimeout(() => scrollToBottom(), 100);
         }
     };
     

@@ -27,7 +27,12 @@ const nextConfig: NextConfig = {
     ],
   },
   webpack: (config) => {
-    config.externals = [...config.externals, 'handlebars'];
+    config.externals = [
+      ...config.externals, 
+      'handlebars',
+      '@opentelemetry/exporter-jaeger',
+      '@genkit-ai/firebase'
+    ];
     return config;
   }
 };

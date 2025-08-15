@@ -3,14 +3,15 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Bot, Send, X, Loader, ArrowDown, Menu, MessageSquarePlus, MessageSquare, Trash2 } from 'lucide-react';
+import { Bot, Send, X, Loader, ArrowDown, MessageSquarePlus, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { startChat, type Message } from '@/ai/flows/tutor-chat-flow';
 import { useAuth } from '@/hooks/use-auth';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogHeader, AlertDialogTitle as AlertDialogTitleComponent, AlertDialogDescription as AlertDialogDescriptionComponent } from '@/components/ui/alert-dialog';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs';
 
 
 interface Conversation {
@@ -37,7 +38,6 @@ export function AiTutor() {
     const { user } = useAuth();
     const scrollAreaRef = useRef<HTMLDivElement>(null);
     const [showScrollToBottom, setShowScrollToBottom] = useState(false);
-    const [view, setView] = useState<'chat' | 'history'>('chat');
     const [showNotification, setShowNotification] = useState(false);
     const [showNotificationDot, setShowNotificationDot] = useState(false);
     const [suggestionText, setSuggestionText] = useState('');
@@ -62,11 +62,13 @@ export function AiTutor() {
             clearTimeout(hideTimer);
         };
     }, [isOpen]);
-    
+
     const handleOpenTutor = () => {
         setIsOpen(!isOpen);
-        setShowNotification(false);
-        setShowNotificationDot(false);
+        if (!isOpen) {
+             setShowNotification(false);
+             setShowNotificationDot(false);
+        }
     }
 
 
@@ -102,7 +104,9 @@ export function AiTutor() {
     }, [conversations]);
 
     useEffect(() => {
-        scrollToBottom();
+        if (isOpen) {
+            scrollToBottom();
+        }
     }, [activeConversationId]);
 
     const activeConversation = conversations.find(c => c.id === activeConversationId);
@@ -139,9 +143,10 @@ export function AiTutor() {
         if (!input.trim() || !activeConversation) return;
 
         const userMessage: Message = { role: 'user', text: input };
-        const newTitle = activeConversation.messages.length === 0 ? input.substring(0, 30) + '...' : undefined;
+        const newTitle = activeConversation.messages.length === 0 ? input.substring(0, 30) + (input.length > 30 ? '...' : '') : undefined;
 
         updateConversation(activeConversation.id, userMessage, newTitle);
+        const currentInput = input;
         setInput('');
         setIsLoading(true);
 
@@ -153,7 +158,7 @@ export function AiTutor() {
             
             const response = await startChat({ 
                 history, 
-                message: input, 
+                message: currentInput, 
                 studentInfo: user ? {
                     name: user.displayName || 'Student',
                     email: user.email || 'Not available'
@@ -175,12 +180,10 @@ export function AiTutor() {
         const newId = `convo-${Date.now()}`;
         setConversations(prev => [...prev, { id: newId, title: 'New Chat', messages: [] }]);
         setActiveConversationId(newId);
-        setView('chat');
     };
 
     const switchConversation = (id: string) => {
         setActiveConversationId(id);
-        setView('chat');
     }
 
     const deleteConversation = (id: string) => {
@@ -198,33 +201,98 @@ export function AiTutor() {
 
     return (
         <>
-            <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 50, scale: 0.9 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 50, scale: 0.9 }}
-                        transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="fixed inset-0 sm:bottom-24 sm:right-4 sm:left-auto sm:top-auto z-50 sm:max-w-md sm:w-full h-full sm:h-[70vh] sm:h-[calc(100vh-10rem)]"
-                    >
-                        <Card className="h-full shadow-2xl flex flex-col sm:rounded-lg">
-                            <CardHeader className="flex flex-row items-center justify-between p-4 border-b">
-                                <CardTitle className="text-lg flex items-center gap-2 font-headline">
-                                    <Bot className="text-primary" />
-                                    AI Tutor
-                                </CardTitle>
-                                <div className="flex items-center gap-1">
-                                    <Button variant="ghost" size="icon" onClick={() => setView(view === 'chat' ? 'history' : 'chat')}>
-                                        <Menu className="h-4 w-4" />
-                                    </Button>
-                                    <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
-                                        <X className="h-4 w-4" />
-                                    </Button>
+            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                <DialogTrigger asChild>
+                    <div className="fixed bottom-20 right-4 sm:bottom-4 z-40">
+                         <AnimatePresence>
+                        {showNotification && !isOpen && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                                className="relative"
+                            >
+                                <div className="absolute bottom-full right-0 mb-2 w-max max-w-xs rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm shadow-lg flex items-center gap-2">
+                                <span>{suggestionText}</span>
+                                <button onClick={(e) => {e.stopPropagation(); setShowNotification(false);}} className="p-1 rounded-full hover:bg-primary-foreground/20">
+                                        <X className="h-3 w-3"/>
+                                </button>
                                 </div>
-                            </CardHeader>
-
-                           {view === 'chat' && activeConversation && (
-                             <CardContent className="p-0 flex-1 flex flex-col relative overflow-hidden">
+                            </motion.div>
+                        )}
+                        </AnimatePresence>
+                         <Button
+                            size="lg"
+                            className="relative rounded-full h-14 w-auto shadow-2xl pl-5 pr-6"
+                            onClick={handleOpenTutor}
+                        >
+                            {showNotificationDot && !isOpen && (
+                                <span className="absolute top-1 right-1 block h-3 w-3 rounded-full bg-red-500 ring-2 ring-background animate-pulse" />
+                            )}
+                            <Bot className="h-6 w-6 mr-2" />
+                            AI Tutor
+                        </Button>
+                    </div>
+                </DialogTrigger>
+                <DialogContent className="max-w-4xl h-[80vh] flex flex-col p-0 gap-0">
+                     <DialogHeader className="p-4 border-b">
+                        <DialogTitle className="flex items-center gap-2 font-headline">
+                            <Bot className="text-primary"/>
+                            AI Tutor
+                        </DialogTitle>
+                        <DialogDescription>
+                           Your general-purpose AI assistant. Ask me anything!
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="flex-1 flex overflow-hidden">
+                        <div className="w-1/3 border-r flex flex-col">
+                            <div className="p-2 border-b">
+                                <Button className="w-full" variant="outline" onClick={startNewChat}>
+                                    <MessageSquarePlus className="mr-2 h-4 w-4" />
+                                    New Chat
+                                </Button>
+                            </div>
+                            <ScrollArea className="flex-1">
+                                <div className="space-y-1 p-2">
+                                {conversations.slice().reverse().map(convo => (
+                                    <div key={convo.id} className="flex items-center group">
+                                        <Button 
+                                            variant={activeConversationId === convo.id ? 'secondary' : 'ghost'}
+                                            className="w-full justify-start text-left flex-1 h-auto py-2"
+                                            onClick={() => switchConversation(convo.id)}
+                                        >
+                                            <p className="truncate">{convo.title}</p>
+                                        </Button>
+                                         <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive">
+                                                    <Trash2 className="h-4 w-4"/>
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                <AlertDialogTitleComponent>Are you sure?</AlertDialogTitleComponent>
+                                                <AlertDialogDescriptionComponent>
+                                                    This will permanently delete this chat history. This action cannot be undone.
+                                                </AlertDialogDescriptionComponent>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => deleteConversation(convo.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </div>
+                                ))}
+                                {conversations.length === 0 && (
+                                    <p className="text-sm text-center text-muted-foreground py-4">No chat history.</p>
+                                )}
+                                </div>
+                            </ScrollArea>
+                        </div>
+                        <div className="w-2/3 flex flex-col">
+                           {activeConversation ? (
+                             <div className="flex-1 flex flex-col relative overflow-hidden">
                                 <div className="flex-1 relative">
                                     <ScrollArea className="absolute inset-0" onScroll={handleScroll} ref={scrollAreaRef}>
                                         <div className="space-y-4 p-4">
@@ -292,93 +360,16 @@ export function AiTutor() {
                                         </Button>
                                     </form>
                                 </div>
-                            </CardContent>
+                            </div>
+                           ) : (
+                             <div className="flex-1 flex items-center justify-center text-muted-foreground">
+                                <p>Select a chat or start a new one.</p>
+                             </div>
                            )}
-
-                            {view === 'history' && (
-                                <CardContent className="p-0 flex-1 flex flex-col">
-                                    <div className="p-4 border-b">
-                                        <Button className="w-full" onClick={startNewChat}>
-                                            <MessageSquarePlus className="mr-2 h-4 w-4" />
-                                            New Chat
-                                        </Button>
-                                    </div>
-                                    <ScrollArea className="flex-1">
-                                        <div className="space-y-2 p-4">
-                                        {conversations.slice().reverse().map(convo => (
-                                            <div key={convo.id} className="flex items-center group">
-                                                <Button 
-                                                    variant={activeConversationId === convo.id ? 'secondary' : 'ghost'}
-                                                    className="w-full justify-start text-left flex-1 h-auto py-2"
-                                                    onClick={() => switchConversation(convo.id)}
-                                                >
-                                                    <p className="truncate">{convo.title}</p>
-                                                </Button>
-                                                 <AlertDialog>
-                                                    <AlertDialogTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive">
-                                                            <Trash2 className="h-4 w-4"/>
-                                                        </Button>
-                                                    </AlertDialogTrigger>
-                                                    <AlertDialogContent>
-                                                        <AlertDialogHeader>
-                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                        <AlertDialogDescription>
-                                                            This will permanently delete this chat history. This action cannot be undone.
-                                                        </AlertDialogDescription>
-                                                        </AlertDialogHeader>
-                                                        <AlertDialogFooter>
-                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                        <AlertDialogAction onClick={() => deleteConversation(convo.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                                                        </AlertDialogFooter>
-                                                    </AlertDialogContent>
-                                                </AlertDialog>
-                                            </div>
-                                        ))}
-                                        {conversations.length === 0 && (
-                                            <p className="text-sm text-center text-muted-foreground py-4">No chat history.</p>
-                                        )}
-                                        </div>
-                                    </ScrollArea>
-                                </CardContent>
-                            )}
-                        </Card>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-            
-            <div className="fixed bottom-20 right-4 sm:bottom-4 z-40">
-                <AnimatePresence>
-                {showNotification && !isOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.9 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.9 }}
-                        className="relative"
-                    >
-                        <div className="absolute bottom-full right-0 mb-2 w-max max-w-xs rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm shadow-lg flex items-center gap-2">
-                           <span>{suggestionText}</span>
-                           <button onClick={(e) => {e.stopPropagation(); setShowNotification(false);}} className="p-1 rounded-full hover:bg-primary-foreground/20">
-                                <X className="h-3 w-3"/>
-                           </button>
                         </div>
-                    </motion.div>
-                )}
-                </AnimatePresence>
-                <Button
-                    size="icon"
-                    className="relative rounded-full h-14 w-14 shadow-2xl"
-                    onClick={handleOpenTutor}
-                >
-                     {showNotificationDot && !isOpen && (
-                        <span className="absolute top-0 right-0 block h-3 w-3 rounded-full bg-red-500 ring-2 ring-background animate-pulse" />
-                    )}
-                    {isOpen ? <X className="h-6 w-6" /> : <MessageSquare className="h-6 w-6" />}
-                </Button>
-            </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </>
     );
-    
 }
-
-    

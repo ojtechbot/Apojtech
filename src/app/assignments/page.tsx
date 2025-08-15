@@ -9,9 +9,19 @@ import { ArrowRight, CheckCircle, Clock, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { useState, useEffect } from "react";
+import type { Assignment } from "@/lib/data";
 
 export default function AssignmentsPage() {
   const { user } = useAuth();
+  // Use state to make the component dynamic
+  const [userAssignments, setUserAssignments] = useState<Assignment[]>([]);
+
+  useEffect(() => {
+    if (user) {
+      setUserAssignments(assignments.filter(a => a.studentEmail === user.email));
+    }
+  }, [user]); // Rerun when user object is available
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -34,8 +44,6 @@ export default function AssignmentsPage() {
             return "bg-muted text-muted-foreground border-border";
     }
   }
-  
-  const userAssignments = user ? assignments.filter(a => a.studentEmail === user.email) : [];
 
   return (
     <div className="flex flex-col gap-8">
@@ -83,7 +91,7 @@ export default function AssignmentsPage() {
         <Card className="flex flex-col items-center justify-center p-12 text-center border-dashed">
             <FileText className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-xl font-semibold">No assignments yet</h3>
-            <p className="text-muted-foreground mt-2">Check back later for new assignments, or make sure your instructor has assigned them to your email address.</p>
+            <p className="text-muted-foreground mt-2 max-w-md">Check back later for new assignments. If you're expecting one, ensure your instructor has assigned it to the correct email address ({user?.email || 'your email'}).</p>
         </Card>
       )}
     </div>

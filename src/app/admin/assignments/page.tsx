@@ -18,13 +18,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { assignments as initialAssignments, courses } from "@/lib/data";
+import { assignments, courses } from "@/lib/data";
 import type { Assignment } from "@/lib/data";
 import { useNotifications } from "@/hooks/use-notifications";
 
 
 export default function AdminAssignmentsPage() {
-  const [assignments, setAssignments] = useState<Assignment[]>(initialAssignments);
+  const [localAssignments, setLocalAssignments] = useState<Assignment[]>(assignments);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newAssignmentData, setNewAssignmentData] = useState({
       title: "",
@@ -49,8 +49,10 @@ export default function AdminAssignmentsPage() {
         status: "Not Submitted"
     };
 
-    initialAssignments.push(newAssignment); // Add to the global array
-    setAssignments([...assignments, newAssignment]);
+    // This is the key fix: push to the original imported array
+    assignments.push(newAssignment); 
+    
+    setLocalAssignments([...assignments]);
     
     toast({title: "Assignment Created", description: `Assigned "${newAssignment.title}" to ${newAssignment.studentEmail}.`});
     
@@ -89,7 +91,7 @@ export default function AdminAssignmentsPage() {
             <CardDescription>A list of all assignments in the system.</CardDescription>
           </CardHeader>
           <CardContent>
-             {assignments.length > 0 ? (
+             {localAssignments.length > 0 ? (
                 <Table>
                 <TableHeader>
                     <TableRow>
@@ -103,7 +105,7 @@ export default function AdminAssignmentsPage() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {assignments.map((assignment) => (
+                    {localAssignments.map((assignment) => (
                     <TableRow key={assignment.id}>
                         <TableCell className="font-medium">{assignment.title}</TableCell>
                         <TableCell>{assignment.courseName}</TableCell>

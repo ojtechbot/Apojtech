@@ -206,7 +206,7 @@ export function AiTutor() {
         <>
             <Dialog open={isOpen} onOpenChange={setIsOpen}>
                 <DialogTrigger asChild>
-                    <div className="fixed bottom-4 right-4 z-40">
+                    <div className="fixed bottom-4 sm:bottom-4 right-4 z-40 sm:mb-0 mb-16">
                          <AnimatePresence>
                         {showNotification && !isOpen && (
                             <motion.div

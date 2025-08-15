@@ -1,25 +1,32 @@
 
 "use client"
 
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { courses, assignments } from "@/lib/data";
 
-const lessonsPerCourseData = courses.map(course => ({
-  name: course.title,
-  lessons: course.lessons.length,
-}));
-
-const assignmentStatusData = [
-  { name: 'Graded', value: assignments.filter(a => a.status === 'Graded').length, fill: 'hsl(var(--primary))' },
-  { name: 'Submitted', value: assignments.filter(a => a.status === 'Submitted').length, fill: 'hsl(var(--secondary))' },
-  { name: 'Not Submitted', value: assignments.filter(a => a.status === 'Not Submitted').length, fill: 'hsl(var(--muted))' },
-].filter(item => item.value > 0);
-
-
-const COLORS = ['hsl(var(--primary))', 'hsl(var(--secondary))', 'hsl(var(--muted))'];
-
 export default function AnalyticsPage() {
+  const [lessonsPerCourseData, setLessonsPerCourseData] = useState<any[]>([]);
+  const [assignmentStatusData, setAssignmentStatusData] = useState<any[]>([]);
+
+  useEffect(() => {
+    // Calculate data on the client-side to prevent hydration mismatch
+    const lessonsData = courses.map(course => ({
+      name: course.title,
+      lessons: course.lessons.length,
+    }));
+    setLessonsPerCourseData(lessonsData);
+
+    const assignmentData = [
+      { name: 'Graded', value: assignments.filter(a => a.status === 'Graded').length, fill: 'hsl(var(--primary))' },
+      { name: 'Submitted', value: assignments.filter(a => a.status === 'Submitted').length, fill: 'hsl(var(--secondary))' },
+      { name: 'Not Submitted', value: assignments.filter(a => a.status === 'Not Submitted').length, fill: 'hsl(var(--muted))' },
+    ].filter(item => item.value > 0);
+    setAssignmentStatusData(assignmentData);
+
+  }, []);
+
   return (
     <div className="flex flex-col gap-8">
       <div>

@@ -19,6 +19,15 @@ interface Conversation {
     messages: Message[];
 }
 
+const suggestions = [
+    "Got a question? Ask me anything!",
+    "Need help with a concept? I'm here!",
+    "Stuck on an assignment? Let's talk.",
+    "Curious about a topic? Ask away!",
+    "I'm here to help you learn!"
+];
+
+
 export function AiTutor() {
     const [isOpen, setIsOpen] = useState(false);
     const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -31,8 +40,12 @@ export function AiTutor() {
     const [view, setView] = useState<'chat' | 'history'>('chat');
     const [showNotification, setShowNotification] = useState(false);
     const [showNotificationDot, setShowNotificationDot] = useState(false);
+    const [suggestionText, setSuggestionText] = useState('');
     
     useEffect(() => {
+        // Pick a random suggestion on component mount (client-side)
+        setSuggestionText(suggestions[Math.floor(Math.random() * suggestions.length)]);
+
         const timer = setTimeout(() => {
             if (!isOpen) {
                 setShowNotification(true);
@@ -78,7 +91,7 @@ export function AiTutor() {
             }
              setTimeout(scrollToBottom, 100);
         }
-    }, [isOpen]);
+    }, [isOpen, activeConversationId]);
     
     useEffect(() => {
         if (conversations.length > 0) {
@@ -338,7 +351,7 @@ export function AiTutor() {
                         exit={{ opacity: 0, y: 10, scale: 0.9 }}
                         className="absolute bottom-full right-0 mb-2 w-max max-w-xs rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm shadow-lg"
                     >
-                       Got a question? Ask me anything!
+                       {suggestionText}
                     </motion.div>
                 )}
                 </AnimatePresence>

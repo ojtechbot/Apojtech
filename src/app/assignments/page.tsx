@@ -5,7 +5,7 @@ import Link from "next/link";
 import { assignments } from "@/lib/data";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle, Clock, FileText } from "lucide-react";
+import { ArrowRight, CheckCircle, Clock, FileText, Loader } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
@@ -13,15 +13,20 @@ import { useState, useEffect } from "react";
 import type { Assignment } from "@/lib/data";
 
 export default function AssignmentsPage() {
-  const { user } = useAuth();
-  // Use state to make the component dynamic
+  const { user, loading: authLoading } = useAuth();
   const [userAssignments, setUserAssignments] = useState<Assignment[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (user) {
-      setUserAssignments(assignments.filter(a => a.studentEmail === user.email));
+    if (!authLoading) {
+      if (user) {
+        setUserAssignments(assignments.filter(a => a.studentEmail === user.email));
+      } else {
+        setUserAssignments([]);
+      }
+      setIsLoading(false);
     }
-  }, [user]); // Rerun when user object is available
+  }, [user, authLoading]); 
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -55,7 +60,11 @@ export default function AssignmentsPage() {
           View and submit your course assignments.
         </p>
       </div>
-      {userAssignments.length > 0 ? (
+      {isLoading ? (
+        <div className="flex justify-center items-center py-20">
+          <Loader className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : userAssignments.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {userAssignments.map((assignment) => (
             <Card key={assignment.id} className="flex flex-col">

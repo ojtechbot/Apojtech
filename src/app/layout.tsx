@@ -93,7 +93,7 @@ function AppLayout({
             {user && <BottomNav />}
           </div>
         </div>
-        {user && <AiTutor />}
+        <AiTutor />
       </SidebarProvider>
   );
 }

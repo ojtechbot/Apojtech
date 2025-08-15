@@ -47,12 +47,17 @@ export default function ProfileSettingsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [isClient, setIsClient] = useState(false);
 
   // AI Generator State
   const [isGeneratorOpen, setIsGeneratorOpen] = useState(false);
   const [generatorPrompt, setGeneratorPrompt] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedAvatar, setGeneratedAvatar] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
 
   const {
@@ -285,7 +290,7 @@ export default function ProfileSettingsPage() {
                                         </Button>
                                         </PopoverTrigger>
                                         <PopoverContent className="w-auto p-0">
-                                        <Calendar
+                                        {isClient && <Calendar
                                             mode="single"
                                             selected={field.value}
                                             onSelect={field.onChange}
@@ -293,7 +298,7 @@ export default function ProfileSettingsPage() {
                                             captionLayout="dropdown-buttons"
                                             fromYear={1950}
                                             toYear={new Date().getFullYear()}
-                                        />
+                                        />}
                                         </PopoverContent>
                                     </Popover>
                                 )}

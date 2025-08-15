@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { getAssignmentById } from "@/lib/data";
-import { notFound, useParams } from "next/navigation";
+import { useParams, notFound } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";

@@ -3,20 +3,11 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-  
-    // Deny all reads and writes by default
+    // Allow read/write access to all collections for any authenticated user.
+    // In a production app, you should restrict this further.
+    // For example, only admins should be able to read/write to 'editorRequests'.
     match /{document=**} {
-      allow read, write: if false;
-    }
-
-    // Allow authenticated users to read/write to the discussions collection
-    match /discussions/{postId}/{documents=**} {
       allow read, write: if request.auth != null;
-    }
-
-    // Allow users to read/write their own playground document
-    match /playgrounds/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }

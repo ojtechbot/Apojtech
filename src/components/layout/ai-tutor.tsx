@@ -10,7 +10,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { startChat, type Message } from '@/ai/flows/tutor-chat-flow';
 import { useAuth } from '@/hooks/use-auth';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogHeader, AlertDialogTitle as AlertDialogTitleComponent, AlertDialogDescription as AlertDialogDescriptionComponent } from '@/components/ui/alert-dialog';
+import { AlertDialog, AlertDialogTrigger, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogHeader, AlertDialogTitle as AlertDialogTitleComponent, AlertDialogDescription as AlertDialogDescriptionComponent } from '@/components/ui/alert-dialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs';
 
 
@@ -264,7 +264,7 @@ export function AiTutor() {
                                             <p className="truncate">{convo.title}</p>
                                         </Button>
                                          <AlertDialog>
-                                            <AlertDialogTrigger asChild>
+                                             <AlertDialogTrigger asChild>
                                                 <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive">
                                                     <Trash2 className="h-4 w-4"/>
                                                 </Button>

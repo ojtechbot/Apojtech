@@ -349,9 +349,14 @@ export function AiTutor() {
                         initial={{ opacity: 0, y: 10, scale: 0.9 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.9 }}
-                        className="absolute bottom-full right-0 mb-2 w-max max-w-xs rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm shadow-lg"
+                        className="relative"
                     >
-                       {suggestionText}
+                        <div className="absolute bottom-full right-0 mb-2 w-max max-w-xs rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm shadow-lg flex items-center gap-2">
+                           <span>{suggestionText}</span>
+                           <button onClick={(e) => {e.stopPropagation(); setShowNotification(false);}} className="p-1 rounded-full hover:bg-primary-foreground/20">
+                                <X className="h-3 w-3"/>
+                           </button>
+                        </div>
                     </motion.div>
                 )}
                 </AnimatePresence>

@@ -11,6 +11,7 @@ import { courses, achievements as allAchievements, assignments } from "@/lib/dat
 import { WelcomeBanner } from "./welcome-banner";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { useAuth } from "@/hooks/use-auth";
+import { useState, useEffect } from "react";
 
 // In a real app, this would come from a database based on the logged-in user.
 // For this demo, we'll show the first course if it exists.
@@ -76,11 +77,18 @@ function MyCourses() {
 }
 
 function StudentAnalytics() {
-    const assignmentProgressData = [
-      { name: 'Graded', value: assignments.filter(a => a.status === 'Graded').length, fill: 'hsl(var(--primary))' },
-      { name: 'Submitted', value: assignments.filter(a => a.status === 'Submitted').length, fill: 'hsl(var(--secondary))' },
-      { name: 'Not Started', value: assignments.filter(a => a.status === 'Not Submitted').length, fill: 'hsl(var(--muted))' },
-    ];
+    const [assignmentProgressData, setAssignmentProgressData] = useState<any[]>([]);
+    
+    useEffect(() => {
+        // Calculate data on the client to avoid hydration mismatch
+        const data = [
+            { name: 'Graded', value: assignments.filter(a => a.status === 'Graded').length, fill: 'hsl(var(--primary))' },
+            { name: 'Submitted', value: assignments.filter(a => a.status === 'Submitted').length, fill: 'hsl(var(--secondary))' },
+            { name: 'Not Started', value: assignments.filter(a => a.status === 'Not Submitted').length, fill: 'hsl(var(--muted))' },
+        ];
+        setAssignmentProgressData(data);
+    }, []);
+
 
     return (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">

@@ -1,20 +1,25 @@
 
+"use client";
 
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { BookOpen, Users, CheckCircle, BarChart3, MoreVertical } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import Link from "next/link";
-import { courses, assignments } from "@/lib/data";
+import { courses as allCourses, assignments as allAssignments } from "@/lib/data";
 
 export default function AdminDashboard() {
+  const [courseCount, setCourseCount] = useState(0);
+  const [assignmentCount, setAssignmentCount] = useState(0);
+  const [recentAssignments, setRecentAssignments] = useState<typeof allAssignments>([]);
+
+  useEffect(() => {
+    // Load data on the client to prevent hydration mismatch
+    setCourseCount(allCourses.length);
+    setAssignmentCount(allAssignments.length);
+    setRecentAssignments(allAssignments.slice(0, 5));
+  }, []);
 
   return (
     <div className="flex flex-col gap-8">
@@ -50,9 +55,9 @@ export default function AdminDashboard() {
             <BookOpen className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{courses.length}</div>
+            <div className="text-2xl font-bold">{courseCount}</div>
              <p className="text-xs text-muted-foreground">
-              {courses.length > 0 ? `${courses.length} course(s) available.` : 'No courses available.'}
+              {courseCount > 0 ? `${courseCount} course(s) available.` : 'No courses available.'}
             </p>
           </CardContent>
         </Card>
@@ -62,9 +67,9 @@ export default function AdminDashboard() {
             <CheckCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{assignments.length}</div>
+            <div className="text-2xl font-bold">{assignmentCount}</div>
              <p className="text-xs text-muted-foreground">
-              {assignments.length > 0 ? `Total of ${assignments.length} submission(s).` : 'No submissions yet.'}
+              {assignmentCount > 0 ? `Total of ${assignmentCount} submission(s).` : 'No submissions yet.'}
             </p>
           </CardContent>
         </Card>
@@ -89,9 +94,9 @@ export default function AdminDashboard() {
                 <CardDescription>Assignments that have been recently created or submitted.</CardDescription>
             </CardHeader>
             <CardContent>
-                {assignments.length > 0 ? (
+                {recentAssignments.length > 0 ? (
                 <ul className="space-y-4">
-                    {assignments.slice(0, 5).map(assignment => (
+                    {recentAssignments.map(assignment => (
                         <li key={assignment.id} className="flex items-center justify-between">
                             <div>
                                 <Link href="#" className="font-medium hover:underline">{assignment.title}</Link>

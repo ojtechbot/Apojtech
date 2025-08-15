@@ -86,7 +86,7 @@ export const courses: Course[] = [
     instructorAvatar: "https://i.pravatar.cc/150?u=pomari-osain-justin",
     duration: "12 Weeks",
     category: "Web Development",
-    image: "https://placehold.co/600x400.png",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKQPLTJYDzL07-Sb_dJtXE_LL9lHKET4eCjhdTgXCoJsgh1EqVyRXB4xvB&s=10",
     schedule: [
       { day: "Daily", time: "9:00 AM (Morning Session)", topic: "Interactive Lessons & Projects" },
       { day: "Daily", time: "9:00 PM (Evening Session)", topic: "Review & Q&A" },

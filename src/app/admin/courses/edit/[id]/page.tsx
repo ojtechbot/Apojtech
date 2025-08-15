@@ -4,13 +4,18 @@
 import { useState, useEffect } from "react";
 import { useParams, notFound, useRouter } from "next/navigation";
 import Link from "next/link";
-import { DragDropContext, Droppable, Draggable, DropResult } from "react-beautiful-dnd";
-import { getCourseById, courses as allCourses, Lesson } from "@/lib/data";
+import { getCourseById, courses as allCourses, Course } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, GripVertical, Loader, Save } from "lucide-react";
+import { ArrowLeft, Loader, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import dynamic from "next/dynamic";
+
+const LessonDnd = dynamic(() => import('./lesson-dnd').then(mod => mod.LessonDnd), {
+  ssr: false,
+  loading: () => <div className="flex justify-center items-center h-40"><Loader className="animate-spin" /></div>
+});
+
 
 export default function EditCoursePage() {
   const params = useParams();
@@ -18,46 +23,24 @@ export default function EditCoursePage() {
   const id = params.id as string;
   const { toast } = useToast();
 
-  // Use state to hold the course data to avoid issues with static generation
-  const [course, setCourse] = useState(() => getCourseById(id));
-  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [course, setCourse] = useState<Course | undefined>(undefined);
+  const [lessons, setLessons] = useState<Course['lessons']>([]);
   const [isSaving, setIsSaving] = useState(false);
-  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    setIsClient(true);
-    // If the course isn't found initially, or on ID change, re-fetch
-    if (!course) {
-      setCourse(getCourseById(id));
+    const courseData = getCourseById(id);
+    if (courseData) {
+      setCourse(courseData);
+      setLessons(courseData.lessons);
     }
-  }, [id, course]);
-
-  useEffect(() => {
-    if (course) {
-      setLessons(course.lessons);
-    }
-  }, [course]);
-
-  if (!isClient) {
-    return <div className="flex justify-center items-center h-96"><Loader className="animate-spin" /></div>;
-  }
+  }, [id]);
   
   if (!course) {
-    notFound();
+     return <div className="flex justify-center items-center h-96"><Loader className="animate-spin" /></div>;
   }
-
-  const onDragEnd = (result: DropResult) => {
-    if (!result.destination) return;
-    const items = Array.from(lessons);
-    const [reorderedItem] = items.splice(result.source.index, 1);
-    items.splice(result.destination.index, 0, reorderedItem);
-    setLessons(items);
-  };
-
+  
   const handleSaveChanges = () => {
     setIsSaving(true);
-    // In a real app, this would save to a database.
-    // Here, we simulate it by updating the in-memory data.
     const courseIndex = allCourses.findIndex(c => c.id === id);
     if(courseIndex !== -1) {
         allCourses[courseIndex].lessons = lessons;
@@ -102,35 +85,7 @@ export default function EditCoursePage() {
             <CardDescription>Drag and drop lessons to reorder them.</CardDescription>
         </CardHeader>
         <CardContent>
-            {isClient ? (
-                <DragDropContext onDragEnd={onDragEnd}>
-                    <Droppable droppableId="lessons">
-                        {(provided) => (
-                            <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-2">
-                                {lessons.map((lesson, index) => (
-                                    <Draggable key={lesson.id} draggableId={lesson.id} index={index}>
-                                        {(provided) => (
-                                            <div
-                                                ref={provided.innerRef}
-                                                {...provided.draggableProps}
-                                                {...provided.dragHandleProps}
-                                                className="flex items-center gap-2 p-3 rounded-md border bg-card hover:bg-muted"
-                                            >
-                                                <GripVertical className="h-5 w-5 text-muted-foreground" />
-                                                <p className="font-medium flex-1">{lesson.title}</p>
-                                                <Badge variant="outline" className="text-xs">{lesson.type}</Badge>
-                                            </div>
-                                        )}
-                                    </Draggable>
-                                ))}
-                                {provided.placeholder}
-                            </div>
-                        )}
-                    </Droppable>
-                </DragDropContext>
-            ) : (
-                <div className="flex justify-center items-center h-40"><Loader className="animate-spin" /></div>
-            )}
+            <LessonDnd initialLessons={lessons} onLessonsChange={setLessons} />
         </CardContent>
       </Card>
     </div>

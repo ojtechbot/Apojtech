@@ -5,19 +5,12 @@ import { useState, useEffect } from "react";
 import { useParams, notFound, useRouter } from "next/navigation";
 import Link from "next/link";
 import { DragDropContext, Droppable, Draggable, DropResult } from "react-beautiful-dnd";
-import { getCourseById, courses as allCourses, Lesson, courses } from "@/lib/data";
+import { getCourseById, courses as allCourses, Lesson } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, GripVertical, Loader, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-
-
-export async function generateStaticParams() {
-  return courses.map((course) => ({
-    id: course.id,
-  }));
-}
 
 export default function EditCoursePage() {
   const params = useParams();
@@ -25,18 +18,30 @@ export default function EditCoursePage() {
   const id = params.id as string;
   const { toast } = useToast();
 
-  const [course, setCourse] = useState(getCourseById(id));
+  // Use state to hold the course data to avoid issues with static generation
+  const [course, setCourse] = useState(() => getCourseById(id));
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
+    // If the course isn't found initially, or on ID change, re-fetch
+    if (!course) {
+      setCourse(getCourseById(id));
+    }
+  }, [id, course]);
+
+  useEffect(() => {
     if (course) {
       setLessons(course.lessons);
     }
   }, [course]);
 
+  if (!isClient) {
+    return <div className="flex justify-center items-center h-96"><Loader className="animate-spin" /></div>;
+  }
+  
   if (!course) {
     notFound();
   }

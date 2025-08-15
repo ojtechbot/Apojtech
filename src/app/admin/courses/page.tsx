@@ -70,6 +70,7 @@ export default function AdminCoursesPage() {
         schedule: [],
         ...newCourse,
       };
+      initialCourses.push(fullCourse); // Add to the global array
       setCourses(prev => [...prev, fullCourse]);
       toast({ title: "Course Imported Successfully!", description: `"${fullCourse.title}" has been added.` });
       setIsImportModalOpen(false);
@@ -89,6 +90,7 @@ export default function AdminCoursesPage() {
       lessons: [],
       schedule: [],
     }
+    initialCourses.push(fullNewCourse); // Add to the global array
     setCourses(prev => [...prev, fullNewCourse]);
     toast({ title: "Course Created!", description: `"${fullNewCourse.title}" has been created.` });
     setIsCreateModalOpen(false);
@@ -96,6 +98,11 @@ export default function AdminCoursesPage() {
   }
   
   const handleDeleteCourse = (courseId: string) => {
+    // Also remove from the global array
+    const indexToDelete = initialCourses.findIndex(c => c.id === courseId);
+    if (indexToDelete > -1) {
+        initialCourses.splice(indexToDelete, 1);
+    }
     setCourses(prev => prev.filter(c => c.id !== courseId));
     toast({ title: "Course Deleted", description: "The course has been removed." });
   }

@@ -10,7 +10,8 @@ export interface Notification {
   description: string;
   timestamp: number;
   read: boolean;
-  path?: string; // Add optional path for navigation
+  path?: string;
+  recipientEmail?: string | null; // null or undefined for global notifications
 }
 
 interface NotificationContextType {
@@ -23,68 +24,83 @@ interface NotificationContextType {
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
+// Use a single key for all notifications to allow inter-user communication in this demo.
+// In a real app, notifications would be handled by a backend.
+const GLOBAL_NOTIFICATIONS_KEY = 'global_notifications';
+
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [allNotifications, setAllNotifications] = useState<Notification[]>([]);
+  const [userNotifications, setUserNotifications] = useState<Notification[]>([]);
   const [hasUnread, setHasUnread] = useState(false);
 
-  const getStorageKey = useCallback(() => {
-    return user ? `notifications_${user.uid}` : null;
-  }, [user]);
-
+  // Load all notifications from localStorage on mount
   useEffect(() => {
-    const storageKey = getStorageKey();
-    if (storageKey) {
-      try {
-        const storedNotifications = localStorage.getItem(storageKey);
-        if (storedNotifications) {
-          const parsed = JSON.parse(storedNotifications);
-          setNotifications(parsed);
-          setHasUnread(parsed.some((n: Notification) => !n.read));
-        }
-      } catch (error) {
-          console.error("Failed to parse notifications from localStorage", error);
-          setNotifications([]);
+    try {
+      const storedNotifications = localStorage.getItem(GLOBAL_NOTIFICATIONS_KEY);
+      if (storedNotifications) {
+        setAllNotifications(JSON.parse(storedNotifications));
       }
-    } else {
-        setNotifications([]); // Clear notifications if no user
+    } catch (error) {
+        console.error("Failed to parse notifications from localStorage", error);
     }
-  }, [user, getStorageKey]);
+  }, []);
 
+  // Filter notifications for the current user
   useEffect(() => {
-    const storageKey = getStorageKey();
-    if (storageKey) {
+    if (user) {
+      const filtered = allNotifications.filter(n => 
+        !n.recipientEmail || n.recipientEmail === user.email
+      );
+      setUserNotifications(filtered);
+      setHasUnread(filtered.some(n => !n.read));
+    } else {
+      setUserNotifications([]);
+      setHasUnread(false);
+    }
+  }, [user, allNotifications]);
+
+  // Persist all notifications to localStorage whenever they change
+  useEffect(() => {
       try {
-        localStorage.setItem(storageKey, JSON.stringify(notifications));
-        setHasUnread(notifications.some(n => !n.read));
+        localStorage.setItem(GLOBAL_NOTIFICATIONS_KEY, JSON.stringify(allNotifications));
       } catch (error) {
         console.error("Failed to save notifications to localStorage", error);
       }
-    }
-  }, [notifications, getStorageKey]);
+  }, [allNotifications]);
   
   const addNotification = useCallback((notification: Omit<Notification, 'id' | 'timestamp' | 'read'>) => {
       const newNotification: Notification = {
           ...notification,
-          id: `notif-${Date.now()}`,
+          id: `notif-${Date.now()}-${Math.random()}`, // Add random to avoid collision
           timestamp: Date.now(),
           read: false,
       };
-      setNotifications(prev => [newNotification, ...prev]);
+      setAllNotifications(prev => [newNotification, ...prev]);
   }, []);
 
   const markAllAsRead = useCallback(() => {
-      setNotifications(prev => 
-        prev.map(n => ({...n, read: true}))
-      );
-  }, []);
+    if (!user) return;
+    setAllNotifications(prev => 
+      prev.map(n => 
+        !n.recipientEmail || n.recipientEmail === user.email ? { ...n, read: true } : n
+      )
+    );
+  }, [user]);
 
   const deleteNotification = useCallback((id: string) => {
-    setNotifications(prev => prev.filter(n => n.id !== id));
+    // This will delete the notification for all users in this demo implementation
+    setAllNotifications(prev => prev.filter(n => n.id !== id));
   }, []);
 
 
-  const value = { notifications, hasUnread, addNotification, markAllAsRead, deleteNotification };
+  const value = { 
+    notifications: userNotifications, 
+    hasUnread, 
+    addNotification, 
+    markAllAsRead, 
+    deleteNotification 
+  };
 
   return (
     <NotificationContext.Provider value={value}>

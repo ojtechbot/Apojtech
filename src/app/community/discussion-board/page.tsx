@@ -73,6 +73,7 @@ export default function DiscussionBoardPage() {
                 content,
                 authorName: user.displayName || user.email,
                 authorId: user.uid,
+                authorEmail: user.email,
                 authorAvatar: user.photoURL || "",
                 createdAt: serverTimestamp(),
                 replyCount: 0,
@@ -80,8 +81,10 @@ export default function DiscussionBoardPage() {
             setTitle("");
             setContent("");
             toast({ title: "Post created successfully!" });
+            
+            // Send a global notification for a new post
             addNotification({
-                title: "New Discussion Post!",
+                title: "New Discussion Started!",
                 description: `"${title}" by ${user.displayName || user.email}`,
                 path: `/community/discussion-board/${newPostRef.id}`
             });

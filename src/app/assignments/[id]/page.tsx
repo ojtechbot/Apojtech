@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { getAssignmentById } from "@/lib/data";
+import { getAssignmentById, assignments } from "@/lib/data";
 import { useParams, notFound } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import type { GradeAssignmentOutput } from "@/ai/flows/grade-assignment-flow";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { useNotifications } from "@/hooks/use-notifications";
+import { useAuth } from "@/hooks/use-auth";
 
 
 export default function AssignmentPage() {
@@ -27,6 +28,7 @@ export default function AssignmentPage() {
   const [gradingResult, setGradingResult] = useState<GradeAssignmentOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
+  const { user } = useAuth();
   const { addNotification } = useNotifications();
 
 
@@ -57,6 +59,12 @@ export default function AssignmentPage() {
     if (result.error) {
       setError(result.error);
     } else {
+      const assignmentIndex = assignments.findIndex(a => a.id === id);
+      if (assignmentIndex !== -1 && result.result) {
+          assignments[assignmentIndex].status = "Graded";
+          assignments[assignmentIndex].grade = `${result.result.grade}/100`;
+      }
+
       setGradingResult(result.result);
       toast({
         title: "Submission Graded!",
@@ -65,7 +73,8 @@ export default function AssignmentPage() {
       addNotification({
         title: 'Assignment Graded!',
         description: `Your grade for "${assignment.title}" is ${result.result?.grade}/100.`,
-        path: `/assignments/${assignment.id}`
+        path: `/assignments/${assignment.id}`,
+        recipientEmail: user?.email, // Notify the student who submitted
       });
     }
 

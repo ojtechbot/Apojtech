@@ -55,13 +55,12 @@ export default function AdminRequestsPage() {
             title: "Request Updated",
             description: `The request has been ${newStatus.toLowerCase()}.`
         });
-        // This is a placeholder for sending a notification to a specific user.
-        // In a real app, this would use a backend service to target the right user.
-        console.log(`Notification for ${request.studentEmail}: Your editor request was ${newStatus.toLowerCase()}`);
+        
         addNotification({
             title: `Editor Request ${newStatus}`,
             description: `Your request for the advanced code editor has been ${newStatus.toLowerCase()}.`,
-            path: '/playground'
+            path: '/playground',
+            recipientEmail: request.studentEmail,
         })
     } catch (error) {
          toast({variant: "destructive", title: "Error", description: "Could not update the request."});

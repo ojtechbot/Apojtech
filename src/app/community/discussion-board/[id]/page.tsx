@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useUnreadDiscussions } from "@/hooks/use-unread-discussions";
+import { useNotifications } from "@/hooks/use-notifications";
 
 
 interface Post {
@@ -25,6 +26,7 @@ interface Post {
     content: string;
     authorName: string;
     authorId: string;
+    authorEmail: string; // Add authorEmail
     authorAvatar: string;
     createdAt: Timestamp;
 }
@@ -44,6 +46,7 @@ export default function DiscussionPostPage() {
     const { user } = useAuth();
     const { toast } = useToast();
     const { markAsRead } = useUnreadDiscussions();
+    const { addNotification } = useNotifications();
 
     const [post, setPost] = useState<Post | null>(null);
     const [replies, setReplies] = useState<Reply[]>([]);
@@ -85,7 +88,7 @@ export default function DiscussionPostPage() {
 
     const handleReplySubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!user) {
+        if (!user || !post) {
             toast({ variant: "destructive", title: "You must be logged in to reply." });
             return;
         }
@@ -114,6 +117,13 @@ export default function DiscussionPostPage() {
             batch.update(postRef, { replyCount: currentReplyCount + 1 });
 
             await batch.commit();
+
+            addNotification({
+                title: "New Reply to your Post",
+                description: `"${user.displayName || user.email}" replied to your post: "${post.title}"`,
+                path: `/community/discussion-board/${id}`,
+                recipientEmail: post.authorEmail,
+            });
 
             setReplyContent("");
         } catch (error) {

@@ -18,13 +18,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { assignments, courses } from "@/lib/data";
+import { assignments as initialAssignments, courses } from "@/lib/data";
 import type { Assignment } from "@/lib/data";
 import { useNotifications } from "@/hooks/use-notifications";
 
 
 export default function AdminAssignmentsPage() {
-  const [localAssignments, setLocalAssignments] = useState<Assignment[]>(assignments);
+  const [localAssignments, setLocalAssignments] = useState<Assignment[]>(initialAssignments);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newAssignmentData, setNewAssignmentData] = useState({
       title: "",
@@ -49,18 +49,17 @@ export default function AdminAssignmentsPage() {
         status: "Not Submitted"
     };
 
-    // This is the key fix: push to the original imported array
-    assignments.push(newAssignment); 
+    initialAssignments.push(newAssignment); 
     
-    setLocalAssignments([...assignments]);
+    setLocalAssignments([...initialAssignments]);
     
     toast({title: "Assignment Created", description: `Assigned "${newAssignment.title}" to ${newAssignment.studentEmail}.`});
     
-    // Add notification for the student
     addNotification({
         title: 'New Assignment!',
         description: `You have been assigned: "${newAssignment.title}"`,
-        path: `/assignments/${newAssignment.id}`
+        path: `/assignments/${newAssignment.id}`,
+        recipientEmail: newAssignmentData.studentEmail,
     });
 
     setIsCreateModalOpen(false);

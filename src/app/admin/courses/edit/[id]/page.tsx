@@ -5,12 +5,19 @@ import { useState, useEffect } from "react";
 import { useParams, notFound, useRouter } from "next/navigation";
 import Link from "next/link";
 import { DragDropContext, Droppable, Draggable, DropResult } from "react-beautiful-dnd";
-import { getCourseById, courses as allCourses, Lesson } from "@/lib/data";
+import { getCourseById, courses as allCourses, Lesson, courses } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, GripVertical, Loader, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+
+
+export async function generateStaticParams() {
+  return courses.map((course) => ({
+    id: course.id,
+  }));
+}
 
 export default function EditCoursePage() {
   const params = useParams();

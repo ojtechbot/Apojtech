@@ -1,8 +1,8 @@
-
-import type {NextConfig} from 'next';
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: 'export', // Essential for static export to Firebase Hosting
+  trailingSlash: true, // Recommended for Firebase Hosting
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -10,27 +10,26 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
+    unoptimized: true, // Required for static exports
     remotePatterns: [
       {
         protocol: 'https',
         hostname: 'placehold.co',
-        port: '',
-        pathname: '/**',
       },
       {
         protocol: 'https',
         hostname: 'i.pravatar.cc',
-        port: '',
-        pathname: '/**',
       },
       {
         protocol: 'https',
         hostname: 'encrypted-tbn0.gstatic.com',
-        port: '',
-        pathname: '/**',
       },
     ],
   },
+  webpack: (config) => {
+    config.externals = [...config.externals, 'handlebars'];
+    return config;
+  }
 };
 
 export default nextConfig;

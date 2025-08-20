@@ -24,6 +24,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  devIndicators: {
+    buildActivity: false,
+  },
   webpack: (config) => {
     config.externals = [
       ...config.externals, 

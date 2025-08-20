@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Award, BookOpen, CheckCircle, PieChart as PieChartIcon } from "lucide-react";
+import { ArrowRight, Award, BookOpen, CheckCircle, PieChart as PieChartIcon, Loader } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { courses, achievements as allAchievements, assignments } from "@/lib/data";
@@ -17,13 +17,28 @@ import type { Course } from "@/lib/data";
 
 function MyCourses() {
     const [studentCourses, setStudentCourses] = useState<Course[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
     
     useEffect(() => {
         // In a real app, this would come from a database based on the logged-in user.
         // For this demo, we'll show the first course if it exists.
-        // Loading it in useEffect prevents hydration errors if the courses array is mutated elsewhere.
         setStudentCourses(courses.length > 0 ? [courses[0]] : []);
+        setIsLoading(false);
     }, []);
+
+    if (isLoading) {
+        return (
+            <div className="col-span-1 lg:col-span-2">
+                 <h2 className="text-2xl font-bold font-headline mb-4 flex items-center gap-2">
+                    <BookOpen />
+                    My Courses
+                </h2>
+                <Card className="h-48 flex items-center justify-center">
+                    <Loader className="animate-spin text-primary"/>
+                </Card>
+            </div>
+        );
+    }
 
     return (
         <div className="col-span-1 lg:col-span-2">
@@ -79,6 +94,7 @@ function MyCourses() {
 
 function StudentAnalytics() {
     const [assignmentProgressData, setAssignmentProgressData] = useState<any[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
     
     useEffect(() => {
         // Calculate data on the client to avoid hydration mismatch
@@ -88,8 +104,17 @@ function StudentAnalytics() {
             { name: 'Not Started', value: assignments.filter(a => a.status === 'Not Submitted').length, fill: 'hsl(var(--muted))' },
         ];
         setAssignmentProgressData(data);
+        setIsLoading(false);
     }, []);
 
+    if (isLoading) {
+        return (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <Card><CardContent className="h-[280px] flex items-center justify-center"><Loader className="animate-spin text-primary"/></CardContent></Card>
+                <Card><CardContent className="h-[280px] flex items-center justify-center"><Loader className="animate-spin text-primary"/></CardContent></Card>
+            </div>
+        );
+    }
 
     return (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">

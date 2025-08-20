@@ -5,21 +5,34 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Users, CheckCircle, BarChart3, MoreVertical } from "lucide-react";
+import { BookOpen, Users, CheckCircle, BarChart3, MoreVertical, Loader } from "lucide-react";
 import Link from "next/link";
 import { courses as allCourses, assignments as allAssignments } from "@/lib/data";
+import type { Assignment } from '@/lib/data';
 
 export default function AdminDashboard() {
   const [courseCount, setCourseCount] = useState(0);
   const [assignmentCount, setAssignmentCount] = useState(0);
-  const [recentAssignments, setRecentAssignments] = useState<typeof allAssignments>([]);
+  const [recentAssignments, setRecentAssignments] = useState<Assignment[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     // Load data on the client to prevent hydration mismatch
     setCourseCount(allCourses.length);
     setAssignmentCount(allAssignments.length);
+    // Ensure that assignments are sorted by a property if they are mutable
+    // For this demo, slicing is sufficient.
     setRecentAssignments(allAssignments.slice(0, 5));
+    setIsLoading(false);
   }, []);
+
+  if (isLoading) {
+    return (
+        <div className="flex justify-center items-center h-full">
+            <Loader className="h-10 w-10 animate-spin text-primary" />
+        </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8">

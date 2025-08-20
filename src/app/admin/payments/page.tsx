@@ -1,17 +1,26 @@
 
-
 "use client"
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Clock } from "lucide-react";
+import { CheckCircle, Clock, Loader } from "lucide-react";
 import { payments as initialPayments } from "@/lib/data";
 
 export default function AdminPaymentsPage() {
   const [payments, setPayments] = useState(initialPayments);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // To prevent hydration mismatch, we ensure the state is only set on the client
+    // after initial render. This is a simple way for this demo app.
+    // In a real app, this data would likely be fetched from a database.
+    setPayments(initialPayments);
+    setIsLoading(false);
+  }, []);
+
 
   const handleConfirmPayment = (paymentId: string) => {
     setPayments(payments.map(p => 
@@ -39,7 +48,11 @@ export default function AdminPaymentsPage() {
             <CardDescription>A list of all tutorial payment submissions.</CardDescription>
           </CardHeader>
           <CardContent>
-            {payments.length > 0 ? (
+            {isLoading ? (
+                 <div className="flex justify-center items-center py-20">
+                    <Loader className="animate-spin h-8 w-8 text-primary" />
+                </div>
+            ) : payments.length > 0 ? (
                 <Table>
                 <TableHeader>
                     <TableRow>

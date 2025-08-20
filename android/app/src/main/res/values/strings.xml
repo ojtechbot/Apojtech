@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">APOJ LMS Lite</string>
+    <string name="title_activity_main">APOJ LMS Lite</string>
+    <string name="package_name">com.apojlms.lite</string>
+    <string name="custom_url_scheme">com.apojlms.lite</string>
+</resources>

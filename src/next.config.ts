@@ -1,3 +1,4 @@
+
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
@@ -23,6 +24,9 @@ const nextConfig: NextConfig = {
         hostname: 'encrypted-tbn0.gstatic.com',
       },
     ],
+  },
+  devIndicators: {
+    buildActivity: false,
   },
   webpack: (config) => {
     config.externals = [

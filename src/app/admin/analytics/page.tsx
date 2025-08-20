@@ -5,10 +5,12 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { courses, assignments } from "@/lib/data";
+import { Loader } from 'lucide-react';
 
 export default function AnalyticsPage() {
   const [lessonsPerCourseData, setLessonsPerCourseData] = useState<any[]>([]);
   const [assignmentStatusData, setAssignmentStatusData] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     // Calculate data on the client-side to prevent hydration mismatch
@@ -24,6 +26,7 @@ export default function AnalyticsPage() {
       { name: 'Not Submitted', value: assignments.filter(a => a.status === 'Not Submitted').length, fill: 'hsl(var(--muted))' },
     ].filter(item => item.value > 0);
     setAssignmentStatusData(assignmentData);
+    setIsLoading(false);
 
   }, []);
 
@@ -44,7 +47,11 @@ export default function AnalyticsPage() {
             <CardDescription>Number of lessons in each course.</CardDescription>
           </CardHeader>
           <CardContent>
-            {lessonsPerCourseData.length > 0 ? (
+            {isLoading ? (
+                <div className="flex justify-center items-center h-[300px]">
+                    <Loader className="h-8 w-8 animate-spin text-primary"/>
+                </div>
+            ) : lessonsPerCourseData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={lessonsPerCourseData}>
                     <CartesianGrid strokeDasharray="3 3" />
@@ -68,7 +75,11 @@ export default function AnalyticsPage() {
             <CardDescription>Overall status of student assignments.</CardDescription>
           </CardHeader>
           <CardContent>
-            {assignmentStatusData.length > 0 ? (
+             {isLoading ? (
+                <div className="flex justify-center items-center h-[300px]">
+                    <Loader className="h-8 w-8 animate-spin text-primary"/>
+                </div>
+            ) : assignmentStatusData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                     <Pie

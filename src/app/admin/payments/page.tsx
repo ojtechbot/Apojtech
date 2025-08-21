@@ -8,9 +8,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Clock, Loader } from "lucide-react";
 import { payments as initialPayments } from "@/lib/data";
+import type { Payment } from "@/lib/data";
 
 export default function AdminPaymentsPage() {
-  const [payments, setPayments] = useState(initialPayments);
+  const [payments, setPayments] = useState<Payment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -23,10 +24,15 @@ export default function AdminPaymentsPage() {
 
 
   const handleConfirmPayment = (paymentId: string) => {
-    setPayments(payments.map(p => 
+    setPayments(prevPayments => prevPayments.map(p => 
       p.id === paymentId ? { ...p, status: 'Confirmed' } : p
     ));
     // In a real app, you would update this in your database.
+    // Also update the source of truth if it's mutable
+    const paymentIndex = initialPayments.findIndex(p => p.id === paymentId);
+    if (paymentIndex !== -1) {
+        initialPayments[paymentIndex].status = 'Confirmed';
+    }
   };
 
   return (

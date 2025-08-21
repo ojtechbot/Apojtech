@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getCourseById } from "@/lib/data";
+import { getCourseById, courses } from "@/lib/data";
 import { notFound, useParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Loader, Printer, Download, ArrowLeft } from "lucide-react";
@@ -10,6 +10,11 @@ import { Button } from "@/components/ui/button";
 import { CertificateDisplay } from "./certificate-display";
 import Link from "next/link";
 
+export async function generateStaticParams() {
+  return courses.map((course) => ({
+    id: course.id,
+  }));
+}
 
 export default function CertificatePage() {
   const params = useParams();

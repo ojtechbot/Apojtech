@@ -1,7 +1,13 @@
 
-import { getQuizById } from "@/lib/data";
+import { getQuizById, quizzes } from "@/lib/data";
 import { notFound } from "next/navigation";
 import { QuizClientPage } from "./quiz-client-page";
+
+export async function generateStaticParams() {
+  return quizzes.map((quiz) => ({
+    id: quiz.id,
+  }));
+}
 
 // This is now a Server Component, responsible for data fetching.
 export default function QuizPage({ params }: { params: { id: string } }) {

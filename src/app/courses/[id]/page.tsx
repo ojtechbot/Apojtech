@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { getCourseById } from "@/lib/data";
+import { getCourseById, courses } from "@/lib/data";
 import { notFound, useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import {
@@ -50,6 +50,11 @@ function LessonContentDisplay({ lesson }: { lesson: { type: string; content: str
     }
 }
 
+export async function generateStaticParams() {
+  return courses.map((course) => ({
+    id: course.id,
+  }));
+}
 
 export default function CourseDetailPage() {
   const params = useParams();

@@ -19,6 +19,10 @@ import remarkGfm from "remark-gfm";
 import { useUnreadDiscussions } from "@/hooks/use-unread-discussions";
 import { useNotifications } from "@/hooks/use-notifications";
 
+// This tells Next.js to generate discussion pages on-demand.
+export async function generateStaticParams() {
+  return [];
+}
 
 interface Post {
     id: string;

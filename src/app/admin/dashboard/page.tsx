@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Users, CheckCircle, BarChart3, Loader } from "lucide-react";
+import { BookOpen, Users, CheckCircle, BarChart3 } from "lucide-react";
 import Link from "next/link";
 import { courses as allCourses, assignments as allAssignments } from "@/lib/data";
 import type { Assignment } from '@/lib/data';

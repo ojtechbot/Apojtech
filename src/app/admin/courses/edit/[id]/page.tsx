@@ -1,3 +1,4 @@
+
 import { getCourseById, courses as allCourses } from "@/lib/data";
 import { notFound } from "next/navigation";
 import { EditCourseForm } from "./edit-course-form";

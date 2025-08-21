@@ -86,7 +86,7 @@ export const courses: Course[] = [
     instructorAvatar: "https://i.pravatar.cc/150?u=pomari-osain-justin",
     duration: "2 Weeks",
     category: "Frontend",
-    image: "https://placehold.co/600x400.png",
+    image: "/images/HTML for Absolute Beginners.jpg",
     schedule: [],
     lessons: [
       { id: 'html-beg-1', title: 'What is HTML?', type: 'text', content: 'HTML stands for HyperText Markup Language. It is the standard markup language for creating web pages.' },
@@ -103,7 +103,7 @@ export const courses: Course[] = [
     instructorAvatar: "https://i.pravatar.cc/150?u=pomari-osain-justin",
     duration: "3 Weeks",
     category: "Frontend",
-    image: "https://placehold.co/600x400.png",
+    image: "/images/Advanced HTML5.jpg",
     schedule: [],
     lessons: [
       { id: 'html-adv-1', title: 'Semantic HTML', type: 'text', content: 'Use tags like <article>, <section>, <nav>, and <aside> to improve SEO and accessibility.' },
@@ -120,7 +120,7 @@ export const courses: Course[] = [
     instructorAvatar: "https://i.pravatar.cc/150?u=jane-doe",
     duration: "4 Weeks",
     category: "Frontend",
-    image: "https://placehold.co/600x400.png",
+    image: "/images/CSS Fundamentals.jpg",
     schedule: [],
     lessons: [
         { id: 'css-1', title: 'Introduction to CSS', type: 'text', content: 'Learn how to apply styles to your HTML documents.' }
@@ -134,7 +134,7 @@ export const courses: Course[] = [
     instructorAvatar: "https://i.pravatar.cc/150?u=john-smith",
     duration: "4 Weeks",
     category: "Frontend",
-    image: "https://placehold.co/600x400.png",
+    image: "/images/Responsive Design with Tailwind CSS.jpg",
     schedule: [],
     lessons: []
   },

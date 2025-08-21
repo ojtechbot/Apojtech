@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SidebarTrigger } from "../ui/sidebar";
-import { LifeBuoy, LogOut, User, LogIn, Crown } from "lucide-react";
+import { LifeBuoy, LogOut, User, LogIn, Crown, Bot } from "lucide-react";
 import { Logo } from "../icons";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
 import { ThemeToggle } from "./theme-toggle";
 import { NotificationCenter } from "./notification-center";
+import { AiTutor } from "./ai-tutor";
 
 
 export function Header() {
@@ -71,6 +72,7 @@ export function Header() {
       </div>
       <ThemeToggle />
       {user && <NotificationCenter />}
+      {user && <AiTutor />}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button

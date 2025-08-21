@@ -13,7 +13,7 @@ import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { AppPreloader } from '@/components/layout/preloader';
 import { useRouter } from 'next/navigation';
 import { ThemeProvider } from '@/components/theme-provider';
-import { AiTutor } from '@/components/layout/ai-tutor';
+import { CourseHelper } from '@/app/courses/[id]/course-helper';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { NotificationProvider } from '@/hooks/use-notifications';
 import { UnreadDiscussionsProvider } from '@/hooks/use-unread-discussions';
@@ -59,28 +59,17 @@ function AppLayout({
   const { user, loading } = useAuth();
   const noLayoutRoutes = ['/admin/login', '/auth'];
   const isAdminRoute = pathname.startsWith('/admin') && !noLayoutRoutes.includes(pathname);
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  if (!isClient || (loading && !user)) {
+  
+  if (loading) {
      return <AppPreloader />;
   }
   
   if (noLayoutRoutes.includes(pathname)) {
-    return (
-      <>
-        {children}
-      </>
-    );
+    return <>{children}</>;
   }
 
   if (isAdminRoute) {
-    return (
-        <AdminLayout>{children}</AdminLayout>
-    )
+    return <AdminLayout>{children}</AdminLayout>;
   }
 
   return (
@@ -132,9 +121,8 @@ export default function RootLayout({
                 enableSystem
                 disableTransitionOnChange
                 >
-                <AppLayout>{children}</AppLayout>
-                <Toaster />
-                <AiTutor />
+                    <AppLayout>{children}</AppLayout>
+                    <Toaster />
                 </ThemeProvider>
             </UnreadDiscussionsProvider>
           </NotificationProvider>

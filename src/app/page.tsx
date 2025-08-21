@@ -13,6 +13,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import { useAuth } from "@/hooks/use-auth";
 import { useState, useEffect } from "react";
 import type { Course } from "@/lib/data";
+import { Skeleton } from "@/components/ui/skeleton";
 
 
 function MyCourses() {
@@ -28,14 +29,21 @@ function MyCourses() {
 
     if (isLoading) {
         return (
-            <div className="col-span-1 lg:col-span-2">
+             <div className="col-span-1 lg:col-span-2">
                  <h2 className="text-2xl font-bold font-headline mb-4 flex items-center gap-2">
                     <BookOpen />
                     My Courses
                 </h2>
-                <Card className="h-48 flex items-center justify-center">
-                    <Loader className="animate-spin text-primary"/>
-                </Card>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Card>
+                        <Skeleton className="h-32 w-full" />
+                        <CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader>
+                        <CardFooter><Skeleton className="h-10 w-full" /></CardFooter>
+                    </Card>
+                    <Card className="h-full flex flex-col items-center justify-center border-dashed">
+                        <Skeleton className="h-24 w-24 rounded-full" />
+                    </Card>
+                </div>
             </div>
         );
     }
@@ -110,8 +118,14 @@ function StudentAnalytics() {
     if (isLoading) {
         return (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                <Card><CardContent className="h-[280px] flex items-center justify-center"><Loader className="animate-spin text-primary"/></CardContent></Card>
-                <Card><CardContent className="h-[280px] flex items-center justify-center"><Loader className="animate-spin text-primary"/></CardContent></Card>
+                <Card>
+                    <CardHeader><Skeleton className="h-6 w-1/2" /></CardHeader>
+                    <CardContent className="h-[200px] flex items-center justify-center"><Skeleton className="h-32 w-32 rounded-full"/></CardContent>
+                </Card>
+                <Card>
+                    <CardHeader><Skeleton className="h-6 w-1/2" /></CardHeader>
+                    <CardContent className="h-[200px] flex items-center justify-center"><Skeleton className="h-32 w-full"/></CardContent>
+                </Card>
             </div>
         );
     }

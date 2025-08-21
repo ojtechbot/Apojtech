@@ -20,15 +20,6 @@ interface Conversation {
     messages: Message[];
 }
 
-const suggestions = [
-    "Got a question? Ask me anything!",
-    "Need help with a concept? I'm here!",
-    "Stuck on an assignment? Let's talk.",
-    "Curious about a topic? Ask away!",
-    "I'm here to help you learn!"
-];
-
-
 export function AiTutor() {
     const [isOpen, setIsOpen] = useState(false);
     const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -39,39 +30,6 @@ export function AiTutor() {
     const { user } = useAuth();
     const scrollAreaRef = useRef<HTMLDivElement>(null);
     const [showScrollToBottom, setShowScrollToBottom] = useState(false);
-    const [showNotification, setShowNotification] = useState(false);
-    const [showNotificationDot, setShowNotificationDot] = useState(false);
-    const [suggestionText, setSuggestionText] = useState('');
-    
-    useEffect(() => {
-        // Pick a random suggestion on component mount (client-side)
-        setSuggestionText(suggestions[Math.floor(Math.random() * suggestions.length)]);
-
-        const timer = setTimeout(() => {
-            if (!isOpen) {
-                setShowNotification(true);
-                setShowNotificationDot(true);
-            }
-        }, 5000); // Show notification after 5 seconds
-        
-        const hideTimer = setTimeout(() => {
-            setShowNotification(false);
-        }, 15000); // Hide notification bubble after 15 seconds
-
-        return () => {
-            clearTimeout(timer);
-            clearTimeout(hideTimer);
-        };
-    }, [isOpen]);
-
-    const handleOpenTutor = () => {
-        setIsOpen(!isOpen);
-        if (!isOpen) {
-             setShowNotification(false);
-             setShowNotificationDot(false);
-        }
-    }
-
 
     useEffect(() => {
         if (isOpen) {
@@ -206,36 +164,10 @@ export function AiTutor() {
         <>
             <Dialog open={isOpen} onOpenChange={setIsOpen}>
                 <DialogTrigger asChild>
-                    <div className="fixed bottom-4 sm:bottom-4 right-4 z-40 sm:mb-0 mb-16">
-                         <AnimatePresence>
-                        {showNotification && !isOpen && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 10, scale: 0.9 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={{ opacity: 0, y: 10, scale: 0.9 }}
-                                className="relative"
-                            >
-                                <div className="absolute bottom-full right-0 mb-2 w-max max-w-xs rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm shadow-lg flex items-center gap-2">
-                                <span>{suggestionText}</span>
-                                <button onClick={(e) => {e.stopPropagation(); setShowNotification(false);}} className="p-1 rounded-full hover:bg-primary-foreground/20">
-                                        <X className="h-3 w-3"/>
-                                </button>
-                                </div>
-                            </motion.div>
-                        )}
-                        </AnimatePresence>
-                         <Button
-                            size="lg"
-                            className="relative rounded-full h-14 w-auto shadow-2xl pl-5 pr-6"
-                            onClick={handleOpenTutor}
-                        >
-                            {showNotificationDot && !isOpen && (
-                                <span className="absolute top-1 right-1 block h-3 w-3 rounded-full bg-red-500 ring-2 ring-background animate-pulse" />
-                            )}
-                            <Bot className="h-6 w-6 mr-2" />
-                            AI Tutor
-                        </Button>
-                    </div>
+                    <Button variant="outline" size="icon">
+                        <Bot className="h-4 w-4" />
+                        <span className="sr-only">AI Tutor</span>
+                    </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-4xl h-[80vh] flex flex-col p-0 gap-0">
                     <div className="flex-1 flex overflow-hidden">

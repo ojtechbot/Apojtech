@@ -58,11 +58,17 @@ export function AssignmentClientPage({ assignment: initialAssignment }: Assignme
     if (result.error) {
       setError(result.error);
     } else if (result.result) {
+      // Find the assignment in the global array and update it
+      // This is a workaround for not having a proper backend/database.
       const assignmentIndex = assignments.findIndex(a => a.id === assignment.id);
       if (assignmentIndex !== -1) {
-          assignments[assignmentIndex].status = "Graded";
-          assignments[assignmentIndex].grade = `${result.result.grade}/100`;
+          assignments[assignmentIndex] = {
+              ...assignments[assignmentIndex],
+              status: "Graded",
+              grade: `${result.result.grade}/100`
+          };
       }
+      
       // Update local state to reflect the change immediately
       setAssignment(prev => ({
           ...prev!,

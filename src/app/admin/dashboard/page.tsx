@@ -5,10 +5,11 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Users, CheckCircle, BarChart3, MoreVertical, Loader } from "lucide-react";
+import { BookOpen, Users, CheckCircle, BarChart3, Loader } from "lucide-react";
 import Link from "next/link";
 import { courses as allCourses, assignments as allAssignments } from "@/lib/data";
 import type { Assignment } from '@/lib/data';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AdminDashboard() {
   const [courseCount, setCourseCount] = useState(0);
@@ -20,16 +21,39 @@ export default function AdminDashboard() {
     // Load data on the client to prevent hydration mismatch
     setCourseCount(allCourses.length);
     setAssignmentCount(allAssignments.length);
-    // Ensure that assignments are sorted by a property if they are mutable
-    // For this demo, slicing is sufficient.
-    setRecentAssignments(allAssignments.slice(0, 5));
+    // In a real app, you'd fetch this sorted from a backend.
+    // For this demo, we'll just slice the latest.
+    const sortedAssignments = [...allAssignments].reverse().slice(0, 5);
+    setRecentAssignments(sortedAssignments);
     setIsLoading(false);
   }, []);
 
   if (isLoading) {
     return (
-        <div className="flex justify-center items-center h-full">
-            <Loader className="h-10 w-10 animate-spin text-primary" />
+        <div className="flex flex-col gap-8">
+            <div>
+                <Skeleton className="h-9 w-1/3" />
+                <Skeleton className="h-5 w-1/2 mt-2" />
+            </div>
+             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                <Card><CardHeader><Skeleton className="h-5 w-2/3" /></CardHeader><CardContent><Skeleton className="h-8 w-1/4" /></CardContent></Card>
+                <Card><CardHeader><Skeleton className="h-5 w-2/3" /></CardHeader><CardContent><Skeleton className="h-8 w-1/4" /></CardContent></Card>
+                <Card><CardHeader><Skeleton className="h-5 w-2/3" /></CardHeader><CardContent><Skeleton className="h-8 w-1/4" /></CardContent></Card>
+                <Card><CardHeader><Skeleton className="h-5 w-2/3" /></CardHeader><CardContent><Skeleton className="h-8 w-1/4" /></CardContent></Card>
+             </div>
+             <div className="grid gap-8">
+                <Card>
+                    <CardHeader>
+                        <Skeleton className="h-6 w-1/4" />
+                        <Skeleton className="h-5 w-1/3 mt-2" />
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                    </CardContent>
+                </Card>
+            </div>
         </div>
     );
   }

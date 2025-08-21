@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -21,10 +21,12 @@ import { useToast } from "@/hooks/use-toast";
 import { assignments as initialAssignments, courses } from "@/lib/data";
 import type { Assignment } from "@/lib/data";
 import { useNotifications } from "@/hooks/use-notifications";
+import { Skeleton } from "@/components/ui/skeleton";
 
 
 export default function AdminAssignmentsPage() {
-  const [localAssignments, setLocalAssignments] = useState<Assignment[]>(initialAssignments);
+  const [localAssignments, setLocalAssignments] = useState<Assignment[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newAssignmentData, setNewAssignmentData] = useState({
       title: "",
@@ -34,7 +36,12 @@ export default function AdminAssignmentsPage() {
   });
   const { toast } = useToast();
   const { addNotification } = useNotifications();
-
+  
+  useEffect(() => {
+    // Load data on the client to avoid hydration issues.
+    setLocalAssignments(initialAssignments);
+    setIsLoading(false);
+  }, []);
 
   const handleCreateAssignment = () => {
     if(!newAssignmentData.title || !newAssignmentData.courseName || !newAssignmentData.studentEmail) {
@@ -49,9 +56,10 @@ export default function AdminAssignmentsPage() {
         status: "Not Submitted"
     };
 
+    // Update state first
+    setLocalAssignments(prev => [...prev, newAssignment]);
+    // Then update the global array for other sessions
     initialAssignments.push(newAssignment); 
-    
-    setLocalAssignments([...initialAssignments]);
     
     toast({title: "Assignment Created", description: `Assigned "${newAssignment.title}" to ${newAssignment.studentEmail}.`});
     
@@ -90,7 +98,13 @@ export default function AdminAssignmentsPage() {
             <CardDescription>A list of all assignments in the system.</CardDescription>
           </CardHeader>
           <CardContent>
-             {localAssignments.length > 0 ? (
+            {isLoading ? (
+                <div className="space-y-4">
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                </div>
+            ) : localAssignments.length > 0 ? (
                 <Table>
                 <TableHeader>
                     <TableRow>

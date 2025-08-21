@@ -1,15 +1,14 @@
 
-
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Award, BookOpen, CheckCircle, PieChart as PieChartIcon, Loader } from "lucide-react";
+import { ArrowRight, Award, BookOpen, PieChart as PieChartIcon } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { courses, achievements as allAchievements, assignments } from "@/lib/data";
 import { WelcomeBanner } from "./welcome-banner";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { useAuth } from "@/hooks/use-auth";
 import { useState, useEffect } from "react";
 import type { Course } from "@/lib/data";

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -24,6 +24,7 @@ import { courses as initialCourses, Course } from "@/lib/data";
 import { createCourseFromContentAction } from "./actions";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const emptyCourse: Omit<Course, 'id' | 'lessons' | 'schedule'> = {
   title: "",
@@ -37,7 +38,8 @@ const emptyCourse: Omit<Course, 'id' | 'lessons' | 'schedule'> = {
 
 
 export default function AdminCoursesPage() {
-  const [courses, setCourses] = useState<Course[]>(initialCourses);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -49,6 +51,12 @@ export default function AdminCoursesPage() {
 
   const { toast } = useToast();
 
+  useEffect(() => {
+    // Load data on the client to avoid hydration issues and allow for state changes.
+    setCourses(initialCourses);
+    setIsLoading(false);
+  }, []);
+
   const handleImportCourse = async () => {
     if (!importContent.trim()) {
       toast({ variant: "destructive", title: "Content is empty", description: "Please paste content to import." });
@@ -59,7 +67,7 @@ export default function AdminCoursesPage() {
     if (result.error || !result.result) {
       toast({ variant: "destructive", title: "Error Importing Course", description: result.error });
     } else {
-      const newCourse = result.result.course;
+      const newCourseData = result.result.course;
       const fullCourse: Course = {
         id: `course-${Date.now()}`,
         image: "https://placehold.co/600x400.png",
@@ -68,10 +76,11 @@ export default function AdminCoursesPage() {
         duration: "N/A",
         category: "Imported",
         schedule: [],
-        ...newCourse,
+        ...newCourseData,
       };
-      initialCourses.push(fullCourse); // Add to the global array
       setCourses(prev => [...prev, fullCourse]);
+      // Also update the source for other sessions
+      initialCourses.push(fullCourse);
       toast({ title: "Course Imported Successfully!", description: `"${fullCourse.title}" has been added.` });
       setIsImportModalOpen(false);
       setImportContent("");
@@ -90,15 +99,15 @@ export default function AdminCoursesPage() {
       lessons: [],
       schedule: [],
     }
-    initialCourses.push(fullNewCourse); // Add to the global array
     setCourses(prev => [...prev, fullNewCourse]);
+    // Also update the source for other sessions
+    initialCourses.push(fullNewCourse); 
     toast({ title: "Course Created!", description: `"${fullNewCourse.title}" has been created.` });
     setIsCreateModalOpen(false);
     setNewCourseData(emptyCourse);
   }
   
   const handleDeleteCourse = (courseId: string) => {
-    // Also remove from the global array
     const indexToDelete = initialCourses.findIndex(c => c.id === courseId);
     if (indexToDelete > -1) {
         initialCourses.splice(indexToDelete, 1);
@@ -142,7 +151,13 @@ export default function AdminCoursesPage() {
               <CardDescription>A list of all courses in the system.</CardDescription>
             </CardHeader>
             <CardContent>
-              {courses.length > 0 ? (
+              {isLoading ? (
+                  <div className="space-y-4">
+                    <Skeleton className="h-16 w-full" />
+                    <Skeleton className="h-16 w-full" />
+                    <Skeleton className="h-16 w-full" />
+                  </div>
+              ) : courses.length > 0 ? (
                   <Table>
                   <TableHeader>
                       <TableRow>
@@ -350,5 +365,3 @@ export default function AdminCoursesPage() {
     </>
   );
 }
-
-    

@@ -59,20 +59,22 @@ export default function CertificatePage() {
 
   return (
     <div className="flex flex-col gap-8 items-center">
-        <div className="no-print">
-            <Link href={`/courses/${id}`} className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Course
-            </Link>
-            <div className="flex flex-col sm:flex-row gap-2">
-                <Button onClick={handlePrint} >
-                    <Printer className="mr-2 h-4 w-4" />
-                    Print Certificate
-                </Button>
-                 <Button variant="outline" disabled>
-                    <Download className="mr-2 h-4 w-4" />
-                    Download as PDF (Coming Soon)
-                </Button>
+        <div className="no-print w-full max-w-4xl">
+            <div className="flex items-center justify-between">
+              <Link href={`/courses/${id}`} className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to Course
+              </Link>
+              <div className="flex flex-col sm:flex-row gap-2">
+                  <Button onClick={handlePrint} >
+                      <Printer className="mr-2 h-4 w-4" />
+                      Print Certificate
+                  </Button>
+                  <Button variant="outline" disabled>
+                      <Download className="mr-2 h-4 w-4" />
+                      Download as PDF (Coming Soon)
+                  </Button>
+              </div>
             </div>
         </div>
         <div className="w-full @media print:p-0">

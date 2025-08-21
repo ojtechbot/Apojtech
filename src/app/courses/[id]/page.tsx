@@ -1,54 +1,7 @@
 
-"use client";
-
-import { useState } from "react";
 import { getCourseById, courses } from "@/lib/data";
-import { notFound, useParams, useRouter } from "next/navigation";
-import Image from "next/image";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Calendar, Clock, User, Check, FileText, Video, File, ListVideo, Bot } from "lucide-react";
-import { CourseContent } from "./course-content";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { useToast } from "@/hooks/use-toast";
-import { CourseHelper } from "./course-helper";
-
-function LessonContentDisplay({ lesson }: { lesson: { type: string; content: string } }) {
-    switch(lesson.type) {
-        case 'text':
-            return <CourseContent content={lesson.content} />;
-        case 'video':
-            return (
-                <div className="aspect-video">
-                    <iframe 
-                        className="w-full h-full rounded-lg"
-                        src={lesson.content}
-                        title="Course Video"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                        allowFullScreen>
-                    </iframe>
-                </div>
-            );
-        case 'pdf':
-            return (
-                 <div className="h-[80vh]">
-                     <iframe 
-                        src={lesson.content}
-                        className="w-full h-full rounded-lg border"
-                        title="PDF Lesson">
-                    </iframe>
-                 </div>
-            )
-        default:
-            return <p>Unsupported lesson format.</p>
-    }
-}
+import { notFound } from "next/navigation";
+import { CourseClientPage } from "./course-client-page";
 
 export async function generateStaticParams() {
   return courses.map((course) => ({
@@ -56,149 +9,13 @@ export async function generateStaticParams() {
   }));
 }
 
-export default function CourseDetailPage() {
-  const params = useParams();
-  const router = useRouter();
-  const { toast } = useToast();
-  const id = params.id as string;
+export default function CourseDetailPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const course = getCourseById(id);
-  const [isCourseHelperOpen, setIsCourseHelperOpen] = useState(false);
 
   if (!course) {
     notFound();
   }
   
-  const [selectedLesson, setSelectedLesson] = useState(course.lessons[0]);
-  const [isCompleted, setIsCompleted] = useState(false);
-
-  const handleMarkComplete = () => {
-    setIsCompleted(true);
-    toast({
-        title: "Course Completed!",
-        description: "Congratulations! You're being redirected to your certificate."
-    })
-    // In a real app, you'd also update the backend here.
-    router.push(`/courses/${id}/certificate`);
-  };
-
-  const getLessonIcon = (type: string) => {
-    switch(type) {
-        case 'text': return <FileText className="h-4 w-4" />;
-        case 'video': return <Video className="h-4 w-4" />;
-        case 'pdf': return <File className="h-4 w-4" />;
-        default: return <FileText className="h-4 w-4" />;
-    }
-  }
-
-  return (
-    <>
-    <div className="grid gap-8 md:grid-cols-3 lg:grid-cols-4">
-      <div className="md:col-span-2 lg:col-span-3 flex flex-col gap-8">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-            <div>
-                <p className="text-sm text-primary font-medium mb-1">{course.category}</p>
-                <h1 className="text-3xl font-bold tracking-tight text-foreground font-headline">
-                    {course.title}
-                </h1>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-                 <Button onClick={() => setIsCourseHelperOpen(true)} variant="outline" className="w-full sm:w-auto">
-                    <Bot className="mr-2 h-4 w-4" />
-                    Ask Course Helper
-                </Button>
-                <Button 
-                onClick={handleMarkComplete} 
-                disabled={isCompleted} 
-                className="w-full sm:w-auto"
-                >
-                {isCompleted ? (
-                    <>
-                    <Check className="mr-2 h-4 w-4" />
-                    Completed
-                    </>
-                ) : (
-                    "Mark as Complete"
-                )}
-                </Button>
-            </div>
-        </div>
-
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-headline">{selectedLesson.title}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <LessonContentDisplay lesson={selectedLesson} />
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="md:col-span-1 lg:col-span-1 flex flex-col gap-8">
-        <Card>
-          <CardHeader>
-             <CardTitle className="font-headline text-lg flex items-center gap-2">
-              <ListVideo className="h-5 w-5" />
-              Course Lessons
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col gap-2">
-                {course.lessons.map(lesson => (
-                    <button key={lesson.id} onClick={() => setSelectedLesson(lesson)} className={cn("flex items-center gap-3 text-left p-3 rounded-md text-sm transition-colors", selectedLesson.id === lesson.id ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-muted')}>
-                       {getLessonIcon(lesson.type)}
-                       <span className="flex-1">{lesson.title}</span>
-                    </button>
-                ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="p-0 overflow-hidden">
-            <Image
-              src={course.image}
-              alt={course.title}
-              width={400}
-              height={225}
-              className="w-full h-auto object-cover"
-              data-ai-hint="education technology"
-            />
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="flex flex-col gap-4 text-sm">
-              <div className="flex items-center gap-3">
-                <User className="h-5 w-5 text-primary" />
-                <div>
-                  <p className="text-muted-foreground">Instructor</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <Avatar className="h-6 w-6">
-                      <AvatarImage src={course.instructorAvatar} />
-                      <AvatarFallback>
-                        {course.instructor.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <p className="font-semibold text-foreground">
-                      {course.instructor}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Clock className="h-5 w-5 text-primary" />
-                <div>
-                  <p className="text-muted-foreground">Duration</p>
-                  <p className="font-semibold text-foreground">
-                    {course.duration}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-    <CourseHelper course={course} isOpen={isCourseHelperOpen} onOpenChange={setIsCourseHelperOpen} />
-    </>
-  );
+  return <CourseClientPage course={course} />;
 }

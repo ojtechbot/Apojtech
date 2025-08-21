@@ -146,7 +146,7 @@ export const courses: Course[] = [
     instructorAvatar: "https://i.pravatar.cc/150?u=emily-white",
     duration: "6 Weeks",
     category: "Frontend",
-    image: "https://placehold.co/600x400.png",
+    image: "/images/JavaScript for Beginners.jpg",
     schedule: [],
     lessons: []
   },
@@ -158,7 +158,7 @@ export const courses: Course[] = [
     instructorAvatar: "https://i.pravatar.cc/150?u=michael-green",
     duration: "5 Weeks",
     category: "Frontend",
-    image: "https://placehold.co/600x400.png",
+    image: "/images/Introduction to React.jpg",
     schedule: [],
     lessons: []
   },

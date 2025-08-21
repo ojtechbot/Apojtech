@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getCourseById, courses } from "@/lib/data";
+import { getCourseById } from "@/lib/data";
 import { notFound, useParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Loader, Printer, Download, ArrowLeft } from "lucide-react";
@@ -10,32 +10,47 @@ import { Button } from "@/components/ui/button";
 import { CertificateDisplay } from "./certificate-display";
 import Link from "next/link";
 
-export async function generateStaticParams() {
-  return courses.map((course) => ({
-    id: course.id,
-  }));
-}
-
 export default function CertificatePage() {
   const params = useParams();
   const id = params.id as string;
-  const course = getCourseById(id);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
+  const [course, setCourse] = useState<ReturnType<typeof getCourseById>>(null);
   const [completionDate, setCompletionDate] = useState<Date | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // This ensures the date is generated on the client-side
-    // to avoid server/client mismatch errors.
+    // Data fetching and client-side date generation happen here
+    // to avoid server/client mismatch.
+    const fetchedCourse = getCourseById(id);
+    if (fetchedCourse) {
+      setCourse(fetchedCourse);
+    }
     setCompletionDate(new Date());
-  }, []);
 
+    // Only stop loading once auth state is also resolved.
+    if (!authLoading) {
+        setIsLoading(false);
+    }
+  }, [id, authLoading]);
+
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-96"><Loader className="animate-spin" /></div>;
+  }
+  
   if (!course) {
     notFound();
   }
-
-  if (!user || !completionDate) {
-    return <div className="flex justify-center items-center h-96"><Loader className="animate-spin" /></div>;
+  
+  if (!user) {
+      return (
+          <div className="text-center py-20">
+            <p>Please sign in to view your certificate.</p>
+            <Button asChild className="mt-4">
+                <Link href="/auth">Sign In</Link>
+            </Button>
+          </div>
+      )
   }
   
   const handlePrint = () => {
@@ -44,7 +59,7 @@ export default function CertificatePage() {
 
   return (
     <div className="flex flex-col gap-8 items-center">
-        <div>
+        <div className="no-print">
             <Link href={`/courses/${id}`} className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Course
@@ -65,7 +80,7 @@ export default function CertificatePage() {
                 studentName={user.displayName || user.email || "Valued Student"}
                 courseName={course.title}
                 instructorName={course.instructor}
-                completionDate={completionDate}
+                completionDate={completionDate || new Date()} // Fallback just in case
             />
         </div>
         <style jsx global>{`
@@ -74,7 +89,7 @@ export default function CertificatePage() {
                     -webkit-print-color-adjust: exact;
                     print-color-adjust: exact;
                 }
-                nav, header, footer, button, a, div > a, div > div > a, .no-print {
+                .no-print {
                     display: none !important;
                 }
                 main {
@@ -86,3 +101,4 @@ export default function CertificatePage() {
     </div>
   );
 }
+

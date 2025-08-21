@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import type { Course } from "@/lib/data";
+import type { Course, Lesson } from "@/lib/data";
 import Image from "next/image";
 import {
   Card,
@@ -18,8 +18,19 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { CourseHelper } from "./course-helper";
+import { Skeleton } from "@/components/ui/skeleton";
 
-function LessonContentDisplay({ lesson }: { lesson: { type: string; content: string } }) {
+function LessonContentDisplay({ lesson }: { lesson: Lesson | null }) {
+    if (!lesson) {
+        return (
+            <div className="space-y-4">
+                <Skeleton className="h-6 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+            </div>
+        );
+    }
+
     switch(lesson.type) {
         case 'text':
             return <CourseContent content={lesson.content} />;
@@ -58,8 +69,15 @@ export function CourseClientPage({ course }: { course: Course }) {
   const { toast } = useToast();
   const [isCourseHelperOpen, setIsCourseHelperOpen] = useState(false);
   
-  const [selectedLesson, setSelectedLesson] = useState(course.lessons[0]);
+  const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
+
+  useEffect(() => {
+    // Set initial lesson on client to avoid hydration mismatch
+    if (course.lessons.length > 0) {
+        setSelectedLesson(course.lessons[0]);
+    }
+  }, [course.lessons]);
 
   const handleMarkComplete = () => {
     setIsCompleted(true);
@@ -116,7 +134,7 @@ export function CourseClientPage({ course }: { course: Course }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">{selectedLesson.title}</CardTitle>
+            <CardTitle className="font-headline">{selectedLesson?.title || <Skeleton className="h-7 w-3/5" />}</CardTitle>
           </CardHeader>
           <CardContent>
             <LessonContentDisplay lesson={selectedLesson} />
@@ -135,7 +153,7 @@ export function CourseClientPage({ course }: { course: Course }) {
           <CardContent>
             <div className="flex flex-col gap-2">
                 {course.lessons.map(lesson => (
-                    <button key={lesson.id} onClick={() => setSelectedLesson(lesson)} className={cn("flex items-center gap-3 text-left p-3 rounded-md text-sm transition-colors", selectedLesson.id === lesson.id ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-muted')}>
+                    <button key={lesson.id} onClick={() => setSelectedLesson(lesson)} className={cn("flex items-center gap-3 text-left p-3 rounded-md text-sm transition-colors", selectedLesson?.id === lesson.id ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-muted')}>
                        {getLessonIcon(lesson.type)}
                        <span className="flex-1">{lesson.title}</span>
                     </button>

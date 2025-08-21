@@ -39,8 +39,10 @@ function MyCourses() {
                         <CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader>
                         <CardFooter><Skeleton className="h-10 w-full" /></CardFooter>
                     </Card>
-                    <Card className="h-full flex flex-col items-center justify-center border-dashed">
-                        <Skeleton className="h-24 w-24 rounded-full" />
+                    <Card className="h-full flex flex-col items-center justify-center border-dashed p-6">
+                        <Skeleton className="h-10 w-10 mb-2"/>
+                        <Skeleton className="h-5 w-3/4" />
+                        <Skeleton className="h-4 w-1/2 mt-1" />
                     </Card>
                 </div>
             </div>
@@ -222,7 +224,24 @@ function Achievements() {
 
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  
+  if (loading) {
+      return (
+          <div className="flex flex-col gap-12">
+              <WelcomeBanner />
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                  <div className="lg:col-span-2 space-y-8">
+                      <MyCourses />
+                      <StudentAnalytics />
+                  </div>
+                  <div className="lg:col-span-1">
+                      <Achievements />
+                  </div>
+              </div>
+          </div>
+      )
+  }
   
   if (!user) {
       return (

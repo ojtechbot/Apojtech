@@ -26,27 +26,29 @@ function MyCourses() {
         setIsLoading(false);
     }, []);
 
-    if (isLoading) {
-        return (
-             <div className="col-span-1 lg:col-span-2">
-                 <h2 className="text-2xl font-bold font-headline mb-4 flex items-center gap-2">
-                    <BookOpen />
-                    My Courses
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Card>
-                        <Skeleton className="h-32 w-full" />
-                        <CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader>
-                        <CardFooter><Skeleton className="h-10 w-full" /></CardFooter>
-                    </Card>
-                    <Card className="h-full flex flex-col items-center justify-center border-dashed p-6">
-                        <Skeleton className="h-10 w-10 mb-2"/>
-                        <Skeleton className="h-5 w-3/4" />
-                        <Skeleton className="h-4 w-1/2 mt-1" />
-                    </Card>
-                </div>
+    const LoadingSkeleton = () => (
+         <div className="col-span-1 lg:col-span-2">
+             <h2 className="text-2xl font-bold font-headline mb-4 flex items-center gap-2">
+                <BookOpen />
+                My Courses
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card>
+                    <Skeleton className="h-32 w-full" />
+                    <CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader>
+                    <CardFooter><Skeleton className="h-10 w-full" /></CardFooter>
+                </Card>
+                <Card className="h-full flex flex-col items-center justify-center border-dashed p-6">
+                    <Skeleton className="h-10 w-10 rounded-full mb-2"/>
+                    <Skeleton className="h-5 w-3/4" />
+                    <Skeleton className="h-4 w-1/2 mt-1" />
+                </Card>
             </div>
-        );
+        </div>
+    );
+
+    if (isLoading) {
+        return <LoadingSkeleton />;
     }
 
     return (
@@ -116,19 +118,21 @@ function StudentAnalytics() {
         setIsLoading(false);
     }, []);
 
+    const LoadingSkeleton = () => (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <Card>
+                <CardHeader><Skeleton className="h-6 w-1/2" /></CardHeader>
+                <CardContent className="h-[200px] flex items-center justify-center"><Skeleton className="h-32 w-32 rounded-full"/></CardContent>
+            </Card>
+            <Card>
+                <CardHeader><Skeleton className="h-6 w-1/2" /></CardHeader>
+                <CardContent className="h-[200px] flex items-center justify-center"><Skeleton className="h-32 w-full"/></CardContent>
+            </Card>
+        </div>
+    );
+
     if (isLoading) {
-        return (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                <Card>
-                    <CardHeader><Skeleton className="h-6 w-1/2" /></CardHeader>
-                    <CardContent className="h-[200px] flex items-center justify-center"><Skeleton className="h-32 w-32 rounded-full"/></CardContent>
-                </Card>
-                <Card>
-                    <CardHeader><Skeleton className="h-6 w-1/2" /></CardHeader>
-                    <CardContent className="h-[200px] flex items-center justify-center"><Skeleton className="h-32 w-full"/></CardContent>
-                </Card>
-            </div>
-        );
+        return <LoadingSkeleton />;
     }
 
     return (

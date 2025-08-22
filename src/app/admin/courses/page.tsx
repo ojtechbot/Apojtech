@@ -121,6 +121,14 @@ export default function AdminCoursesPage() {
     setIsViewModalOpen(true);
   }
 
+  const CourseTableSkeleton = () => (
+    <div className="space-y-4">
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+    </div>
+  );
+
   return (
     <>
       <div className="flex flex-col gap-8">
@@ -152,11 +160,7 @@ export default function AdminCoursesPage() {
             </CardHeader>
             <CardContent>
               {isLoading ? (
-                  <div className="space-y-4">
-                    <Skeleton className="h-16 w-full" />
-                    <Skeleton className="h-16 w-full" />
-                    <Skeleton className="h-16 w-full" />
-                  </div>
+                  <CourseTableSkeleton />
               ) : courses.length > 0 ? (
                   <Table>
                   <TableHeader>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import './globals.css';
@@ -37,12 +38,11 @@ function AppLayout({
   );
 }
 
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+function AppRoot({
+    children,
+  }: Readonly<{
+    children: React.ReactNode;
+  }>) {
     const pathname = usePathname();
     const isAdminRoute = pathname.startsWith('/admin');
     const isAuthRoute = ['/admin/login', '/auth'].includes(pathname);
@@ -54,72 +54,54 @@ export default function RootLayout({
 
     if (isAuthRoute || isAdminRoute) {
         return (
-             <html lang="en" suppressHydrationWarning>
-                <head>
-                    <title>APOJ LMS Lite</title>
-                    <meta name="description" content="An LMS for students and administrators by APOJTECH" />
-                    <link rel="preconnect" href="https://fonts.googleapis.com" />
-                    <link
-                    rel="preconnect"
-                    href="https://fonts.gstatic.com"
-                    crossOrigin="anonymous"
-                    />
-                    <link
-                    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-                    rel="stylesheet"
-                    ></link>
-                </head>
-                <body className="font-body antialiased">
-                    <AuthProvider>
-                        <NotificationProvider>
-                            <UnreadDiscussionsProvider>
-                                <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-                                    {children}
-                                    <Toaster />
-                                </ThemeProvider>
-                            </UnreadDiscussionsProvider>
-                        </NotificationProvider>
-                    </AuthProvider>
-                </body>
-            </html>
+            <>
+                {children}
+                <Toaster />
+            </>
         )
     }
 
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <title>APOJ LMS Lite</title>
-        <meta name="description" content="An LMS for students and administrators by APOJTECH" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        ></link>
-      </head>
-      
-      <body className="font-body antialiased">
-        <AuthProvider>
-          <NotificationProvider>
-            <UnreadDiscussionsProvider>
-                <ThemeProvider
-                attribute="class"
-                defaultTheme="system"
-                enableSystem
-                disableTransitionOnChange
-                >
-                    <AppLayout>{children}</AppLayout>
-                    <Toaster />
-                </ThemeProvider>
-            </UnreadDiscussionsProvider>
-          </NotificationProvider>
-        </AuthProvider>
-      </body>
-      
-    </html>
-  );
+    return (
+        <>
+            <AppLayout>{children}</AppLayout>
+            <Toaster />
+        </>
+    );
+}
+
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+    return (
+        <html lang="en" suppressHydrationWarning>
+            <head>
+                <title>APOJ LMS Lite</title>
+                <meta name="description" content="An LMS for students and administrators by APOJTECH" />
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link
+                rel="preconnect"
+                href="https://fonts.gstatic.com"
+                crossOrigin="anonymous"
+                />
+                <link
+                href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+                rel="stylesheet"
+                ></link>
+            </head>
+            <body className="font-body antialiased">
+                <AuthProvider>
+                    <NotificationProvider>
+                        <UnreadDiscussionsProvider>
+                            <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+                                <AppRoot>{children}</AppRoot>
+                            </ThemeProvider>
+                        </UnreadDiscussionsProvider>
+                    </NotificationProvider>
+                </AuthProvider>
+            </body>
+        </html>
+    );
 }

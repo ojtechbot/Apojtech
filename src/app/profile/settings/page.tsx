@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { useNotifications } from "@/hooks/use-notifications";
 import { generateAvatarAction } from "./actions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 
 
 const profileSchema = z.object({
@@ -40,8 +41,50 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 // Initialize Firebase Storage
 const storage = getStorage(app);
 
+function ProfileSkeleton() {
+    return (
+        <div className="flex flex-col gap-8">
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight text-foreground font-headline">
+                    Profile Settings
+                </h1>
+                <p className="text-muted-foreground">
+                    Manage your account and personal information.
+                </p>
+            </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Your Profile</CardTitle>
+                    <CardDescription>Update your personal details here.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-8">
+                    <div className="flex items-center gap-6">
+                        <Skeleton className="h-24 w-24 rounded-full" />
+                        <div className="space-y-2">
+                           <Skeleton className="h-5 w-32" />
+                           <Skeleton className="h-10 w-64" />
+                           <Skeleton className="h-4 w-48" />
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-2"><Label>Full Name</Label><Skeleton className="h-10 w-full" /></div>
+                        <div className="space-y-2"><Label>Email</Label><Skeleton className="h-10 w-full" /></div>
+                        <div className="space-y-2"><Label>Country</Label><Skeleton className="h-10 w-full" /></div>
+                        <div className="space-y-2"><Label>State/Province</Label><Skeleton className="h-10 w-full" /></div>
+                        <div className="space-y-2"><Label>Phone Number</Label><Skeleton className="h-10 w-full" /></div>
+                        <div className="space-y-2"><Label>Date of Birth</Label><Skeleton className="h-10 w-full" /></div>
+                    </div>
+                     <div className="flex justify-end">
+                        <Skeleton className="h-10 w-32" />
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    )
+}
+
 export default function ProfileSettingsPage() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, loading: authLoading } = useAuth();
   const { toast } = useToast();
   const { addNotification } = useNotifications();
   const [isLoading, setIsLoading] = useState(true);
@@ -55,17 +98,11 @@ export default function ProfileSettingsPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedAvatar, setGeneratedAvatar] = useState<string | null>(null);
 
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-
   const {
     control,
     register,
     handleSubmit,
     reset,
-    setValue,
     formState: { errors },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -77,10 +114,16 @@ export default function ProfileSettingsPage() {
       phone: "",
     },
   });
+  
+   useEffect(() => {
+    // This hook ensures that client-side-only logic runs after the component mounts.
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     if (user) {
       const fetchProfile = async () => {
+        setIsLoading(true);
         const docRef = doc(db, "users", user.uid);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
@@ -101,8 +144,11 @@ export default function ProfileSettingsPage() {
         setIsLoading(false);
       };
       fetchProfile();
+    } else if (!authLoading) {
+      // No user, not loading, so we can stop the loading indicator
+      setIsLoading(false);
     }
-  }, [user, reset]);
+  }, [user, reset, authLoading]);
   
   const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -207,8 +253,17 @@ export default function ProfileSettingsPage() {
   
   const getFallback = (name?: string) => name ? name.charAt(0).toUpperCase() : <User />;
 
-  if (isLoading) {
-    return <div className="flex justify-center items-center h-96"><Loader className="animate-spin" /></div>;
+  if (!isClient || authLoading || isLoading) {
+    return <ProfileSkeleton />;
+  }
+  
+  if (!user) {
+      return (
+          <div>
+              <h1 className="text-2xl font-bold">Access Denied</h1>
+              <p className="text-muted-foreground">Please sign in to view your profile settings.</p>
+          </div>
+      )
   }
 
   return (

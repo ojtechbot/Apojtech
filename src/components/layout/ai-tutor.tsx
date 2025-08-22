@@ -30,10 +30,25 @@ export function AiTutor() {
     const { user } = useAuth();
     const scrollAreaRef = useRef<HTMLDivElement>(null);
     const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+    
+    useEffect(() => {
+        if (conversations.length > 0) {
+            localStorage.setItem('ai-tutor-conversations', JSON.stringify(conversations));
+        } else if (conversations.length === 0 && localStorage.getItem('ai-tutor-conversations')) {
+            localStorage.removeItem('ai-tutor-conversations');
+        }
+    }, [conversations]);
 
     useEffect(() => {
         if (isOpen) {
-            try {
+            scrollToBottom();
+        }
+    }, [activeConversationId, isOpen]);
+
+    const handleOpenChange = (open: boolean) => {
+        setIsOpen(open);
+        if (open) {
+             try {
                 const storedConvos = localStorage.getItem('ai-tutor-conversations');
                 if (storedConvos) {
                     const parsedConvos = JSON.parse(storedConvos);
@@ -52,21 +67,7 @@ export function AiTutor() {
             }
              setTimeout(scrollToBottom, 100);
         }
-    }, [isOpen, activeConversationId]);
-    
-    useEffect(() => {
-        if (conversations.length > 0) {
-            localStorage.setItem('ai-tutor-conversations', JSON.stringify(conversations));
-        } else if (conversations.length === 0 && localStorage.getItem('ai-tutor-conversations')) {
-            localStorage.removeItem('ai-tutor-conversations');
-        }
-    }, [conversations]);
-
-    useEffect(() => {
-        if (isOpen) {
-            scrollToBottom();
-        }
-    }, [activeConversationId]);
+    }
 
     const activeConversation = conversations.find(c => c.id === activeConversationId);
 
@@ -162,7 +163,7 @@ export function AiTutor() {
 
     return (
         <>
-            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <Dialog open={isOpen} onOpenChange={handleOpenChange}>
                 <DialogTrigger asChild>
                     <Button variant="outline" size="icon">
                         <Bot className="h-4 w-4" />

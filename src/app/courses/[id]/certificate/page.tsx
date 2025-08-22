@@ -9,10 +9,9 @@ import { Loader, Printer, Download, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CertificateDisplay } from "./certificate-display";
 import Link from "next/link";
-import { Course } from "@/lib/data";
+import type { Course } from "@/lib/data";
 
-// This function is now required because this page is being statically exported.
-export async function generateStaticParams() {
+export function generateStaticParams() {
   return courses.map((course) => ({
     id: course.id,
   }));
@@ -40,7 +39,7 @@ export default function CertificatePage() {
     }
   }, [id, authLoading]);
 
-  if (isLoading) {
+  if (isLoading || !completionDate) {
     return <div className="flex justify-center items-center h-96"><Loader className="animate-spin" /></div>;
   }
   
@@ -88,7 +87,7 @@ export default function CertificatePage() {
                 studentName={user.displayName || user.email || "Valued Student"}
                 courseName={course.title}
                 instructorName={course.instructor}
-                completionDate={completionDate || new Date()} // Fallback just in case
+                completionDate={completionDate}
             />
         </div>
         <style jsx global>{`

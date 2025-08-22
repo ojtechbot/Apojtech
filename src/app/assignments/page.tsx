@@ -22,7 +22,9 @@ export default function AssignmentsPage() {
     if (!authLoading) {
       if (user) {
         // Filter assignments based on the authenticated user's email
-        setUserAssignments(assignments.filter(a => a.studentEmail === user.email));
+        // In a real app, you might fetch this data instead of filtering a static list.
+        const filteredAssignments = assignments.filter(a => a.studentEmail === user.email);
+        setUserAssignments(filteredAssignments);
       } else {
         // If no user, there are no assignments to show
         setUserAssignments([]);

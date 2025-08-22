@@ -2,20 +2,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getCourseById } from "@/lib/data";
+import { getCourseById, courses } from "@/lib/data";
 import { notFound, useParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Loader, Printer, Download, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CertificateDisplay } from "./certificate-display";
 import Link from "next/link";
+import { Course } from "@/lib/data";
+
+// This function is now required because this page is being statically exported.
+export async function generateStaticParams() {
+  return courses.map((course) => ({
+    id: course.id,
+  }));
+}
 
 export default function CertificatePage() {
   const params = useParams();
   const id = params.id as string;
   const { user, loading: authLoading } = useAuth();
 
-  const [course, setCourse] = useState<ReturnType<typeof getCourseById>>(null);
+  const [course, setCourse] = useState<Course | null | undefined>(null);
   const [completionDate, setCompletionDate] = useState<Date | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -23,9 +31,7 @@ export default function CertificatePage() {
     // Data fetching and client-side date generation happen here
     // to avoid server/client mismatch.
     const fetchedCourse = getCourseById(id);
-    if (fetchedCourse) {
-      setCourse(fetchedCourse);
-    }
+    setCourse(fetchedCourse);
     setCompletionDate(new Date());
 
     // Only stop loading once auth state is also resolved.
@@ -103,4 +109,3 @@ export default function CertificatePage() {
     </div>
   );
 }
-

@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Clock, Loader } from "lucide-react";
 import { payments as initialPayments } from "@/lib/data";
 import type { Payment } from "@/lib/data";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminPaymentsPage() {
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -35,6 +36,36 @@ export default function AdminPaymentsPage() {
     }
   };
 
+  if (isLoading) {
+    return (
+        <div className="flex flex-col gap-8">
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground font-headline">
+                        Payments
+                    </h1>
+                    <p className="text-muted-foreground">
+                        Review and confirm student tutorial payments.
+                    </p>
+                </div>
+            </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Payment Submissions</CardTitle>
+                    <CardDescription>A list of all tutorial payment submissions.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                     <div className="space-y-4">
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-8">
        <div className="flex items-center justify-between">
@@ -54,11 +85,7 @@ export default function AdminPaymentsPage() {
             <CardDescription>A list of all tutorial payment submissions.</CardDescription>
           </CardHeader>
           <CardContent>
-            {isLoading ? (
-                 <div className="flex justify-center items-center py-20">
-                    <Loader className="animate-spin h-8 w-8 text-primary" />
-                </div>
-            ) : payments.length > 0 ? (
+            {payments.length > 0 ? (
                 <Table>
                 <TableHeader>
                     <TableRow>

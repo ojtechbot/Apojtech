@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { courses, assignments } from "@/lib/data";
 import { Loader } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AnalyticsPage() {
   const [lessonsPerCourseData, setLessonsPerCourseData] = useState<any[]>([]);
@@ -13,7 +14,6 @@ export default function AnalyticsPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Calculate data on the client-side to prevent hydration mismatch
     const lessonsData = courses.map(course => ({
       name: course.title,
       lessons: course.lessons.length,
@@ -27,8 +27,46 @@ export default function AnalyticsPage() {
     ].filter(item => item.value > 0);
     setAssignmentStatusData(assignmentData);
     setIsLoading(false);
-
   }, []);
+  
+  if (isLoading) {
+    return (
+        <div className="flex flex-col gap-8">
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight text-foreground font-headline">
+                Analytics
+                </h1>
+                <p className="text-muted-foreground">
+                Visualizing the platform's data and student engagement.
+                </p>
+            </div>
+             <div className="grid gap-8 lg:grid-cols-2">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Lessons Per Course</CardTitle>
+                        <CardDescription>Number of lessons in each course.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="h-[300px]">
+                        <div className="flex justify-center items-center h-full">
+                            <Loader className="h-8 w-8 animate-spin text-primary"/>
+                        </div>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Assignment Status</CardTitle>
+                        <CardDescription>Overall status of student assignments.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="h-[300px]">
+                        <div className="flex justify-center items-center h-full">
+                            <Loader className="h-8 w-8 animate-spin text-primary"/>
+                        </div>
+                    </CardContent>
+                </Card>
+             </div>
+        </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -47,11 +85,7 @@ export default function AnalyticsPage() {
             <CardDescription>Number of lessons in each course.</CardDescription>
           </CardHeader>
           <CardContent>
-            {isLoading ? (
-                <div className="flex justify-center items-center h-[300px]">
-                    <Loader className="h-8 w-8 animate-spin text-primary"/>
-                </div>
-            ) : lessonsPerCourseData.length > 0 ? (
+            {lessonsPerCourseData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={lessonsPerCourseData}>
                     <CartesianGrid strokeDasharray="3 3" />
@@ -75,11 +109,7 @@ export default function AnalyticsPage() {
             <CardDescription>Overall status of student assignments.</CardDescription>
           </CardHeader>
           <CardContent>
-             {isLoading ? (
-                <div className="flex justify-center items-center h-[300px]">
-                    <Loader className="h-8 w-8 animate-spin text-primary"/>
-                </div>
-            ) : assignmentStatusData.length > 0 ? (
+            {assignmentStatusData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                     <Pie

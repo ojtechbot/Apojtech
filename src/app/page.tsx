@@ -1,5 +1,8 @@
 
-import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+"use client";
+
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, BookOpen, ShieldCheck, Users, Zap, Star, Quote } from "lucide-react";
 import Link from "next/link";
@@ -11,6 +14,7 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
 import type { Course } from "@/lib/types";
 import { CourseImageFallback } from "@/components/course-image-fallback";
+import { useAuth } from "@/hooks/use-auth";
 
 const features = [
   {
@@ -70,8 +74,17 @@ async function getFeaturedCourses(): Promise<Course[]> {
   }
 }
 
-export default async function Dashboard() {
-  const courses = await getFeaturedCourses();
+export default function Dashboard() {
+  const { user } = useAuth();
+  const [courses, setCourses] = useState<Course[]>([]);
+
+  useEffect(() => {
+    async function fetchCourses() {
+      const featuredCourses = await getFeaturedCourses();
+      setCourses(featuredCourses);
+    }
+    fetchCourses();
+  }, []);
 
   return (
     <div className="flex flex-col gap-12">
@@ -181,27 +194,27 @@ export default async function Dashboard() {
         </div>
       </section>
 
-      <section>
-        <Card className="bg-gradient-to-br from-primary/80 to-primary text-primary-foreground overflow-hidden">
-            <div className="p-8 md:p-12 grid md:grid-cols-2 items-center gap-8">
-                <div className="space-y-4">
-                    <h2 className="text-2xl sm:text-3xl font-bold font-headline">Ready to Start Learning?</h2>
-                    <p className="text-primary-foreground/80">
-                        Create an account today and join thousands of students who are building their future with APOJ LMS.
-                    </p>
-                </div>
-                <div className="flex justify-start md:justify-end">
-                     <Button asChild size="lg" variant="secondary" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
-                      <Link href="/auth">
-                        Sign Up for Free <ArrowRight className="ml-2 h-5 w-5" />
-                      </Link>
-                    </Button>
-                </div>
-            </div>
-        </Card>
-      </section>
+      {!user && (
+        <section>
+          <Card className="bg-gradient-to-br from-primary/80 to-primary text-primary-foreground overflow-hidden">
+              <div className="p-8 md:p-12 grid md:grid-cols-2 items-center gap-8">
+                  <div className="space-y-4">
+                      <h2 className="text-2xl sm:text-3xl font-bold font-headline">Ready to Start Learning?</h2>
+                      <p className="text-primary-foreground/80">
+                          Create an account today and join thousands of students who are building their future with APOJ LMS.
+                      </p>
+                  </div>
+                  <div className="flex justify-start md:justify-end">
+                       <Button asChild size="lg" variant="secondary" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+                        <Link href="/auth">
+                          Sign Up for Free <ArrowRight className="ml-2 h-5 w-5" />
+                        </Link>
+                      </Button>
+                  </div>
+              </div>
+          </Card>
+        </section>
+      )}
     </div>
   );
 }
-
-    

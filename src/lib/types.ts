@@ -6,6 +6,7 @@ export type Lesson = {
   title: string;
   type: 'text' | 'video' | 'pdf';
   content: string; 
+  audioUrl?: string; // Add optional audioUrl
 };
 
 export type Course = {
@@ -57,5 +58,3 @@ export type Payment = {
     status: 'Pending' | 'Confirmed';
     createdAt: Timestamp;
 }
-
-    

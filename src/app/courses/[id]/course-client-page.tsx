@@ -33,10 +33,23 @@ function LessonContentDisplay({ lesson }: { lesson: Lesson | null }) {
             </div>
         );
     }
+    
+    const AudioPlayer = ({ src }: { src: string }) => (
+        <div className="my-4">
+            <audio controls src={src} className="w-full">
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+    );
 
     switch(lesson.type) {
         case 'text':
-            return <CourseContent content={lesson.content} />;
+            return (
+                <div>
+                    {lesson.audioUrl && <AudioPlayer src={lesson.audioUrl} />}
+                    <CourseContent content={lesson.content} />
+                </div>
+            );
         case 'video':
             return (
                 <div className="aspect-video">

@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 import { db } from "@/lib/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 import type { Course, Lesson } from "@/lib/types";
+import { generateAudioAction } from "../../actions";
 
 // Dynamically import the client-side only drag-and-drop component
 const LessonDnd = dynamic(() => import('./lesson-dnd').then(mod => mod.LessonDnd), {
@@ -29,6 +30,8 @@ export function EditCourseForm({ course }: EditCourseFormProps) {
 
   const [lessons, setLessons] = useState<Lesson[]>(course.lessons || []);
   const [isSaving, setIsSaving] = useState(false);
+  const [generatingAudioFor, setGeneratingAudioFor] = useState<string | null>(null);
+
 
   const handleSaveChanges = async () => {
     setIsSaving(true);
@@ -39,14 +42,44 @@ export function EditCourseForm({ course }: EditCourseFormProps) {
         });
         toast({
             title: "Course Updated",
-            description: "Lesson order has been saved successfully.",
+            description: "Lesson order and details have been saved successfully.",
         });
         router.push("/admin/courses");
     } catch (error) {
-        toast({ variant: "destructive", title: "Error", description: "Could not save lesson order."});
+        toast({ variant: "destructive", title: "Error", description: "Could not save course changes."});
         console.error("Error updating course: ", error);
     } finally {
         setIsSaving(false);
+    }
+  };
+
+  const handleGenerateAudio = async (lessonId: string) => {
+    const lesson = lessons.find(l => l.id === lessonId);
+    if (!lesson || lesson.type !== 'text' || !lesson.content) {
+        toast({ variant: "destructive", title: "Cannot generate audio", description: "Audio can only be generated for text-based lessons with content." });
+        return;
+    }
+
+    setGeneratingAudioFor(lessonId);
+    try {
+        const result = await generateAudioAction({ text: lesson.content });
+        if (result.error || !result.audioUrl) {
+            throw new Error(result.error || "Audio URL was not returned.");
+        }
+        
+        // Update the specific lesson with the new audio URL
+        setLessons(prevLessons => 
+            prevLessons.map(l => 
+                l.id === lessonId ? { ...l, audioUrl: result.audioUrl } : l
+            )
+        );
+
+        toast({ title: "Audio Generated!", description: `Audio for "${lesson.title}" is ready. Save changes to apply.` });
+    } catch (error) {
+        toast({ variant: "destructive", title: "Audio Generation Failed", description: "Could not generate audio for the lesson." });
+        console.error("Audio generation error:", error);
+    } finally {
+        setGeneratingAudioFor(null);
     }
   };
   
@@ -76,14 +109,17 @@ export function EditCourseForm({ course }: EditCourseFormProps) {
       <Card>
         <CardHeader>
             <CardTitle>Lesson Builder</CardTitle>
-            <CardDescription>Drag and drop lessons to reorder them.</CardDescription>
+            <CardDescription>Drag and drop lessons to reorder them. You can also generate audio for text lessons.</CardDescription>
         </CardHeader>
         <CardContent>
-            <LessonDnd initialLessons={lessons} onLessonsChange={setLessons} />
+            <LessonDnd 
+                lessons={lessons} 
+                onLessonsChange={setLessons}
+                onGenerateAudio={handleGenerateAudio}
+                generatingAudioFor={generatingAudioFor}
+            />
         </CardContent>
       </Card>
     </div>
   );
 }
-
-    

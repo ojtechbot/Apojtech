@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from '@/components/ui/label';
 import Link from "next/link";
-import { createCourseFromContentAction, generateQuizAction } from "./actions";
+import { createCourseAndBannerAction, generateQuizAction } from "./actions";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -79,25 +79,11 @@ export default function AdminCoursesPage() {
       return;
     }
     setIsImporting(true);
-    const result = await createCourseFromContentAction({ content: importContent });
+    const result = await createCourseAndBannerAction({ content: importContent });
     if (result.error || !result.result) {
       toast({ variant: "destructive", title: "Error Importing Course", description: result.error });
     } else {
-      const newCourseData = result.result.course;
-      const fullCourse: Omit<Course, 'id'> = {
-        image: "", // No default image, will use fallback
-        instructor: "AI Generated",
-        instructorAvatar: "",
-        duration: "N/A",
-        category: "Imported",
-        schedule: [],
-        createdAt: serverTimestamp(),
-        ...newCourseData,
-      };
-
-      await addDoc(collection(db, "courses"), fullCourse);
-
-      toast({ title: "Course Imported Successfully!", description: `"${fullCourse.title}" has been added.` });
+      toast({ title: "Course Imported Successfully!", description: `"${result.result.course.title}" has been added.` });
       setIsImportModalOpen(false);
       setImportContent("");
     }
@@ -323,7 +309,7 @@ export default function AdminCoursesPage() {
               <DialogHeader>
                   <DialogTitle>Import Course from Content</DialogTitle>
                   <DialogDescription>
-                      Paste any course content (e.g., from a webpage, document) below. The AI will structure it into a course with a title, description, and lessons.
+                      Paste any course content below. The AI will structure it into a course with a title, description, lessons, and a custom banner image.
                   </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
@@ -341,8 +327,8 @@ export default function AdminCoursesPage() {
               <DialogFooter>
                   <Button variant="ghost" onClick={() => setIsImportModalOpen(false)}>Cancel</Button>
                   <Button onClick={handleImportCourse} disabled={isImporting}>
-                      {isImporting ? <Loader className="mr-2 h-4 w-4 animate-spin"/> : <Download className="mr-2 h-4 w-4" />}
-                      Import Course
+                      {isImporting ? <Loader className="mr-2 h-4 w-4 animate-spin"/> : <Sparkles className="mr-2 h-4 w-4" />}
+                      Generate Course
                   </Button>
               </DialogFooter>
           </DialogContent>

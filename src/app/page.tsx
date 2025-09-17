@@ -17,6 +17,7 @@ import {
 import Autoplay from "embla-carousel-autoplay";
 import banners from "@/app/lib/placeholder-images.json";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 
 const features = [
   {

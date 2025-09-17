@@ -68,7 +68,7 @@ const testimonials = [
 
 export default function Dashboard() {
   return (
-    <div className="flex flex-col gap-12 sm:gap-16 md:gap-24">
+    <div className="flex flex-col gap-16 md:gap-24">
       <Carousel
         opts={{
           loop: true,
@@ -85,7 +85,7 @@ export default function Dashboard() {
             <CarouselItem key={banner.seed}>
               <Card className="overflow-hidden">
                 <div className="grid md:grid-cols-2 items-center">
-                  <div className="p-8 md:p-12 space-y-4">
+                  <div className="p-6 sm:p-8 md:p-12 space-y-4">
                     <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground font-headline">
                       {banner.title}
                     </h1>
@@ -119,7 +119,7 @@ export default function Dashboard() {
       </Carousel>
 
       <section>
-        <h2 className="text-3xl font-bold text-center font-headline mb-2">
+        <h2 className="text-2xl sm:text-3xl font-bold text-center font-headline mb-2">
           Featured Courses
         </h2>
         <p className="text-muted-foreground text-center mb-8">
@@ -160,7 +160,7 @@ export default function Dashboard() {
       </section>
 
       <section>
-        <h2 className="text-3xl font-bold text-center font-headline mb-2">
+        <h2 className="text-2xl sm:text-3xl font-bold text-center font-headline mb-2">
           Why Choose APOJ LMS?
         </h2>
         <p className="text-muted-foreground text-center mb-8 max-w-2xl mx-auto">
@@ -181,7 +181,7 @@ export default function Dashboard() {
       </section>
 
        <section>
-        <h2 className="text-3xl font-bold text-center font-headline mb-2">
+        <h2 className="text-2xl sm:text-3xl font-bold text-center font-headline mb-2">
           What Our Students Say
         </h2>
         <p className="text-muted-foreground text-center mb-8 max-w-2xl mx-auto">
@@ -224,7 +224,7 @@ export default function Dashboard() {
         <Card className="bg-gradient-to-br from-primary/80 to-primary text-primary-foreground overflow-hidden">
             <div className="p-8 md:p-12 grid md:grid-cols-2 items-center gap-8">
                 <div className="space-y-4">
-                    <h2 className="text-3xl font-bold font-headline">Ready to Start Learning?</h2>
+                    <h2 className="text-2xl sm:text-3xl font-bold font-headline">Ready to Start Learning?</h2>
                     <p className="text-primary-foreground/80">
                         Create an account today and join thousands of students who are building their future with APOJ LMS.
                     </p>

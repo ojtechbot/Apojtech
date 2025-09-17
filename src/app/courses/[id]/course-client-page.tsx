@@ -3,7 +3,6 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import type { Course, Lesson } from "@/lib/data";
 import Image from "next/image";
 import {
   Card,
@@ -19,6 +18,8 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { CourseHelper } from "./course-helper";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Course, Lesson } from "@/lib/types";
+import { CourseImageFallback } from "@/components/course-image-fallback";
 
 function LessonContentDisplay({ lesson }: { lesson: Lesson | null }) {
     if (!lesson) {
@@ -73,8 +74,7 @@ export function CourseClientPage({ course }: { course: Course }) {
   const [isCompleted, setIsCompleted] = useState(false);
 
   useEffect(() => {
-    // Set initial lesson on client to avoid hydration mismatch
-    if (course.lessons.length > 0) {
+    if (course.lessons && course.lessons.length > 0) {
         setSelectedLesson(course.lessons[0]);
     }
   }, [course.lessons]);
@@ -85,7 +85,6 @@ export function CourseClientPage({ course }: { course: Course }) {
         title: "Course Completed!",
         description: "Congratulations! You're being redirected to your certificate."
     })
-    // In a real app, you'd also update the backend here.
     router.push(`/courses/${id}/certificate`);
   };
 
@@ -152,26 +151,32 @@ export function CourseClientPage({ course }: { course: Course }) {
           </CardHeader>
           <CardContent>
             <div className="flex flex-col gap-2">
-                {course.lessons.map(lesson => (
+                {course.lessons?.map(lesson => (
                     <button key={lesson.id} onClick={() => setSelectedLesson(lesson)} className={cn("flex items-center gap-3 text-left p-3 rounded-md text-sm transition-colors", selectedLesson?.id === lesson.id ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-muted')}>
                        {getLessonIcon(lesson.type)}
                        <span className="flex-1">{lesson.title}</span>
                     </button>
                 ))}
+                 {!course.lessons || course.lessons.length === 0 && (
+                  <p className="text-sm text-muted-foreground text-center py-4">No lessons yet.</p>
+                )}
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="p-0 overflow-hidden">
-            <Image
-              src={course.image}
-              alt={course.title}
-              width={400}
-              height={225}
-              className="w-full h-auto object-cover"
-              data-ai-hint="education technology"
-            />
+          <CardHeader className="p-0 overflow-hidden relative aspect-[16/9]">
+            {course.image ? (
+              <Image
+                src={course.image}
+                alt={course.title}
+                fill
+                className="object-cover"
+              />
+              ) : (
+              <CourseImageFallback title={course.title}/>
+              )
+            }
           </CardHeader>
           <CardContent className="p-6">
             <div className="flex flex-col gap-4 text-sm">
@@ -210,3 +215,5 @@ export function CourseClientPage({ course }: { course: Course }) {
     </>
   );
 }
+
+    

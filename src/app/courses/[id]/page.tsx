@@ -1,17 +1,38 @@
 
-import { getCourseById, courses } from "@/lib/data";
 import { notFound } from "next/navigation";
 import { CourseClientPage } from "./course-client-page";
+import { db } from "@/lib/firebase";
+import { collection, doc, getDoc, getDocs } from "firebase/firestore";
+import type { Course } from "@/lib/types";
 
 export async function generateStaticParams() {
-  return courses.map((course) => ({
-    id: course.id,
-  }));
+  try {
+    const coursesSnapshot = await getDocs(collection(db, "courses"));
+    return coursesSnapshot.docs.map((doc) => ({
+      id: doc.id,
+    }));
+  } catch (error) {
+    console.error("Error generating static params for courses:", error);
+    return [];
+  }
 }
 
-export default function CourseDetailPage({ params }: { params: { id: string } }) {
+async function getCourse(id: string): Promise<Course | null> {
+    try {
+        const courseDoc = await getDoc(doc(db, "courses", id));
+        if (courseDoc.exists()) {
+            return { id: courseDoc.id, ...courseDoc.data() } as Course;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error fetching course:", error);
+        return null;
+    }
+}
+
+export default async function CourseDetailPage({ params }: { params: { id: string } }) {
   const { id } = params;
-  const course = getCourseById(id);
+  const course = await getCourse(id);
 
   if (!course) {
     notFound();
@@ -19,3 +40,5 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
   
   return <CourseClientPage course={course} />;
 }
+
+    

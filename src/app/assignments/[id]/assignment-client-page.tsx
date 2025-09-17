@@ -2,21 +2,22 @@
 "use client";
 
 import { useState } from "react";
-import type { Assignment } from "@/lib/data";
-import { assignments } from "@/lib/data";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { ArrowLeft, Loader, Sparkles, Terminal, CheckCircle } from "lucide-react";
 import Link from "next/link";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
+import { useNotifications } from "@/hooks/use-notifications";
 import { gradeSubmission } from "./actions";
 import type { GradeAssignmentOutput } from "@/ai/flows/grade-assignment-flow";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Progress } from "@/components/ui/progress";
-import { useNotifications } from "@/hooks/use-notifications";
-import { useAuth } from "@/hooks/use-auth";
+import type { Assignment } from "@/lib/types";
+import { db } from "@/lib/firebase";
+import { doc, updateDoc } from "firebase/firestore";
 
 interface AssignmentClientPageProps {
   assignment: Assignment;
@@ -58,22 +59,18 @@ export function AssignmentClientPage({ assignment: initialAssignment }: Assignme
     if (result.error) {
       setError(result.error);
     } else if (result.result) {
-      // Find the assignment in the global array and update it
-      // This is a workaround for not having a proper backend/database.
-      const assignmentIndex = assignments.findIndex(a => a.id === assignment.id);
-      if (assignmentIndex !== -1) {
-          assignments[assignmentIndex] = {
-              ...assignments[assignmentIndex],
-              status: "Graded",
-              grade: `${result.result.grade}/100`
-          };
-      }
-      
-      // Update local state to reflect the change immediately
+      const assignmentRef = doc(db, "assignments", assignment.id);
+      const updatedGrade = `${result.result.grade}/100`;
+
+      await updateDoc(assignmentRef, {
+        status: "Graded",
+        grade: updatedGrade,
+      });
+
       setAssignment(prev => ({
-          ...prev!,
+          ...prev,
           status: "Graded",
-          grade: `${result.result!.grade}/100`
+          grade: updatedGrade,
       }));
 
       setGradingResult(result.result);
@@ -84,7 +81,7 @@ export function AssignmentClientPage({ assignment: initialAssignment }: Assignme
       
       addNotification({
         title: 'Assignment Graded!',
-        description: `Your grade for "${assignment.title}" is ${result.result.grade}/100.`,
+        description: `Your grade for "${assignment.title}" is ${updatedGrade}.`,
         path: `/assignments/${assignment.id}`,
         recipientEmail: user?.email,
       });
@@ -203,3 +200,5 @@ export function AssignmentClientPage({ assignment: initialAssignment }: Assignme
     </div>
   );
 }
+
+    

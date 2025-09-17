@@ -7,25 +7,43 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { BookOpen, Users, CheckCircle, BarChart3 } from "lucide-react";
 import Link from "next/link";
-import { courses as allCourses, assignments as allAssignments } from "@/lib/data";
-import type { Assignment } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
+import { db } from '@/lib/firebase';
+import { collection, query, orderBy, limit, onSnapshot, getCountFromServer } from 'firebase/firestore';
+import type { Assignment } from '@/lib/types';
 
 export default function AdminDashboard() {
   const [courseCount, setCourseCount] = useState(0);
+  const [userCount, setUserCount] = useState(0);
   const [assignmentCount, setAssignmentCount] = useState(0);
   const [recentAssignments, setRecentAssignments] = useState<Assignment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Load data on the client to prevent hydration mismatch
-    setCourseCount(allCourses.length);
-    setAssignmentCount(allAssignments.length);
-    // In a real app, you'd fetch this sorted from a backend.
-    // For this demo, we'll just slice the latest.
-    const sortedAssignments = [...allAssignments].reverse().slice(0, 5);
-    setRecentAssignments(sortedAssignments);
-    setIsLoading(false);
+    const fetchCounts = async () => {
+      const coursesCol = collection(db, "courses");
+      const usersCol = collection(db, "users");
+      const assignmentsCol = collection(db, "assignments");
+      
+      const courseSnap = await getCountFromServer(coursesCol);
+      const userSnap = await getCountFromServer(usersCol);
+      const assignmentSnap = await getCountFromServer(assignmentsCol);
+
+      setCourseCount(courseSnap.data().count);
+      setUserCount(userSnap.data().count);
+      setAssignmentCount(assignmentSnap.data().count);
+    };
+
+    fetchCounts();
+
+    const assignmentsQuery = query(collection(db, 'assignments'), orderBy('createdAt', 'desc'), limit(5));
+    const unsubscribe = onSnapshot(assignmentsQuery, (snapshot) => {
+        const assignmentsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Assignment);
+        setRecentAssignments(assignmentsData);
+        setIsLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
   if (isLoading) {
@@ -78,9 +96,9 @@ export default function AdminDashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">{userCount}</div>
             <p className="text-xs text-muted-foreground">
-              Student count requires backend logic.
+              {userCount} student(s) registered.
             </p>
           </CardContent>
         </Card>
@@ -157,3 +175,5 @@ export default function AdminDashboard() {
     </div>
   );
 }
+
+    

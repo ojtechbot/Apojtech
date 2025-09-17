@@ -1,11 +1,28 @@
+
 import Link from "next/link";
 import Image from "next/image";
-import { courses } from "@/lib/data";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, BookOpen } from "lucide-react";
+import { db } from "@/lib/firebase";
+import { collection, getDocs, orderBy, query } from "firebase/firestore";
+import type { Course } from "@/lib/types";
+import { CourseImageFallback } from "@/components/course-image-fallback";
 
-export default function CoursesPage() {
+async function getCourses(): Promise<Course[]> {
+    try {
+        const coursesQuery = query(collection(db, "courses"), orderBy("createdAt", "desc"));
+        const coursesSnapshot = await getDocs(coursesQuery);
+        return coursesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Course);
+    } catch (error) {
+        console.error("Error fetching courses:", error);
+        return [];
+    }
+}
+
+export default async function CoursesPage() {
+  const courses = await getCourses();
+
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -20,15 +37,17 @@ export default function CoursesPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {courses.map((course) => (
             <Card key={course.id} className="flex flex-col overflow-hidden group">
-                <div className="relative">
-                <Image
-                    src={course.image}
-                    alt={course.title}
-                    width={400}
-                    height={225}
-                    className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
-                    data-ai-hint="online learning"
-                />
+                <div className="relative aspect-[16/9]">
+                {course.image ? (
+                  <Image
+                      src={course.image}
+                      alt={course.title}
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                ) : (
+                  <CourseImageFallback title={course.title} />
+                )}
                 </div>
                 <CardHeader>
                 <CardTitle className="font-headline text-lg h-14">{course.title}</CardTitle>
@@ -61,3 +80,5 @@ export default function CoursesPage() {
     </div>
   );
 }
+
+    

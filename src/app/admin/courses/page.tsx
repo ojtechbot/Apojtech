@@ -20,22 +20,24 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from '@/components/ui/label';
 import Link from "next/link";
-import { courses as initialCourses, Course } from "@/lib/data";
 import { createCourseFromContentAction } from "./actions";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, addDoc, serverTimestamp, deleteDoc, doc } from "firebase/firestore";
+import { CourseImageFallback } from "@/components/course-image-fallback";
+import type { Course } from "@/lib/types";
 
-const emptyCourse: Omit<Course, 'id' | 'lessons' | 'schedule'> = {
+const emptyCourse: Omit<Course, 'id' | 'lessons' | 'schedule' | 'createdAt'> = {
   title: "",
   description: "",
   instructor: "Admin",
   instructorAvatar: "",
   duration: "",
   category: "",
-  image: "https://placehold.co/600x400.png",
+  image: "",
 };
-
 
 export default function AdminCoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -52,10 +54,18 @@ export default function AdminCoursesPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Load data on the client to avoid hydration issues and allow for state changes.
-    setCourses(initialCourses);
-    setIsLoading(false);
-  }, []);
+    const unsubscribe = onSnapshot(collection(db, "courses"), (snapshot) => {
+      const coursesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
+      setCourses(coursesData);
+      setIsLoading(false);
+    }, (error) => {
+      console.error("Error fetching courses: ", error);
+      toast({ variant: "destructive", title: "Error", description: "Could not fetch courses." });
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [toast]);
 
   const handleImportCourse = async () => {
     if (!importContent.trim()) {
@@ -68,19 +78,19 @@ export default function AdminCoursesPage() {
       toast({ variant: "destructive", title: "Error Importing Course", description: result.error });
     } else {
       const newCourseData = result.result.course;
-      const fullCourse: Course = {
-        id: `course-${Date.now()}`,
-        image: "https://placehold.co/600x400.png",
+      const fullCourse: Omit<Course, 'id'> = {
+        image: "", // No default image, will use fallback
         instructor: "AI Generated",
         instructorAvatar: "",
         duration: "N/A",
         category: "Imported",
         schedule: [],
+        createdAt: serverTimestamp(),
         ...newCourseData,
       };
-      setCourses(prev => [...prev, fullCourse]);
-      // Also update the source for other sessions
-      initialCourses.push(fullCourse);
+
+      await addDoc(collection(db, "courses"), fullCourse);
+
       toast({ title: "Course Imported Successfully!", description: `"${fullCourse.title}" has been added.` });
       setIsImportModalOpen(false);
       setImportContent("");
@@ -88,31 +98,25 @@ export default function AdminCoursesPage() {
     setIsImporting(false);
   };
 
-  const handleCreateCourse = () => {
+  const handleCreateCourse = async () => {
     if(!newCourseData.title || !newCourseData.category || !newCourseData.duration) {
       toast({ variant: "destructive", title: "Missing Fields", description: "Please fill in all required fields."});
       return;
     }
-    const fullNewCourse: Course = {
+    const fullNewCourse: Omit<Course, 'id'> = {
       ...newCourseData,
-      id: `course-${Date.now()}`,
       lessons: [],
       schedule: [],
+      createdAt: serverTimestamp(),
     }
-    setCourses(prev => [...prev, fullNewCourse]);
-    // Also update the source for other sessions
-    initialCourses.push(fullNewCourse); 
+    await addDoc(collection(db, "courses"), fullNewCourse);
     toast({ title: "Course Created!", description: `"${fullNewCourse.title}" has been created.` });
     setIsCreateModalOpen(false);
     setNewCourseData(emptyCourse);
   }
   
-  const handleDeleteCourse = (courseId: string) => {
-    const indexToDelete = initialCourses.findIndex(c => c.id === courseId);
-    if (indexToDelete > -1) {
-        initialCourses.splice(indexToDelete, 1);
-    }
-    setCourses(prev => prev.filter(c => c.id !== courseId));
+  const handleDeleteCourse = async (courseId: string) => {
+    await deleteDoc(doc(db, "courses", courseId));
     toast({ title: "Course Deleted", description: "The course has been removed." });
   }
 
@@ -156,7 +160,7 @@ export default function AdminCoursesPage() {
         <Card>
             <CardHeader>
               <CardTitle>Course Catalog</CardTitle>
-              <CardDescription>A list of all courses in the system.</CardDescription>
+              <CardDescription>A list of all courses in the system from Firestore.</CardDescription>
             </CardHeader>
             <CardContent>
               {isLoading ? (
@@ -185,14 +189,17 @@ export default function AdminCoursesPage() {
                       {courses.map((course) => (
                       <TableRow key={course.id}>
                           <TableCell className="hidden sm:table-cell">
-                              <Image
+                              {course.image ? (
+                                <Image
                                   alt={course.title}
                                   className="aspect-square rounded-md object-cover"
                                   height="64"
                                   src={course.image}
                                   width="64"
-                                  data-ai-hint="online learning"
-                              />
+                                />
+                               ) : (
+                                <CourseImageFallback title={course.title} />
+                               )}
                           </TableCell>
                           <TableCell className="font-medium">{course.title}</TableCell>
                           <TableCell>
@@ -321,7 +328,7 @@ export default function AdminCoursesPage() {
                 </div>
                  <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="image" className="text-right">Image URL</Label>
-                    <Input id="image" value={newCourseData.image} onChange={(e) => setNewCourseData({...newCourseData, image: e.target.value})} className="col-span-3" />
+                    <Input id="image" value={newCourseData.image} onChange={(e) => setNewCourseData({...newCourseData, image: e.target.value})} className="col-span-3" placeholder="Optional, leave blank for default" />
                 </div>
               </div>
               <DialogFooter>
@@ -369,3 +376,5 @@ export default function AdminCoursesPage() {
     </>
   );
 }
+
+    

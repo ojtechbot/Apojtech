@@ -18,14 +18,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { assignments as initialAssignments, courses } from "@/lib/data";
-import type { Assignment } from "@/lib/data";
 import { useNotifications } from "@/hooks/use-notifications";
 import { Skeleton } from "@/components/ui/skeleton";
-
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, query, orderBy, addDoc, serverTimestamp } from "firebase/firestore";
+import type { Assignment, Course } from "@/lib/types";
 
 export default function AdminAssignmentsPage() {
   const [localAssignments, setLocalAssignments] = useState<Assignment[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newAssignmentData, setNewAssignmentData] = useState({
@@ -38,35 +39,46 @@ export default function AdminAssignmentsPage() {
   const { addNotification } = useNotifications();
   
   useEffect(() => {
-    // Load data on the client to avoid hydration issues.
-    setLocalAssignments(initialAssignments);
-    setIsLoading(false);
+    const assignmentsQuery = query(collection(db, "assignments"), orderBy("createdAt", "desc"));
+    const unsubscribeAssignments = onSnapshot(assignmentsQuery, (snapshot) => {
+      const assignmentsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Assignment);
+      setLocalAssignments(assignmentsData);
+      setIsLoading(false);
+    });
+
+    const coursesQuery = query(collection(db, "courses"), orderBy("title", "asc"));
+    const unsubscribeCourses = onSnapshot(coursesQuery, (snapshot) => {
+        const coursesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Course);
+        setCourses(coursesData);
+    });
+
+    return () => {
+      unsubscribeAssignments();
+      unsubscribeCourses();
+    };
   }, []);
 
-  const handleCreateAssignment = () => {
+  const handleCreateAssignment = async () => {
     if(!newAssignmentData.title || !newAssignmentData.courseName || !newAssignmentData.studentEmail) {
         toast({variant: "destructive", title: "Missing fields", description: "Please fill out all required fields."});
         return;
     }
 
-    const newAssignment: Assignment = {
-        id: `asg-${Date.now()}`,
+    const newAssignment: Omit<Assignment, 'id'> = {
         ...newAssignmentData,
         dueDate: "Not Set",
-        status: "Not Submitted"
+        status: "Not Submitted",
+        createdAt: serverTimestamp(),
     };
 
-    // Update state first
-    setLocalAssignments(prev => [...prev, newAssignment]);
-    // Then update the global array for other sessions
-    initialAssignments.push(newAssignment); 
+    const newDoc = await addDoc(collection(db, "assignments"), newAssignment);
     
     toast({title: "Assignment Created", description: `Assigned "${newAssignment.title}" to ${newAssignment.studentEmail}.`});
     
     addNotification({
         title: 'New Assignment!',
         description: `You have been assigned: "${newAssignment.title}"`,
-        path: `/assignments/${newAssignment.id}`,
+        path: `/assignments/${newDoc.id}`,
         recipientEmail: newAssignmentData.studentEmail,
     });
 
@@ -196,3 +208,5 @@ export default function AdminAssignmentsPage() {
     </>
   );
 }
+
+    

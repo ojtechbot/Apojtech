@@ -1,15 +1,16 @@
 
-"use client";
-
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, BookOpen, ShieldCheck, Users, Zap, Star, Quote } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { courses } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { WelcomeBanner } from "@/app/welcome-banner";
+import { db } from "@/lib/firebase";
+import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
+import type { Course } from "@/lib/types";
+import { CourseImageFallback } from "@/components/course-image-fallback";
 
 const features = [
   {
@@ -58,7 +59,20 @@ const testimonials = [
   }
 ];
 
-export default function Dashboard() {
+async function getFeaturedCourses(): Promise<Course[]> {
+  try {
+    const q = query(collection(db, "courses"), orderBy("createdAt", "desc"), limit(3));
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Course);
+  } catch (error) {
+    console.error("Error fetching featured courses: ", error);
+    return [];
+  }
+}
+
+export default async function Dashboard() {
+  const courses = await getFeaturedCourses();
+
   return (
     <div className="flex flex-col gap-12">
       <WelcomeBanner />
@@ -71,20 +85,22 @@ export default function Dashboard() {
           Start your learning journey with our most popular courses.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {courses.slice(0, 3).map((course) => (
+          {courses.map((course) => (
             <Card
               key={course.id}
               className="flex flex-col overflow-hidden group"
             >
-              <div className="relative overflow-hidden">
-                <Image
-                  src={course.image}
-                  alt={course.title}
-                  width={400}
-                  height={225}
-                  className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
-                  data-ai-hint="online learning"
-                />
+              <div className="relative aspect-[16/9]">
+                {course.image ? (
+                  <Image
+                    src={course.image}
+                    alt={course.title}
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                 ) : (
+                  <CourseImageFallback title={course.title} />
+                 )}
               </div>
               <CardContent className="p-6 flex-grow flex flex-col">
                 <h3 className="font-headline text-lg h-14 mb-2">
@@ -187,3 +203,5 @@ export default function Dashboard() {
     </div>
   );
 }
+
+    

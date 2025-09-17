@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
+import { CourseImageFallback } from "@/components/course-image-fallback";
 
 export function WelcomeBanner() {
     const { user } = useAuth();
@@ -28,17 +29,12 @@ export function WelcomeBanner() {
                         </Button>
                     </div>
                 </div>
-                 <div className="hidden md:block">
-                    <Image 
-                        src="/images/book.jpg"
-                        data-ai-hint="abstract geometric"
-                        alt="Welcome Banner"
-                        width={600}
-                        height={400}
-                        className="rounded-lg object-cover"
-                    />
+                 <div className="hidden md:block aspect-video relative">
+                    <CourseImageFallback title="Welcome" icon={<BookOpen />} />
                 </div>
             </div>
         </Card>
     )
 }
+
+    

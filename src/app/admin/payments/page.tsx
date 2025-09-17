@@ -7,33 +7,36 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Clock, Loader } from "lucide-react";
-import { payments as initialPayments } from "@/lib/data";
-import type { Payment } from "@/lib/data";
 import { Skeleton } from "@/components/ui/skeleton";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, query, orderBy, doc, updateDoc, Timestamp } from "firebase/firestore";
+import type { Payment } from "@/lib/types";
 
 export default function AdminPaymentsPage() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // To prevent hydration mismatch, we ensure the state is only set on the client
-    // after initial render. This is a simple way for this demo app.
-    // In a real app, this data would likely be fetched from a database.
-    setPayments(initialPayments);
-    setIsLoading(false);
+    const q = query(collection(db, "tutorialPayments"), orderBy("createdAt", "desc"));
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        const paymentsData: Payment[] = [];
+        querySnapshot.forEach((doc) => {
+            paymentsData.push({ id: doc.id, ...doc.data() } as Payment);
+        });
+        setPayments(paymentsData);
+        setIsLoading(false);
+    }, (error) => {
+        console.error("Error fetching payments: ", error);
+        setIsLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
 
-  const handleConfirmPayment = (paymentId: string) => {
-    setPayments(prevPayments => prevPayments.map(p => 
-      p.id === paymentId ? { ...p, status: 'Confirmed' } : p
-    ));
-    // In a real app, you would update this in your database.
-    // Also update the source of truth if it's mutable
-    const paymentIndex = initialPayments.findIndex(p => p.id === paymentId);
-    if (paymentIndex !== -1) {
-        initialPayments[paymentIndex].status = 'Confirmed';
-    }
+  const handleConfirmPayment = async (paymentId: string) => {
+    const paymentRef = doc(db, "tutorialPayments", paymentId);
+    await updateDoc(paymentRef, { status: 'Confirmed' });
   };
 
   if (isLoading) {
@@ -133,3 +136,5 @@ export default function AdminPaymentsPage() {
     </div>
   );
 }
+
+    

@@ -1,24 +1,32 @@
 
-import { getAssignmentById, assignments } from "@/lib/data";
 import { notFound } from "next/navigation";
 import { AssignmentClientPage } from "./assignment-client-page";
+import { db } from "@/lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import type { Assignment } from "@/lib/types";
 
-export async function generateStaticParams() {
-  return assignments.map((assignment) => ({
-    id: assignment.id,
-  }));
+async function getAssignment(id: string): Promise<Assignment | null> {
+    try {
+        const assignmentDoc = await getDoc(doc(db, "assignments", id));
+        if (assignmentDoc.exists()) {
+            return { id: assignmentDoc.id, ...assignmentDoc.data() } as Assignment;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error fetching assignment:", error);
+        return null;
+    }
 }
 
-// This is now a Server Component, responsible for data fetching.
-export default function AssignmentPage({ params }: { params: { id: string } }) {
+export default async function AssignmentPage({ params }: { params: { id: string } }) {
   const { id } = params;
-  const assignment = getAssignmentById(id);
+  const assignment = await getAssignment(id);
 
   if (!assignment) {
-    // If the assignment is not found, show the not found page.
     notFound();
   }
 
-  // The interactive parts of the page are moved to a Client Component.
   return <AssignmentClientPage assignment={assignment} />;
 }
+
+    

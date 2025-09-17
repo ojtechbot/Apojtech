@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Check, Loader } from "lucide-react";
@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
-
+import { db } from "@/lib/firebase";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
 const tutorialPlans = [
     {
@@ -48,8 +49,18 @@ export default function PricingPage() {
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
-    const [formData, setFormData] = useState({ name: user?.displayName || '', email: user?.email || '', transactionId: '' });
+    const [formData, setFormData] = useState({ name: '', email: '', transactionId: '' });
     const [whatsappLink, setWhatsappLink] = useState('');
+
+    useEffect(() => {
+        if (user) {
+            setFormData(prev => ({
+                ...prev,
+                name: user.displayName || '',
+                email: user.email || ''
+            }));
+        }
+    }, [user]);
 
     const handleRegisterClick = (planName: string) => {
         if (!user) {
@@ -65,11 +76,21 @@ export default function PricingPage() {
         setFormData(prev => ({...prev, [id]: value}));
     }
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
 
-        const message = `
+        try {
+            await addDoc(collection(db, "tutorialPayments"), {
+                studentName: formData.name,
+                studentEmail: formData.email,
+                plan: selectedPlan,
+                transactionId: formData.transactionId,
+                status: "Pending",
+                createdAt: serverTimestamp()
+            });
+
+            const message = `
 *Tutorial Payment Submission*
 
 *Full Name:* ${formData.name}
@@ -78,18 +99,20 @@ export default function PricingPage() {
 *Transaction ID/Ref:* ${formData.transactionId}
 
 Please attach the receipt screenshot.
-        `;
+            `;
 
-        const encodedMessage = encodeURIComponent(message);
-        const link = `https://wa.me/2348081428591?text=${encodedMessage}`;
-        setWhatsappLink(link);
+            const encodedMessage = encodeURIComponent(message);
+            const link = `https://wa.me/2348081428591?text=${encodedMessage}`;
+            setWhatsappLink(link);
 
-        // In a real app, you would also save this submission to your database
-        // so the admin can see it on their dashboard.
-
-        setIsLoading(false);
-        setIsFormOpen(false);
-        setIsConfirmOpen(true);
+            setIsFormOpen(false);
+            setIsConfirmOpen(true);
+        } catch (error) {
+            console.error("Error submitting payment proof: ", error);
+            toast({ variant: "destructive", title: "Submission Failed", description: "Could not save your request. Please try again." });
+        } finally {
+            setIsLoading(false);
+        }
     }
 
 
@@ -198,3 +221,5 @@ Please attach the receipt screenshot.
     </div>
   )
 }
+
+    

@@ -1,26 +1,35 @@
 
-import { getCourseById, courses as allCourses } from "@/lib/data";
 import { notFound } from "next/navigation";
 import { EditCourseForm } from "./edit-course-form";
+import { db } from "@/lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import type { Course } from "@/lib/types";
 
-// This function is required for static export with dynamic routes.
-// It tells Next.js which pages to pre-render at build time.
-export async function generateStaticParams() {
-  return allCourses.map((course) => ({
-    id: course.id,
-  }));
-}
-
-// This is now a Server Component, responsible for data fetching.
-export default function EditCoursePage({ params }: { params: { id: string } }) {
+// This component is now fully server-side for data fetching.
+export default async function EditCoursePage({ params }: { params: { id: string } }) {
   const { id } = params;
-  const course = getCourseById(id);
+
+  const getCourse = async (courseId: string): Promise<Course | null> => {
+    try {
+        const docRef = doc(db, "courses", courseId);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+            return { id: docSnap.id, ...docSnap.data() } as Course;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error fetching course:", error);
+        return null;
+    }
+  }
+
+  const course = await getCourse(id);
 
   if (!course) {
-    // If the course is not found during the build or a server render, show the not found page.
     notFound();
   }
 
-  // The interactive parts of the page are moved to a Client Component.
   return <EditCourseForm course={course} />;
 }
+
+    

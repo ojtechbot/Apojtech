@@ -2,7 +2,6 @@
 "use client";
 
 import Link from "next/link";
-import { assignments } from "@/lib/data";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, Clock, FileText, Loader } from "lucide-react";
@@ -10,7 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useState, useEffect } from "react";
-import type { Assignment } from "@/lib/data";
+import type { Assignment } from "@/lib/types";
+import { db } from "@/lib/firebase";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
 
 export default function AssignmentsPage() {
   const { user, loading: authLoading } = useAuth();
@@ -18,19 +19,19 @@ export default function AssignmentsPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Only perform filtering once authentication is no longer loading
-    if (!authLoading) {
-      if (user) {
-        // Filter assignments based on the authenticated user's email
-        // In a real app, you might fetch this data instead of filtering a static list.
-        const filteredAssignments = assignments.filter(a => a.studentEmail === user.email);
-        setUserAssignments(filteredAssignments);
-      } else {
-        // If no user, there are no assignments to show
-        setUserAssignments([]);
-      }
-      // Data is ready, stop loading
-      setIsLoading(false);
+    if (!authLoading && user) {
+        const q = query(collection(db, "assignments"), where("studentEmail", "==", user.email));
+        const unsubscribe = onSnapshot(q, (querySnapshot) => {
+            const assignmentsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Assignment));
+            setUserAssignments(assignmentsData);
+            setIsLoading(false);
+        }, (error) => {
+            console.error("Error fetching assignments: ", error);
+            setIsLoading(false);
+        });
+        return () => unsubscribe();
+    } else if (!authLoading && !user) {
+        setIsLoading(false);
     }
   }, [user, authLoading]); 
 
@@ -105,10 +106,12 @@ export default function AssignmentsPage() {
       ) : (
         <Card className="flex flex-col items-center justify-center p-12 text-center border-dashed">
             <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-xl font-semibold">No assignments yet</h3>
-            <p className="text-muted-foreground mt-2 max-w-md">Check back later for new assignments. If you're expecting one, ensure your instructor has assigned it to the correct email address ({user?.email || 'your email'}).</p>
+            <h3 className="text-xl font-semibold">{user ? "No assignments yet" : "Please Sign In"}</h3>
+            <p className="text-muted-foreground mt-2 max-w-md">{user ? `Check back later for new assignments. If you're expecting one, ensure your instructor has assigned it to ${user.email}.` : "Sign in to view your assignments."}</p>
         </Card>
       )}
     </div>
   );
 }
+
+    

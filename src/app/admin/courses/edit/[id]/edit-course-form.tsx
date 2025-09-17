@@ -4,12 +4,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { courses as allCourses, type Course } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Loader, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import dynamic from "next/dynamic";
+import { db } from "@/lib/firebase";
+import { doc, updateDoc } from "firebase/firestore";
+import type { Course, Lesson } from "@/lib/types";
 
 // Dynamically import the client-side only drag-and-drop component
 const LessonDnd = dynamic(() => import('./lesson-dnd').then(mod => mod.LessonDnd), {
@@ -21,30 +23,31 @@ interface EditCourseFormProps {
     course: Course;
 }
 
-// This is now the Client Component containing all interactive logic.
 export function EditCourseForm({ course }: EditCourseFormProps) {
   const router = useRouter();
   const { toast } = useToast();
 
-  const [lessons, setLessons] = useState<Course['lessons']>(course.lessons);
+  const [lessons, setLessons] = useState<Lesson[]>(course.lessons || []);
   const [isSaving, setIsSaving] = useState(false);
 
-  const handleSaveChanges = () => {
+  const handleSaveChanges = async () => {
     setIsSaving(true);
-    const courseIndex = allCourses.findIndex(c => c.id === course.id);
-    if(courseIndex !== -1) {
-        allCourses[courseIndex].lessons = lessons;
-    }
-    
-    // Simulate a network request
-    setTimeout(() => {
+    try {
+        const courseRef = doc(db, "courses", course.id);
+        await updateDoc(courseRef, {
+            lessons: lessons
+        });
         toast({
             title: "Course Updated",
             description: "Lesson order has been saved successfully.",
         });
-        setIsSaving(false);
         router.push("/admin/courses");
-    }, 1000);
+    } catch (error) {
+        toast({ variant: "destructive", title: "Error", description: "Could not save lesson order."});
+        console.error("Error updating course: ", error);
+    } finally {
+        setIsSaving(false);
+    }
   };
   
   return (
@@ -82,3 +85,5 @@ export function EditCourseForm({ course }: EditCourseFormProps) {
     </div>
   );
 }
+
+    

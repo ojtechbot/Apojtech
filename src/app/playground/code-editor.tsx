@@ -2,15 +2,16 @@
 
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Sparkles, Upload, Folder, Star } from 'lucide-react';
+import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Sparkles, Upload, Folder, Star, Bug, Clipboard, ClipboardCheck } from 'lucide-react';
+import * as icons from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc, getDoc, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { generateReadme } from './actions';
+import { generateReadme, debugCodeAction } from './actions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
@@ -21,7 +22,9 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface ProjectFile {
     name: string;
@@ -41,25 +44,21 @@ const websiteTemplate: ProjectFile[] = [
 <head>
     <title>My Website</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <h1>Welcome to My Website!</h1>
-    <p>This is a paragraph.</p>
+<body class="bg-gray-100 text-gray-800 p-8">
+    <h1 class="text-3xl font-bold text-blue-600">Welcome to My Website!</h1>
+    <p class="mt-2">This is a paragraph styled with Tailwind CSS.</p>
+    <button class="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-700">Click me</button>
     <script src="script.js"></script>
 </body>
 </html>`
     },
     {
         name: "style.css",
-        content: `body {
+        content: `/* You can add custom CSS here if needed */
+body {
     font-family: sans-serif;
-    line-height: 1.5;
-    background-color: #f0f0f0;
-    color: #333;
-}
-
-h1 {
-    color: #007bff;
 }`
     },
     {
@@ -102,6 +101,14 @@ export function CodeEditor() {
     const [paymentWhatsappLink, setPaymentWhatsappLink] = useState('');
     const [paymentFormData, setPaymentFormData] = useState({ name: '', email: '', transactionId: '' });
     const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
+    
+    // AI Debugger State
+    const [isDebuggerOpen, setIsDebuggerOpen] = useState(false);
+    const [debuggerResult, setDebuggerResult] = useState<{ analysis: string; correctedCode?: string } | null>(null);
+    const [isDebugging, setIsDebugging] = useState(false);
+
+    // Icon Library State
+    const [iconSearch, setIconSearch] = useState("");
 
     const { toast } = useToast();
     const importZipRef = useRef<HTMLInputElement>(null);
@@ -264,6 +271,7 @@ export function CodeEditor() {
 <html>
 <head>
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body>
     <h1>Hello, World!</h1>
@@ -319,6 +327,7 @@ export function CodeEditor() {
         const srcDoc = `
             <html>
                 <head>
+                    <script src="https://cdn.tailwindcss.com"></script>
                     <style>${cssFile}</style>
                 </head>
                 <body>
@@ -447,6 +456,49 @@ Please attach the receipt screenshot.
         }
     };
 
+    const handleDebugWithAI = async () => {
+        if (!activeFile) return;
+
+        setIsDebugging(true);
+        setIsDebuggerOpen(true);
+        setDebuggerResult(null);
+
+        const fileExtension = activeFile.name.split('.').pop() || 'text';
+        const languageMap: { [key: string]: string } = {
+            js: 'JavaScript',
+            html: 'HTML',
+            css: 'CSS',
+            md: 'Markdown',
+        };
+        
+        const result = await debugCodeAction({
+            code: activeFile.content,
+            language: languageMap[fileExtension] || 'plaintext',
+        });
+
+        if (result.error || !result.result) {
+            toast({ variant: 'destructive', title: 'AI Debugger Error', description: result.error });
+            setDebuggerResult({ analysis: `Error: ${result.error}` });
+        } else {
+            setDebuggerResult(result.result);
+        }
+        
+        setIsDebugging(false);
+    };
+
+    const applyCorrectedCode = () => {
+        if (debuggerResult?.correctedCode) {
+            handleCodeChange(debuggerResult.correctedCode);
+            setIsDebuggerOpen(false);
+            toast({ title: "Code Applied", description: "The corrected code has been applied to your file." });
+        }
+    };
+    
+    const allIcons = Object.keys(icons).filter(key => key !== 'createLucideIcon' && key !== 'icons');
+    const filteredIcons = useMemo(() => 
+        allIcons.filter(iconName => iconName.toLowerCase().includes(iconSearch.toLowerCase())),
+        [iconSearch]
+    );
 
     const activeFile = projectFiles[activeFileIndex];
 
@@ -540,6 +592,10 @@ Please attach the receipt screenshot.
             </div>
             <div className="md:col-span-2 lg:col-span-3 flex flex-col gap-2">
                  <div className="flex flex-wrap justify-end gap-2">
+                    <Button onClick={handleDebugWithAI} size="sm" variant="outline" className="flex-1 sm:flex-none" disabled={!activeFile || isDebugging}>
+                        {isDebugging ? <Loader className="mr-2 h-4 w-4 animate-spin"/> : <Bug className="mr-2 h-4 w-4"/>}
+                        Debug with AI
+                    </Button>
                     <Button onClick={handleShareProject} size="sm" variant="outline" className="flex-1 sm:flex-none">
                         <Share2 className="mr-2 h-4 w-4" /> Share
                     </Button>
@@ -558,9 +614,10 @@ Please attach the receipt screenshot.
                         Run JS
                     </Button>
                 </div>
-                 <Tabs defaultValue="standard">
-                    <TabsList>
-                        <TabsTrigger value="standard">Standard Editor</TabsTrigger>
+                 <Tabs defaultValue="editor" className="h-80 flex flex-col">
+                    <TabsList className="w-full justify-start">
+                        <TabsTrigger value="editor">Editor</TabsTrigger>
+                        <TabsTrigger value="icons">Icon Library</TabsTrigger>
                         <TabsTrigger value="advanced" onMouseDown={(e) => {
                              const isAdmin = user?.email === "aziptechinc@gmail.com";
                              const hasPaid = false; // Placeholder
@@ -570,17 +627,50 @@ Please attach the receipt screenshot.
                              Advanced Editor
                         </TabsTrigger>
                     </TabsList>
-                    <TabsContent value="standard">
+                    <TabsContent value="editor" className="flex-grow mt-2">
                         <Textarea
                             value={activeFile?.content || ""}
                             onChange={(e) => handleCodeChange(e.target.value)}
-                            className="font-code h-80 rounded-md border bg-muted/50 p-4 text-sm flex-grow"
+                            className="font-code h-full rounded-md border bg-muted/50 p-4 text-sm flex-grow"
                             placeholder={!user ? "Please sign in to start coding." : "Write your code here..."}
                             disabled={!user || !activeFile}
                         />
                     </TabsContent>
-                     <TabsContent value="advanced">
-                        <div className="h-80 flex flex-col items-center justify-center bg-muted/50 rounded-md border text-center p-4">
+                    <TabsContent value="icons" className="flex-grow mt-2 flex flex-col gap-2">
+                        <Input placeholder="Search icons..." value={iconSearch} onChange={e => setIconSearch(e.target.value)} />
+                        <ScrollArea className="h-64 border rounded-md p-2">
+                            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
+                                {filteredIcons.map(iconName => {
+                                    const IconComponent = (icons as any)[iconName];
+                                    const [copied, setCopied] = useState(false);
+                                    
+                                    const copyToClipboard = (text: string) => {
+                                        navigator.clipboard.writeText(text);
+                                        setCopied(true);
+                                        toast({ title: `Copied "${text}"`});
+                                        setTimeout(() => setCopied(false), 2000);
+                                    }
+
+                                    return (
+                                        <DropdownMenu key={iconName}>
+                                            <DropdownMenuTrigger asChild>
+                                                <button className="flex flex-col items-center justify-center gap-1 p-2 rounded-md hover:bg-muted text-muted-foreground aspect-square">
+                                                    <IconComponent className="h-6 w-6" />
+                                                    <p className="text-xs truncate w-full text-center">{iconName}</p>
+                                                </button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent>
+                                                <DropdownMenuItem onClick={() => copyToClipboard(iconName)}>Copy Name</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => copyToClipboard(`<${iconName} />`)}>Copy JSX</DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    )
+                                })}
+                            </div>
+                        </ScrollArea>
+                    </TabsContent>
+                     <TabsContent value="advanced" className="flex-grow mt-2">
+                        <div className="h-full flex flex-col items-center justify-center bg-muted/50 rounded-md border text-center p-4">
                            <Star className="h-10 w-10 text-amber-400 mb-4"/>
                            <h3 className="text-lg font-bold">Advanced Editor Locked</h3>
                            <p className="text-muted-foreground text-sm max-w-sm">
@@ -646,7 +736,7 @@ Please attach the receipt screenshot.
                             <RadioGroupItem value="website" id="type-website" />
                             <span className="font-semibold flex items-center gap-2"><FileCode2 /> Basic Website</span>
                         </div>
-                         <p className="text-sm text-muted-foreground ml-6">Includes `index.html`, `style.css`, and `script.js` files to get you started.</p>
+                         <p className="text-sm text-muted-foreground ml-6">Includes `index.html`, `style.css`, and `script.js` files with Tailwind CSS.</p>
                     </Label>
                      <Label htmlFor="type-empty" className={cn("p-4 rounded-md border-2 has-[:checked]:border-primary flex flex-col gap-2 cursor-pointer", newProjectType === 'empty' && "border-primary")}>
                          <div className="flex items-center gap-2">
@@ -662,6 +752,48 @@ Please attach the receipt screenshot.
                         {isGenerating && <Loader className="mr-2 h-4 w-4 animate-spin"/>}
                         {isGenerating ? 'Generating...' : 'Create Project'}
                     </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+        
+        {/* AI Debugger Dialog */}
+        <Dialog open={isDebuggerOpen} onOpenChange={setIsDebuggerOpen}>
+            <DialogContent className="max-w-3xl">
+                <DialogHeader>
+                    <DialogTitle>AI Code Debugger</DialogTitle>
+                    <DialogDescription>
+                       AI analysis of your code. Review the suggestions and apply the corrected code if you wish.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-4 max-h-[60vh] overflow-y-auto">
+                    {isDebugging ? (
+                        <div className="flex items-center justify-center h-40">
+                             <Loader className="mr-2 h-6 w-6 animate-spin"/> Loading Analysis...
+                        </div>
+                    ) : debuggerResult ? (
+                        <div className="space-y-6">
+                            <div>
+                                <h3 className="font-semibold mb-2">Analysis</h3>
+                                <div className="prose dark:prose-invert prose-sm max-w-full p-4 border rounded-md bg-muted/50">
+                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{debuggerResult.analysis}</ReactMarkdown>
+                                </div>
+                            </div>
+                             {debuggerResult.correctedCode && (
+                                <div>
+                                    <h3 className="font-semibold mb-2">Corrected Code</h3>
+                                    <div className="prose dark:prose-invert prose-sm max-w-full p-4 border rounded-md bg-muted/50">
+                                       <pre><code>{debuggerResult.correctedCode}</code></pre>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    ) : null}
+                </div>
+                <DialogFooter>
+                    <Button variant="ghost" onClick={() => setIsDebuggerOpen(false)}>Close</Button>
+                    {debuggerResult?.correctedCode && (
+                        <Button onClick={applyCorrectedCode}>Apply Corrected Code</Button>
+                    )}
                 </DialogFooter>
             </DialogContent>
         </Dialog>

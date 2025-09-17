@@ -9,7 +9,7 @@ import { BookOpen, Users, CheckCircle, BarChart3 } from "lucide-react";
 import Link from "next/link";
 import { Skeleton } from '@/components/ui/skeleton';
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, limit, onSnapshot, getCountFromServer } from 'firebase/firestore';
+import { collection, query, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import type { Assignment } from '@/lib/types';
 
 export default function AdminDashboard() {
@@ -20,36 +20,39 @@ export default function AdminDashboard() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchCounts = async () => {
-      try {
-        const coursesCol = collection(db, "courses");
-        const usersCol = collection(db, "users");
-        const assignmentsCol = collection(db, "assignments");
-        
-        const courseSnap = await getCountFromServer(coursesCol);
-        const userSnap = await getCountFromServer(usersCol);
-        const assignmentSnap = await getCountFromServer(assignmentsCol);
-
-        setCourseCount(courseSnap.data().count);
-        setUserCount(userSnap.data().count);
-        setAssignmentCount(assignmentSnap.data().count);
-      } catch (error) {
-        console.error("Error fetching counts: ", error);
-      }
-    };
-
-    fetchCounts();
-
+    const coursesQuery = query(collection(db, 'courses'));
+    const usersQuery = query(collection(db, 'users'));
     const assignmentsQuery = query(collection(db, 'assignments'), orderBy('createdAt', 'desc'), limit(5));
-    const unsubscribe = onSnapshot(assignmentsQuery, (snapshot) => {
+
+    const unsubCourses = onSnapshot(coursesQuery, (snapshot) => {
+      setCourseCount(snapshot.size);
+    });
+
+    const unsubUsers = onSnapshot(usersQuery, (snapshot) => {
+      setUserCount(snapshot.size);
+    });
+
+    const unsubAssignments = onSnapshot(assignmentsQuery, (snapshot) => {
         const assignmentsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Assignment);
         setRecentAssignments(assignmentsData);
+        // Also update total assignment count from a separate listener if needed,
+        // but for now, we'll listen to all assignments for the count.
         setIsLoading(false);
     }, () => {
         setIsLoading(false);
     });
+    
+    const allAssignmentsQuery = query(collection(db, 'assignments'));
+    const unsubAllAssignments = onSnapshot(allAssignmentsQuery, (snapshot) => {
+        setAssignmentCount(snapshot.size);
+    });
 
-    return () => unsubscribe();
+    return () => {
+      unsubCourses();
+      unsubUsers();
+      unsubAssignments();
+      unsubAllAssignments();
+    };
   }, []);
 
   if (isLoading) {

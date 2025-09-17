@@ -1,15 +1,32 @@
 
+"use client";
 
 import Link from "next/link";
-import { quizzes } from "@/lib/data";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle, Clock, FileText, ClipboardCheck } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { ArrowRight, ClipboardCheck, Loader } from "lucide-react";
+import type { Quiz } from "@/lib/types";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { useState, useEffect } from "react";
 
 export default function QuizzesPage() {
-  
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const q = query(collection(db, "quizzes"), orderBy("createdAt", "desc"));
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const quizzesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Quiz);
+      setQuizzes(quizzesData);
+      setIsLoading(false);
+    }, (error) => {
+      console.error("Error fetching quizzes:", error);
+      setIsLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -20,7 +37,11 @@ export default function QuizzesPage() {
           Test your knowledge with these quizzes.
         </p>
       </div>
-      {quizzes.length > 0 ? (
+      {isLoading ? (
+         <div className="flex justify-center items-center py-20">
+          <Loader className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : quizzes.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {quizzes.map((quiz) => (
             <Card key={quiz.id} className="flex flex-col">

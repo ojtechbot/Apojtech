@@ -21,6 +21,7 @@ import {
   FileText,
   Banknote,
   ShieldCheck,
+  ClipboardCheck,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -102,6 +103,18 @@ export function AdminSidebar() {
               <Link href="/admin/assignments">
                 <FileText />
                 <span>Assignments</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive("/admin/quizzes")}
+              tooltip="Quizzes"
+            >
+              <Link href="/admin/quizzes">
+                <ClipboardCheck />
+                <span>Quizzes</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

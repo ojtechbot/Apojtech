@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Quiz } from "@/lib/data";
+import type { Quiz } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Check, X, RefreshCw } from "lucide-react";
@@ -91,7 +91,7 @@ export function QuizClientPage({ quiz }: QuizClientPageProps) {
                                     "h-auto justify-start p-4 text-left whitespace-normal",
                                     isSelected && isCorrect && "bg-green-500/10 border-green-500 text-green-700 hover:bg-green-500/20",
                                     isSelected && !isCorrect && "bg-red-500/10 border-red-500 text-red-700 hover:bg-red-500/20",
-                                    isAnswerCorrect && "bg-green-500/10 border-green-500 text-green-700"
+                                    selectedAnswer !== null && isAnswerCorrect && "bg-green-500/10 border-green-500 text-green-700"
                                 )}
                                 onClick={() => handleAnswer(index)}
                                 disabled={selectedAnswer !== null}
@@ -100,7 +100,7 @@ export function QuizClientPage({ quiz }: QuizClientPageProps) {
                                 <span className="flex-1">{answer}</span>
                                 {isSelected && isCorrect && <Check className="h-5 w-5 ml-4" />}
                                 {isSelected && !isCorrect && <X className="h-5 w-5 ml-4" />}
-                                {isAnswerCorrect && <Check className="h-5 w-5 ml-4"/>}
+                                {selectedAnswer !== null && !isSelected && isAnswerCorrect && <Check className="h-5 w-5 ml-4"/>}
                             </Button>
                         )
                     })}

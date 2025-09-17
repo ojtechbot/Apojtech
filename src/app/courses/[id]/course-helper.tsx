@@ -9,7 +9,7 @@ import { Bot, Send, X, Loader, ArrowDown } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { startChat, type Message } from '@/ai/flows/tutor-chat-flow';
 import { useAuth } from '@/hooks/use-auth';
-import type { Course } from '@/lib/data';
+import type { Course } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 interface CourseHelperProps {

@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Sparkles, Upload, Folder, Star, Bug, Clipboard, ClipboardCheck } from 'lucide-react';
+import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Bug, Upload, Star, Folder } from 'lucide-react';
 import * as icons from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
@@ -16,18 +16,21 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import JSZip from 'jszip';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ProjectFile {
     name: string;
     content: string;
+}
+
+interface IconDisplayProps {
+    iconName: string;
 }
 
 const initialProject: ProjectFile[] = [{
@@ -35,48 +38,13 @@ const initialProject: ProjectFile[] = [{
     content: 'console.log("Hello, World!");'
 }];
 
-const websiteTemplate: ProjectFile[] = [
-    {
-        name: "index.html",
-        content: `<!DOCTYPE html>
-<html>
-<head>
-    <title>My Website</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 text-gray-800 p-8">
-    <h1 class="text-3xl font-bold text-blue-600">Welcome to My Website!</h1>
-    <p class="mt-2">This is a paragraph styled with Tailwind CSS.</p>
-    <button class="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-700">Click me</button>
-    <script src="script.js"></script>
-</body>
-</html>`
-    },
-    {
-        name: "style.css",
-        content: `/* You can add custom CSS here if needed */
-body {
-    font-family: sans-serif;
-}`
-    },
-    {
-        name: "script.js",
-        content: `console.log("Hello from the script file!");`
-    }
-];
-
-// New component to display a single icon and manage its own state
-function IconDisplay({ iconName }: { iconName: string }) {
+function IconDisplay({ iconName }: IconDisplayProps) {
     const { toast } = useToast();
-    const [copied, setCopied] = useState(false);
     const IconComponent = (icons as any)[iconName];
 
     const copyToClipboard = (text: string) => {
         navigator.clipboard.writeText(text);
-        setCopied(true);
         toast({ title: `Copied "${text}"` });
-        setTimeout(() => setCopied(false), 2000);
     };
 
     return (
@@ -105,9 +73,7 @@ export function CodeEditor() {
     
     // New Project state
     const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
-    const [newProjectType, setNewProjectType] = useState<"ai" | "website" | "empty">("ai");
     const [newProjectDescription, setNewProjectDescription] = useState("");
-    const [isGenerating, setIsGenerating] = useState(false);
 
     // New Folder state
     const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
@@ -121,21 +87,14 @@ export function CodeEditor() {
     // Preview state
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     const [previewContent, setPreviewContent] = useState('');
-    
-    // Advanced Editor Payment State
-    const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
-    const [isPaymentConfirmOpen, setIsPaymentConfirmOpen] = useState(false);
-    const [paymentWhatsappLink, setPaymentWhatsappLink] = useState('');
-    const [paymentFormData, setPaymentFormData] = useState({ name: '', email: '', transactionId: '' });
-    const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
-    
+        
     // AI Debugger State
     const [isDebuggerOpen, setIsDebuggerOpen] = useState(false);
     const [debuggerResult, setDebuggerResult] = useState<{ analysis: string; correctedCode?: string } | null>(null);
     const [isDebugging, setIsDebugging] = useState(false);
 
-    // Icon Library State
-    const [iconSearch, setIconSearch] = useState("");
+    // Main view state
+    const [activeView, setActiveView] = useState<'explorer' | 'icons' | 'upload'>('explorer');
 
     const { toast } = useToast();
     const importZipRef = useRef<HTMLInputElement>(null);
@@ -146,7 +105,6 @@ export function CodeEditor() {
             setIsLoading(false);
             if (currentUser) {
                 loadProject(currentUser);
-                setPaymentFormData(prev => ({...prev, name: currentUser.displayName || '', email: currentUser.email || ''}));
             }
         });
 
@@ -170,7 +128,7 @@ export function CodeEditor() {
 
         return () => unsubscribe();
     }, []);
-
+    
     const loadProject = async (currentUser: User) => {
         const docRef = doc(db, "playgrounds", currentUser.uid);
         try {
@@ -218,37 +176,6 @@ export function CodeEditor() {
         }
     }
     
-    const handleCreateNewProject = async () => {
-        setIsGenerating(true);
-
-        let newProject: ProjectFile[] = [];
-
-        if (newProjectType === "ai") {
-            if(!newProjectDescription.trim()) {
-                toast({ variant: "destructive", title: "Description is required."});
-                setIsGenerating(false);
-                return;
-            }
-            const result = await generateReadme({ description: newProjectDescription });
-            if(result.error || !result.result) {
-                toast({ variant: "destructive", title: "Error generating README", description: result.error });
-                newProject = [{ name: "README.md", content: `Project: ${newProjectDescription}` }];
-            } else {
-                newProject = [{ name: "README.md", content: result.result.readme }];
-            }
-        } else if (newProjectType === "website") {
-            newProject = [...websiteTemplate];
-        } else if (newProjectType === "empty") {
-            newProject = [{ name: "script.js", content: ""}];
-        }
-        
-        setProjectFiles(newProject);
-        setActiveFileIndex(0);
-        setIsGenerating(false);
-        setNewProjectDescription("");
-        setIsNewProjectModalOpen(false);
-    }
-    
     const handleCreateFolder = () => {
         if (!newFolderName.trim()) {
             toast({ variant: 'destructive', title: 'Folder name cannot be empty.' });
@@ -260,8 +187,7 @@ export function CodeEditor() {
         setProjectFiles([...projectFiles, placeholderFile]);
         setNewFolderName("");
         setIsNewFolderModalOpen(false);
-        // A more robust solution would render a proper tree view, but this is a simple start.
-        toast({ title: "Folder created", description: "A placeholder file was added to create the folder."});
+        toast({ title: "Folder created"});
     };
 
     const handleImportZip = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -287,6 +213,9 @@ export function CodeEditor() {
             }
         } catch (error) {
             toast({ variant: 'destructive', title: 'Import Failed', description: 'Could not read the ZIP file.' });
+        } finally {
+            // Reset the input value to allow re-uploading the same file
+            if(event.target) event.target.value = "";
         }
     };
 
@@ -314,9 +243,9 @@ export function CodeEditor() {
 
     const runCode = () => {
         setOutput([]);
-        const jsCode = projectFiles.find(f => f.name.endsWith('.js'))?.content;
-        if (!jsCode) {
-            setOutput(["No JavaScript file to run."]);
+        const jsFile = projectFiles.find(f => f.name.endsWith('.js'));
+        if (!jsFile || !jsFile.content) {
+            setOutput(["No JavaScript to run."]);
             return;
         }
         
@@ -338,7 +267,7 @@ export function CodeEditor() {
         };
 
         try {
-            new Function(jsCode)();
+            new Function(jsFile.content)();
         } catch (err: any) {
             setOutput(prev => [...prev, `Error: ${err.message}`]);
         } finally {
@@ -347,30 +276,26 @@ export function CodeEditor() {
     };
 
     const handleOpenPreview = () => {
-        const htmlFile = projectFiles.find(f => f.name.endsWith('.html'))?.content || '';
-        const cssFile = projectFiles.find(f => f.name.endsWith('.css'))?.content || '';
-        const jsFile = projectFiles.find(f => f.name.endsWith('.js'))?.content || '';
+        const htmlFile = projectFiles.find(f => f.name.endsWith('.html'))?.content || '<body></body>';
+        const cssFiles = projectFiles.filter(f => f.name.endsWith('.css')).map(f => f.content).join('\n');
+        const jsFiles = projectFiles.filter(f => f.name.endsWith('.js')).map(f => f.content).join('\n');
         
         const srcDoc = `
             <html>
                 <head>
                     <script src="https://cdn.tailwindcss.com"></script>
-                    <style>${cssFile}</style>
+                    <style>${cssFiles}</style>
                 </head>
-                <body>
-                    ${htmlFile}
-                    <script>${jsFile}</script>
-                </body>
+                ${htmlFile}
+                <script>${jsFiles}</script>
             </html>
         `;
         setPreviewContent(srcDoc);
         setIsPreviewOpen(true);
     };
     
-    const clearConsole = () => {
-        setOutput([]);
-    }
-
+    const clearConsole = () => setOutput([]);
+    
     const handleCodeChange = (content: string) => {
         const updatedFiles = [...projectFiles];
         updatedFiles[activeFileIndex].content = content;
@@ -396,8 +321,10 @@ export function CodeEditor() {
     const handleDeleteFile = (index: number) => {
         const newFiles = projectFiles.filter((_, i) => i !== index);
         setProjectFiles(newFiles);
-        if (activeFileIndex >= index) {
-            setActiveFileIndex(Math.max(0, activeFileIndex - 1));
+        if (activeFileIndex >= newFiles.length) {
+            setActiveFileIndex(Math.max(0, newFiles.length - 1));
+        } else if (activeFileIndex > index) {
+            setActiveFileIndex(activeFileIndex - 1);
         }
     };
 
@@ -433,56 +360,6 @@ export function CodeEditor() {
         }
     };
     
-    const handleAdvancedEditorPaymentSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsSubmittingPayment(true);
-        try {
-             // Save to Firestore
-            await addDoc(collection(db, "editorRequests"), {
-                studentName: paymentFormData.name,
-                studentEmail: paymentFormData.email,
-                transactionId: paymentFormData.transactionId,
-                status: 'Pending',
-                createdAt: serverTimestamp()
-            });
-
-            // Create WhatsApp link
-            const message = `
-*Advanced Editor Payment Submission*
-
-*Full Name:* ${paymentFormData.name}
-*Email:* ${paymentFormData.email}
-*Transaction ID/Ref:* ${paymentFormData.transactionId}
-
-Please attach the receipt screenshot.
-            `;
-            const encodedMessage = encodeURIComponent(message);
-            const link = `https://wa.me/2348081428591?text=${encodedMessage}`;
-            setPaymentWhatsappLink(link);
-            
-            setIsPaymentModalOpen(false);
-            setIsPaymentConfirmOpen(true);
-        } catch (error) {
-            toast({ variant: "destructive", title: "Submission Failed", description: "Could not save your request. Please try again."})
-        } finally {
-            setIsSubmittingPayment(false);
-        }
-    };
-
-    const handleAdvancedTabClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-        const isAdmin = user?.email === "aziptechinc@gmail.com";
-        // In a real app, you'd also check if the user has paid via a Firestore field.
-        const hasPaid = false; 
-        
-        if (isAdmin || hasPaid) {
-            // Allow access, do nothing to prevent tab switch
-        } else {
-            // Prevent the tab from switching and open the modal
-            e.preventDefault();
-            setIsPaymentModalOpen(true);
-        }
-    };
-
     const handleDebugWithAI = async () => {
         if (!activeFile) return;
 
@@ -521,104 +398,159 @@ Please attach the receipt screenshot.
         }
     };
     
-    const allIcons = Object.keys(icons).filter(key => key !== 'createLucideIcon' && key !== 'icons');
-    const filteredIcons = useMemo(() => 
-        allIcons.filter(iconName => iconName.toLowerCase().includes(iconSearch.toLowerCase())),
-        [iconSearch]
-    );
-
     const activeFile = projectFiles[activeFileIndex];
 
     if (isLoading) {
         return <div className="flex justify-center items-center h-80"><Loader className="animate-spin" /></div>
     }
 
-    return (
-        <>
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            <div className="md:col-span-1 flex flex-col gap-2">
-                 <div className="flex gap-2">
-                    <Button onClick={() => setIsNewProjectModalOpen(true)} size="sm" variant="outline" className="flex-1">
-                        <FolderPlus className="mr-2 h-4 w-4" /> New Project
-                    </Button>
-                    <input type="file" ref={importZipRef} onChange={handleImportZip} accept=".zip" className="hidden" />
-                    <Button onClick={() => importZipRef.current?.click()} size="sm" variant="outline" className="flex-1">
-                        <Upload className="mr-2 h-4 w-4" /> Import ZIP
+    const NavRail = () => (
+        <div className="bg-muted/30 border-r p-2 flex flex-col items-center gap-4">
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button variant={activeView === 'explorer' ? 'secondary' : 'ghost'} size="icon" onClick={() => setActiveView('explorer')}>
+                            <Folder />
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right"><p>File Explorer</p></TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button variant={activeView === 'icons' ? 'secondary' : 'ghost'} size="icon" onClick={() => setActiveView('icons')}>
+                            <Sparkles />
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right"><p>Icon Library</p></TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                         <Button variant={activeView === 'upload' ? 'secondary' : 'ghost'} size="icon" onClick={() => setActiveView('upload')}>
+                            <Upload />
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right"><p>Upload Project</p></TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+        </div>
+    );
+    
+    const FileExplorer = () => (
+        <Card className="flex-grow rounded-none border-none">
+            <CardHeader className="p-2 border-b flex-row items-center justify-between">
+                <CardTitle className="text-sm">File Explorer</CardTitle>
+                 <div className="flex gap-1">
+                     <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button size="icon" variant="ghost" className="h-7 w-7"><FilePlus className="h-4 w-4" /></Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem onClick={() => addNewFile('js')}>JavaScript (.js)</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => addNewFile('html')}>HTML (.html)</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => addNewFile('css')}>CSS (.css)</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => addNewFile('txt')}>Text (.txt)</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setIsNewFolderModalOpen(true)}>
+                        <FolderPlus className="h-4 w-4" />
                     </Button>
                 </div>
-                 <Card className="flex-grow">
-                    <CardHeader className="p-2 border-b flex-row items-center justify-between">
-                        <CardTitle className="text-sm">File Explorer</CardTitle>
-                         <div className="flex gap-1">
-                             <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button size="icon" variant="ghost" className="h-7 w-7"><FilePlus className="h-4 w-4" /></Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                    <DropdownMenuItem onClick={() => addNewFile('js')}>JavaScript (.js)</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => addNewFile('html')}>HTML (.html)</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => addNewFile('css')}>CSS (.css)</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => addNewFile('txt')}>Text (.txt)</DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setIsNewFolderModalOpen(true)}>
-                                <FolderPlus className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    </CardHeader>
-                    <CardContent className="p-2">
-                        {projectFiles.map((file, index) => (
-                             <div key={index} className="flex items-center group">
-                                <Button 
-                                    variant={index === activeFileIndex ? "secondary" : "ghost"}
-                                    className="w-full justify-start h-8 mb-1 flex-1"
-                                    onClick={() => setActiveFileIndex(index)}
-                                >
-                                    {file.name.endsWith('.js') && <FileCode2 className="mr-2 h-4 w-4 text-yellow-500"/>}
-                                    {file.name.endsWith('.html') && <FileCode2 className="mr-2 h-4 w-4 text-orange-500"/>}
-                                    {file.name.endsWith('.css') && <FileCode2 className="mr-2 h-4 w-4 text-blue-500"/>}
-                                    {(file.name.endsWith('.md') || file.name.endsWith('.txt')) && <FileText className="mr-2 h-4 w-4 text-gray-500"/>}
-                                    {file.name.includes('/') && !file.name.endsWith('.placeholder') && <Folder className="mr-2 h-4 w-4 text-yellow-500"/>}
-                                    <span className="truncate">{file.name.replace(/\/$/, '')}</span>
+            </CardHeader>
+            <CardContent className="p-2">
+                {projectFiles.map((file, index) => (
+                     <div key={index} className="flex items-center group">
+                        <Button 
+                            variant={index === activeFileIndex ? "secondary" : "ghost"}
+                            className="w-full justify-start h-8 mb-1 flex-1"
+                            onClick={() => setActiveFileIndex(index)}
+                        >
+                            {file.name.endsWith('.js') && <FileCode2 className="mr-2 h-4 w-4 text-yellow-500"/>}
+                            {file.name.endsWith('.html') && <FileCode2 className="mr-2 h-4 w-4 text-orange-500"/>}
+                            {file.name.endsWith('.css') && <FileCode2 className="mr-2 h-4 w-4 text-blue-500"/>}
+                            {(file.name.endsWith('.md') || file.name.endsWith('.txt')) && <FileText className="mr-2 h-4 w-4 text-gray-500"/>}
+                            {file.name.includes('/') && !file.name.endsWith('.placeholder') && <Folder className="mr-2 h-4 w-4 text-yellow-500"/>}
+                            <span className="truncate">{file.name.replace(/\/$/, '')}</span>
+                        </Button>
+                        {!file.name.endsWith('.placeholder') && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 opacity-0 group-hover:opacity-100">
+                                    <MoreVertical className="h-4 w-4" />
                                 </Button>
-                                {!file.name.endsWith('.placeholder') && (
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 opacity-0 group-hover:opacity-100">
-                                            <MoreVertical className="h-4 w-4" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
-                                        <DropdownMenuItem onClick={() => openRenameModal(index)}>
-                                            <FilePenLine className="mr-2 h-4 w-4"/> Rename
-                                        </DropdownMenuItem>
-                                        <AlertDialog>
-                                            <AlertDialogTrigger asChild>
-                                                <button className="relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 w-full text-destructive">
-                                                    <Trash2 className="mr-2 h-4 w-4"/> Delete
-                                                </button>
-                                            </AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader>
-                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                    <AlertDialogDescription>This action cannot be undone. This will permanently delete the file "{file.name}".</AlertDialogDescription>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                    <AlertDialogAction onClick={() => handleDeleteFile(index)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
-                                        </AlertDialog>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                                )}
-                            </div>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                <DropdownMenuItem onClick={() => openRenameModal(index)}>
+                                    <FilePenLine className="mr-2 h-4 w-4"/> Rename
+                                </DropdownMenuItem>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <button className="relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 w-full text-destructive">
+                                            <Trash2 className="mr-2 h-4 w-4"/> Delete
+                                        </button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                            <AlertDialogDescription>This action cannot be undone. This will permanently delete the file "{file.name}".</AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogAction onClick={() => handleDeleteFile(index)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        )}
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+    );
+
+    const IconLibrary = () => {
+        const [iconSearch, setIconSearch] = useState("");
+        const allIcons = Object.keys(icons).filter(key => key !== 'createLucideIcon' && key !== 'icons');
+        const filteredIcons = useMemo(() => 
+            allIcons.filter(iconName => iconName.toLowerCase().includes(iconSearch.toLowerCase())),
+            [iconSearch]
+        );
+
+        return (
+            <div className="flex-grow flex flex-col gap-2 p-2">
+                <Input placeholder="Search icons..." value={iconSearch} onChange={e => setIconSearch(e.target.value)} />
+                <ScrollArea className="h-full border rounded-md p-2">
+                    <div className="grid grid-cols-3 gap-2">
+                        {filteredIcons.map(iconName => (
+                            <IconDisplay key={iconName} iconName={iconName} />
                         ))}
-                    </CardContent>
-                </Card>
+                    </div>
+                </ScrollArea>
             </div>
-            <div className="md:col-span-2 lg:col-span-3 flex flex-col gap-2">
-                 <div className="flex flex-wrap justify-end gap-2">
+        )
+    };
+
+    const UploadView = () => (
+        <div className="flex-grow flex flex-col gap-2 p-4 items-center justify-center text-center">
+             <Upload className="h-12 w-12 text-muted-foreground mb-4" />
+             <h3 className="font-semibold">Upload Project</h3>
+             <p className="text-sm text-muted-foreground">Import a project by uploading a .zip file.</p>
+             <input type="file" ref={importZipRef} onChange={handleImportZip} accept=".zip" className="hidden" />
+             <Button onClick={() => importZipRef.current?.click()} size="sm" variant="outline" className="mt-4">
+                <Upload className="mr-2 h-4 w-4" /> Select ZIP File
+            </Button>
+        </div>
+    );
+
+    return (
+        <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                 <div className="flex gap-2">
+                    <Button onClick={() => setIsNewProjectModalOpen(true)} size="sm" variant="outline">
+                        <FolderPlus className="mr-2 h-4 w-4" /> New Project
+                    </Button>
+                </div>
+                 <div className="flex flex-wrap justify-end gap-2 flex-1 min-w-[200px]">
                     <Button onClick={handleDebugWithAI} size="sm" variant="outline" className="flex-1 sm:flex-none" disabled={!activeFile || isDebugging}>
                         {isDebugging ? <Loader className="mr-2 h-4 w-4 animate-spin"/> : <Bug className="mr-2 h-4 w-4"/>}
                         Debug with AI
@@ -631,291 +563,194 @@ Please attach the receipt screenshot.
                     </Button>
                     <Button onClick={saveProject} size="sm" variant="outline" disabled={isSaving || !user} className="flex-1 sm:flex-none">
                         {isSaving ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                        {isSaving ? 'Saving...' : 'Save Project'}
+                        {isSaving ? 'Saving...' : 'Save'}
                     </Button>
                      <Button onClick={handleOpenPreview} size="sm" variant="outline" className="flex-1 sm:flex-none" disabled={!projectFiles.some(f => f.name.endsWith('.html'))}>
                         <Eye className="mr-2 h-4 w-4" /> Preview
                     </Button>
                     <Button onClick={runCode} size="sm" disabled={!projectFiles.some(f => f.name.endsWith('.js'))} className="flex-1 sm:flex-none">
                         <Play className="mr-2 h-4 w-4" />
-                        Run JS
+                        Run
                     </Button>
                 </div>
-                 <Tabs defaultValue="editor" className="h-80 flex flex-col">
-                    <TabsList className="w-full justify-start">
-                        <TabsTrigger value="editor">Editor</TabsTrigger>
-                        <TabsTrigger value="icons">Icon Library</TabsTrigger>
-                        <TabsTrigger value="advanced" onMouseDown={(e) => {
-                             const isAdmin = user?.email === "aziptechinc@gmail.com";
-                             const hasPaid = false; // Placeholder
-                             if (!isAdmin && !hasPaid) e.preventDefault();
-                        }} onClick={(e) => handleAdvancedTabClick(e)}>
-                            <Star className="mr-2 h-4 w-4 text-amber-500"/>
-                             Advanced Editor
-                        </TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="editor" className="flex-grow mt-2">
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 h-[500px]">
+                <div className="lg:col-span-1 flex border rounded-md">
+                   <NavRail />
+                   <div className="flex-1">
+                        {activeView === 'explorer' && <FileExplorer />}
+                        {activeView === 'icons' && <IconLibrary />}
+                        {activeView === 'upload' && <UploadView />}
+                   </div>
+                </div>
+
+                <div className="lg:col-span-3 flex flex-col gap-4 h-full">
+                    <div className="flex-grow">
                         <Textarea
                             value={activeFile?.content || ""}
                             onChange={(e) => handleCodeChange(e.target.value)}
                             className="font-code h-full rounded-md border bg-muted/50 p-4 text-sm flex-grow"
-                            placeholder={!user ? "Please sign in to start coding." : "Write your code here..."}
+                            placeholder={!user ? "Please sign in to start coding." : "Select a file to start editing..."}
                             disabled={!user || !activeFile}
                         />
-                    </TabsContent>
-                    <TabsContent value="icons" className="flex-grow mt-2 flex flex-col gap-2">
-                        <Input placeholder="Search icons..." value={iconSearch} onChange={e => setIconSearch(e.target.value)} />
-                        <ScrollArea className="h-64 border rounded-md p-2">
-                            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
-                                {filteredIcons.map(iconName => (
-                                    <IconDisplay key={iconName} iconName={iconName} />
-                                ))}
-                            </div>
-                        </ScrollArea>
-                    </TabsContent>
-                     <TabsContent value="advanced" className="flex-grow mt-2">
-                        <div className="h-full flex flex-col items-center justify-center bg-muted/50 rounded-md border text-center p-4">
-                           <Star className="h-10 w-10 text-amber-400 mb-4"/>
-                           <h3 className="text-lg font-bold">Advanced Editor Locked</h3>
-                           <p className="text-muted-foreground text-sm max-w-sm">
-                               Upgrade to unlock the advanced editor with features like code completion, syntax highlighting, and integrated debugging.
-                           </p>
-                            <Button className="mt-4" onClick={() => setIsPaymentModalOpen(true)}>
-                                Unlock Now for ₦5,000
+                    </div>
+                    <div className="h-1/3 flex flex-col">
+                        <div className="flex items-center justify-between mb-2">
+                            <h3 className="font-semibold text-sm">Console</h3>
+                            <Button onClick={clearConsole} size="sm" variant="outline">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Clear
                             </Button>
                         </div>
-                    </TabsContent>
-                </Tabs>
-            </div>
-        </div>
-
-         <div className="mt-4">
-             <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold">Console</h3>
-                <Button onClick={clearConsole} size="sm" variant="outline">
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Clear
-                </Button>
-            </div>
-            <div className="font-code h-40 rounded-md border bg-muted/50 p-4 text-sm overflow-auto">
-                {output.length > 0 ? (
-                    output.map((line, index) => (
-                        <pre key={index} className={`whitespace-pre-wrap ${line.startsWith('Error:') ? 'text-red-500' : ''}`}>{'>'} {line}</pre>
-                    ))
-                ) : (
-                    <p className="text-muted-foreground">Output will appear here...</p>
-                )}
-            </div>
-        </div>
-        {!user && <p className="text-xs text-muted-foreground text-center mt-2">Please sign in to save and load your projects.</p>}
-
-        {/* New Project Dialog */}
-        <Dialog open={isNewProjectModalOpen} onOpenChange={setIsNewProjectModalOpen}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Create New Project</DialogTitle>
-                    <DialogDescription>
-                        Choose a template to start your new project.
-                    </DialogDescription>
-                </DialogHeader>
-                <RadioGroup value={newProjectType} onValueChange={(value: "ai" | "website" | "empty") => setNewProjectType(value)} className="grid grid-cols-1 gap-4">
-                     <Label htmlFor="type-ai" className={cn("p-4 rounded-md border-2 has-[:checked]:border-primary flex flex-col gap-2 cursor-pointer", newProjectType === 'ai' && "border-primary")}>
-                        <div className="flex items-center gap-2">
-                            <RadioGroupItem value="ai" id="type-ai" />
-                            <span className="font-semibold flex items-center gap-2"><Sparkles className="text-primary"/> AI-Generated README</span>
-                        </div>
-                        <p className="text-sm text-muted-foreground ml-6">Describe your project, and AI will create a README.md file for you.</p>
-                        {newProjectType === "ai" && (
-                            <div className="ml-6 mt-2">
-                                <Input 
-                                    value={newProjectDescription} 
-                                    onChange={e => setNewProjectDescription(e.target.value)} 
-                                    placeholder="e.g., A simple to-do list app"
-                                />
-                            </div>
-                        )}
-                    </Label>
-                    <Label htmlFor="type-website" className={cn("p-4 rounded-md border-2 has-[:checked]:border-primary flex flex-col gap-2 cursor-pointer", newProjectType === 'website' && "border-primary")}>
-                        <div className="flex items-center gap-2">
-                            <RadioGroupItem value="website" id="type-website" />
-                            <span className="font-semibold flex items-center gap-2"><FileCode2 /> Basic Website</span>
-                        </div>
-                         <p className="text-sm text-muted-foreground ml-6">Includes `index.html`, `style.css`, and `script.js` files with Tailwind CSS.</p>
-                    </Label>
-                     <Label htmlFor="type-empty" className={cn("p-4 rounded-md border-2 has-[:checked]:border-primary flex flex-col gap-2 cursor-pointer", newProjectType === 'empty' && "border-primary")}>
-                         <div className="flex items-center gap-2">
-                            <RadioGroupItem value="empty" id="type-empty" />
-                            <span className="font-semibold flex items-center gap-2"><FileText /> Empty Project</span>
-                        </div>
-                         <p className="text-sm text-muted-foreground ml-6">Starts with a single, empty `script.js` file.</p>
-                    </Label>
-                </RadioGroup>
-                <DialogFooter>
-                    <Button variant="ghost" onClick={() => setIsNewProjectModalOpen(false)}>Cancel</Button>
-                    <Button onClick={handleCreateNewProject} disabled={isGenerating}>
-                        {isGenerating && <Loader className="mr-2 h-4 w-4 animate-spin"/>}
-                        {isGenerating ? 'Generating...' : 'Create Project'}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-        
-        {/* AI Debugger Dialog */}
-        <Dialog open={isDebuggerOpen} onOpenChange={setIsDebuggerOpen}>
-            <DialogContent className="max-w-3xl">
-                <DialogHeader>
-                    <DialogTitle>AI Code Debugger</DialogTitle>
-                    <DialogDescription>
-                       AI analysis of your code. Review the suggestions and apply the corrected code if you wish.
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="py-4 max-h-[60vh] overflow-y-auto">
-                    {isDebugging ? (
-                        <div className="flex items-center justify-center h-40">
-                             <Loader className="mr-2 h-6 w-6 animate-spin"/> Loading Analysis...
-                        </div>
-                    ) : debuggerResult ? (
-                        <div className="space-y-6">
-                            <div>
-                                <h3 className="font-semibold mb-2">Analysis</h3>
-                                <div className="prose dark:prose-invert prose-sm max-w-full p-4 border rounded-md bg-muted/50">
-                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{debuggerResult.analysis}</ReactMarkdown>
-                                </div>
-                            </div>
-                             {debuggerResult.correctedCode && (
-                                <div>
-                                    <h3 className="font-semibold mb-2">Corrected Code</h3>
-                                    <div className="prose dark:prose-invert prose-sm max-w-full p-4 border rounded-md bg-muted/50">
-                                       <pre><code>{debuggerResult.correctedCode}</code></pre>
-                                    </div>
-                                </div>
+                        <div className="font-code h-full rounded-md border bg-muted/50 p-4 text-sm overflow-auto flex-grow">
+                            {output.length > 0 ? (
+                                output.map((line, index) => (
+                                    <pre key={index} className={`whitespace-pre-wrap ${line.startsWith('Error:') ? 'text-red-500' : ''}`}>{'>'} {line}</pre>
+                                ))
+                            ) : (
+                                <p className="text-muted-foreground">Output will appear here...</p>
                             )}
                         </div>
-                    ) : null}
-                </div>
-                <DialogFooter>
-                    <Button variant="ghost" onClick={() => setIsDebuggerOpen(false)}>Close</Button>
-                    {debuggerResult?.correctedCode && (
-                        <Button onClick={applyCorrectedCode}>Apply Corrected Code</Button>
-                    )}
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-        
-        {/* New Folder Dialog */}
-        <Dialog open={isNewFolderModalOpen} onOpenChange={setIsNewFolderModalOpen}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Create New Folder</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-2">
-                    <Label htmlFor="new-folder-name">Folder name</Label>
-                    <Input id="new-folder-name" value={newFolderName} onChange={e => setNewFolderName(e.target.value)} />
-                </div>
-                <DialogFooter>
-                    <Button variant="ghost" onClick={() => setIsNewFolderModalOpen(false)}>Cancel</Button>
-                    <Button onClick={handleCreateFolder}>Create Folder</Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-
-
-         {/* Rename File Dialog */}
-        <Dialog open={isRenameModalOpen} onOpenChange={setIsRenameModalOpen}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Rename File</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-2">
-                    <Label htmlFor="new-file-name">New file name</Label>
-                    <Input id="new-file-name" value={newFileName} onChange={e => setNewFileName(e.target.value)} />
-                </div>
-                <DialogFooter>
-                    <Button variant="ghost" onClick={() => setIsRenameModalOpen(false)}>Cancel</Button>
-                    <Button onClick={handleRenameFile}>Rename</Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-
-        {/* Preview Dialog */}
-        <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-            <DialogContent className="w-screen h-screen max-w-full p-0 sm:p-4">
-                <DialogHeader className="p-4 border-b">
-                    <DialogTitle>Live Preview</DialogTitle>
-                </DialogHeader>
-                <div className="h-full w-full bg-white">
-                    <iframe
-                        srcDoc={previewContent}
-                        title="Live Preview"
-                        className="w-full h-full"
-                        sandbox="allow-scripts"
-                    />
-                </div>
-            </DialogContent>
-        </Dialog>
-
-         {/* Advanced Editor Payment Dialog */}
-        <Dialog open={isPaymentModalOpen} onOpenChange={setIsPaymentModalOpen}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Unlock Advanced Editor</DialogTitle>
-                    <DialogDescription>
-                        To access the advanced editor, please make a payment of ₦5,000.
-                    </DialogDescription>
-                </DialogHeader>
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">Bank Details</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-1 text-sm">
-                        <p><strong>Account Number:</strong> <span className="font-mono text-primary">6118503261</span></p>
-                        <p><strong>Bank:</strong> <span className="font-mono text-primary">OPay</span></p>
-                        <p><strong>Account Name:</strong> <span className="font-mono text-primary">POMARI OSAIN JUSTIN</span></p>
-                    </CardContent>
-                </Card>
-                <form onSubmit={handleAdvancedEditorPaymentSubmit} className="space-y-4">
-                    <p className="text-sm text-muted-foreground">After payment, please fill the form below to confirm.</p>
-                     <div className="space-y-2">
-                        <Label htmlFor="adv-name">Full Name</Label>
-                        <Input id="adv-name" value={paymentFormData.name} onChange={e => setPaymentFormData({...paymentFormData, name: e.target.value})} required />
                     </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="adv-email">Email</Label>
-                        <Input id="adv-email" type="email" value={paymentFormData.email} onChange={e => setPaymentFormData({...paymentFormData, email: e.target.value})} required />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="adv-transactionId">Transaction ID / Reference</Label>
-                        <Input id="adv-transactionId" value={paymentFormData.transactionId} onChange={e => setPaymentFormData({...paymentFormData, transactionId: e.target.value})} placeholder="e.g., 9876543210" required />
+                </div>
+            </div>
+            {!user && <p className="text-xs text-muted-foreground text-center mt-2">Please sign in to save and load your projects.</p>}
+
+            {/* New Project Dialog */}
+            <Dialog open={isNewProjectModalOpen} onOpenChange={setIsNewProjectModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Create New Project</DialogTitle>
+                        <DialogDescription>
+                            Describe your project and let AI generate a README to get you started.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="py-4">
+                        <Label htmlFor="new-project-description">Project Description</Label>
+                        <Textarea
+                            id="new-project-description" 
+                            value={newProjectDescription} 
+                            onChange={e => setNewProjectDescription(e.target.value)} 
+                            placeholder="e.g., A simple to-do list app using HTML, CSS, and vanilla JavaScript."
+                        />
                     </div>
                     <DialogFooter>
-                        <Button variant="ghost" onClick={() => setIsPaymentModalOpen(false)} type="button">Cancel</Button>
-                        <Button type="submit" disabled={isSubmittingPayment}>
-                            {isSubmittingPayment && <Loader className="mr-2 h-4 w-4 animate-spin"/>}
-                            Submit
+                        <Button variant="ghost" onClick={() => setIsNewProjectModalOpen(false)}>Cancel</Button>
+                        <Button onClick={async () => {
+                            if(!newProjectDescription.trim()) return toast({variant: 'destructive', title: 'Description cannot be empty.'});
+                            const result = await generateReadme({ description: newProjectDescription });
+                            if (result.error || !result.result) {
+                                toast({ variant: 'destructive', title: 'Error', description: result.error });
+                            } else {
+                                setProjectFiles([{name: 'README.md', content: result.result.readme}]);
+                                setActiveFileIndex(0);
+                                toast({ title: 'Project Created!' });
+                            }
+                            setIsNewProjectModalOpen(false);
+                            setNewProjectDescription('');
+                        }}>
+                            Create Project
                         </Button>
                     </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
-        
-        <AlertDialog open={isPaymentConfirmOpen} onOpenChange={setIsPaymentConfirmOpen}>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>Redirecting to WhatsApp</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        Please click the button below to open WhatsApp and send your pre-filled payment details to the instructor for confirmation. You will need to manually attach your payment receipt.
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <Button variant="ghost" onClick={() => setIsPaymentConfirmOpen(false)}>Cancel</Button>
-                    <AlertDialogAction asChild>
-                        <a href={paymentWhatsappLink} target="_blank" rel="noopener noreferrer">
-                            Open WhatsApp
-                        </a>
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
-        </>
+                </DialogContent>
+            </Dialog>
+            
+            {/* AI Debugger Dialog */}
+            <Dialog open={isDebuggerOpen} onOpenChange={setIsDebuggerOpen}>
+                <DialogContent className="max-w-3xl">
+                    <DialogHeader>
+                        <DialogTitle>AI Code Debugger</DialogTitle>
+                        <DialogDescription>
+                           AI analysis of your code. Review the suggestions and apply the corrected code if you wish.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="py-4 max-h-[60vh] overflow-y-auto">
+                        {isDebugging ? (
+                            <div className="flex items-center justify-center h-40">
+                                 <Loader className="mr-2 h-6 w-6 animate-spin"/> Loading Analysis...
+                            </div>
+                        ) : debuggerResult ? (
+                            <div className="space-y-6">
+                                <div>
+                                    <h3 className="font-semibold mb-2">Analysis</h3>
+                                    <div className="prose dark:prose-invert prose-sm max-w-full p-4 border rounded-md bg-muted/50">
+                                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{debuggerResult.analysis}</ReactMarkdown>
+                                    </div>
+                                </div>
+                                 {debuggerResult.correctedCode && (
+                                    <div>
+                                        <h3 className="font-semibold mb-2">Corrected Code</h3>
+                                        <div className="prose dark:prose-invert prose-sm max-w-full p-4 border rounded-md bg-muted/50">
+                                           <pre><code>{debuggerResult.correctedCode}</code></pre>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        ) : null}
+                    </div>
+                    <DialogFooter>
+                        <Button variant="ghost" onClick={() => setIsDebuggerOpen(false)}>Close</Button>
+                        {debuggerResult?.correctedCode && (
+                            <Button onClick={applyCorrectedCode}>Apply Corrected Code</Button>
+                        )}
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+            
+            {/* New Folder Dialog */}
+            <Dialog open={isNewFolderModalOpen} onOpenChange={setIsNewFolderModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Create New Folder</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-2 py-4">
+                        <Label htmlFor="new-folder-name">Folder name</Label>
+                        <Input id="new-folder-name" value={newFolderName} onChange={e => setNewFolderName(e.target.value)} />
+                    </div>
+                    <DialogFooter>
+                        <Button variant="ghost" onClick={() => setIsNewFolderModalOpen(false)}>Cancel</Button>
+                        <Button onClick={handleCreateFolder}>Create Folder</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Rename File Dialog */}
+            <Dialog open={isRenameModalOpen} onOpenChange={setIsRenameModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Rename File</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-2 py-4">
+                        <Label htmlFor="new-file-name">New file name</Label>
+                        <Input id="new-file-name" value={newFileName} onChange={e => setNewFileName(e.target.value)} />
+                    </div>
+                    <DialogFooter>
+                        <Button variant="ghost" onClick={() => setIsRenameModalOpen(false)}>Cancel</Button>
+                        <Button onClick={handleRenameFile}>Rename</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Preview Dialog */}
+            <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+                <DialogContent className="w-screen h-screen max-w-full p-0 sm:p-4">
+                    <DialogHeader className="p-4 border-b">
+                        <DialogTitle>Live Preview</DialogTitle>
+                    </DialogHeader>
+                    <div className="h-full w-full bg-white">
+                        <iframe
+                            srcDoc={previewContent}
+                            title="Live Preview"
+                            className="w-full h-full"
+                            sandbox="allow-scripts"
+                        />
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </div>
     );
 }
+
+
+    

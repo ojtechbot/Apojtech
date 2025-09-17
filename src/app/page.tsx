@@ -7,17 +7,9 @@ import { ArrowRight, BookOpen, ShieldCheck, Users, Zap, Star, Quote } from "luci
 import Link from "next/link";
 import Image from "next/image";
 import { courses } from "@/lib/data";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import Autoplay from "embla-carousel-autoplay";
-import banners from "@/app/lib/placeholder-images.json";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { WelcomeBanner } from "@/app/welcome-banner";
 
 const features = [
   {
@@ -68,55 +60,8 @@ const testimonials = [
 
 export default function Dashboard() {
   return (
-    <div className="flex flex-col gap-16 md:gap-24">
-      <Carousel
-        opts={{
-          loop: true,
-        }}
-        plugins={[
-          Autoplay({
-            delay: 5000,
-          }),
-        ]}
-        className="w-full"
-      >
-        <CarouselContent>
-          {banners.homepage.map((banner) => (
-            <CarouselItem key={banner.seed}>
-              <Card className="overflow-hidden">
-                <div className="grid md:grid-cols-2 items-center">
-                  <div className="p-6 sm:p-8 md:p-12 space-y-4">
-                    <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground font-headline">
-                      {banner.title}
-                    </h1>
-                    <p className="text-base sm:text-lg text-muted-foreground">
-                      {banner.description}
-                    </p>
-                    <Button asChild size="lg">
-                      <Link href="/courses">
-                        Explore Courses <ArrowRight className="ml-2 h-5 w-5" />
-                      </Link>
-                    </Button>
-                  </div>
-                  <div className="hidden md:block h-[350px]">
-                    <Image
-                      src={`https://picsum.photos/seed/${banner.seed}/${banner.width}/${banner.height}`}
-                      alt={banner.title}
-                      width={banner.width}
-                      height={banner.height}
-                      className="w-full h-full object-cover"
-                      data-ai-hint={banner.hint}
-                      priority={banner.seed === "1"}
-                    />
-                  </div>
-                </div>
-              </Card>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <CarouselPrevious className="hidden lg:flex" />
-        <CarouselNext className="hidden lg:flex" />
-      </Carousel>
+    <div className="flex flex-col gap-12">
+      <WelcomeBanner />
 
       <section>
         <h2 className="text-2xl sm:text-3xl font-bold text-center font-headline mb-2">

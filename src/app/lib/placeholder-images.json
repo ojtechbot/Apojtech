@@ -3,40 +3,40 @@
   "homepage": [
     {
       "seed": "1",
-      "width": 600,
-      "height": 400,
+      "width": 350,
+      "height": 250,
       "title": "Master In-Demand Tech Skills",
       "description": "From frontend development to AI, our courses are designed to get you job-ready.",
       "hint": "technology code"
     },
     {
       "seed": "2",
-      "width": 600,
-      "height": 400,
+      "width": 350,
+      "height": 250,
       "title": "Build Real-World Projects",
       "description": "Apply what you learn in our interactive code playground and build a portfolio.",
       "hint": "programming design"
     },
     {
       "seed": "3",
-      "width": 600,
-      "height": 400,
+      "width": 350,
+      "height": 250,
       "title": "Join a Thriving Community",
       "description": "Connect with fellow learners and instructors on our discussion boards.",
       "hint": "community collaboration"
     },
     {
       "seed": "4",
-      "width": 600,
-      "height": 400,
+      "width": 350,
+      "height": 250,
       "title": "Personalized AI-Powered Learning",
       "description": "Get instant feedback and tailored support from our intelligent AI tutor.",
       "hint": "artificial intelligence"
     },
     {
       "seed": "5",
-      "width": 600,
-      "height": 400,
+      "width": 350,
+      "height": 250,
       "title": "Start Your Journey Today",
       "description": "Enroll now and take the first step towards your new career in tech.",
       "hint": "journey success"

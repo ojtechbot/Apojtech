@@ -1,9 +1,8 @@
-
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Bug, Upload, Sparkles, Folder, PanelLeft, X } from 'lucide-react';
+import { Play, Trash2, Loader, Save, FilePlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Bug, Upload, PanelLeft, X, Folder } from 'lucide-react';
 import * as icons from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
@@ -23,6 +22,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { IconDisplay } from './icon-display';
 
 interface ProjectFile {
     name: string;
@@ -34,39 +34,6 @@ const initialProject: ProjectFile[] = [{
     content: 'console.log("Hello, World!");'
 }];
 
-
-interface IconDisplayProps {
-    iconName: string;
-}
-
-const IconDisplay = ({ iconName }: IconDisplayProps) => {
-    const { toast } = useToast();
-    const IconComponent = (icons as any)[iconName];
-    const [copied, setCopied] = useState(false);
-
-    const copyToClipboard = (text: string) => {
-        navigator.clipboard.writeText(text);
-        toast({ title: `Copied "${text}"` });
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-    };
-
-    return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <button className="flex flex-col items-center justify-center gap-1 p-2 rounded-md hover:bg-muted text-muted-foreground aspect-square">
-                    <IconComponent className="h-6 w-6" />
-                    <p className="text-xs truncate w-full text-center">{iconName}</p>
-                </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => copyToClipboard(iconName)}>Copy Name</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => copyToClipboard(`<${iconName} />`)}>Copy JSX</DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
-    );
-};
-
 export function CodeEditor() {
     const [projectFiles, setProjectFiles] = useState<ProjectFile[]>(initialProject);
     const [activeFileIndex, setActiveFileIndex] = useState(0);
@@ -75,29 +42,20 @@ export function CodeEditor() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     
-    // New Project state
     const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
     const [newProjectDescription, setNewProjectDescription] = useState("");
 
-    // New Folder state
-    const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
-    const [newFolderName, setNewFolderName] = useState("");
-
-    // Rename file state
     const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
     const [fileToRenameIndex, setFileToRenameIndex] = useState<number | null>(null);
     const [newFileName, setNewFileName] = useState("");
 
-    // Preview state
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     const [previewContent, setPreviewContent] = useState('');
         
-    // AI Debugger State
     const [isDebuggerOpen, setIsDebuggerOpen] = useState(false);
     const [debuggerResult, setDebuggerResult] = useState<{ analysis: string; correctedCode?: string } | null>(null);
     const [isDebugging, setIsDebugging] = useState(false);
 
-    // Main view state
     const [activeView, setActiveView] = useState<'explorer' | 'icons' | 'upload'>('explorer');
 
     const { toast } = useToast();
@@ -113,7 +71,6 @@ export function CodeEditor() {
             }
         });
 
-        // Check for shared project in URL
         const urlParams = new URLSearchParams(window.location.search);
         const sharedProject = urlParams.get('project');
         if (sharedProject) {
@@ -182,20 +139,6 @@ export function CodeEditor() {
             setIsSaving(false);
         }
     }
-    
-    const handleCreateFolder = () => {
-        if (!newFolderName.trim()) {
-            toast({ variant: 'destructive', title: 'Folder name cannot be empty.' });
-            return;
-        }
-        const folderName = newFolderName.trim();
-        // Create a placeholder file inside the folder
-        const placeholderFile = { name: `${folderName}/.placeholder`, content: '' };
-        setProjectFiles([...projectFiles, placeholderFile]);
-        setNewFolderName("");
-        setIsNewFolderModalOpen(false);
-        toast({ title: "Folder created"});
-    };
 
     const handleImportZip = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -221,11 +164,9 @@ export function CodeEditor() {
         } catch (error) {
             toast({ variant: 'destructive', title: 'Import Failed', description: 'Could not read the ZIP file.' });
         } finally {
-            // Reset the input value to allow re-uploading the same file
             if(event.target) event.target.value = "";
         }
     };
-
 
     const addNewFile = (extension: 'html' | 'css' | 'js' | 'txt') => {
         let defaultContent = '';
@@ -326,6 +267,14 @@ export function CodeEditor() {
     };
 
     const handleDeleteFile = (index: number) => {
+        if (projectFiles.length <= 1) {
+            toast({
+                variant: 'destructive',
+                title: 'Cannot delete last file',
+                description: 'You must have at least one file in your project.',
+            });
+            return;
+        }
         const newFiles = projectFiles.filter((_, i) => i !== index);
         setProjectFiles(newFiles);
         if (activeFileIndex >= newFiles.length) {
@@ -425,7 +374,7 @@ export function CodeEditor() {
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <Button variant={activeView === 'icons' ? 'secondary' : 'ghost'} size="icon" onClick={() => setActiveView('icons')}>
-                            <Sparkles />
+                            <icons.Sparkles />
                         </Button>
                     </TooltipTrigger>
                     <TooltipContent side="right"><p>Icon Library</p></TooltipContent>
@@ -458,14 +407,11 @@ export function CodeEditor() {
                             <DropdownMenuItem onClick={() => addNewFile('txt')}>Text (.txt)</DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
-                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setIsNewFolderModalOpen(true)}>
-                        <FolderPlus className="h-4 w-4" />
-                    </Button>
                 </div>
             </CardHeader>
             <CardContent className="p-2">
                 {projectFiles.map((file, index) => (
-                     <div key={index} className="flex items-center group">
+                    <div key={index} className="flex items-center group">
                         <Button 
                             variant={index === activeFileIndex ? "secondary" : "ghost"}
                             className="w-full justify-start h-8 mb-1 flex-1"
@@ -475,10 +421,8 @@ export function CodeEditor() {
                             {file.name.endsWith('.html') && <FileCode2 className="mr-2 h-4 w-4 text-orange-500"/>}
                             {file.name.endsWith('.css') && <FileCode2 className="mr-2 h-4 w-4 text-blue-500"/>}
                             {(file.name.endsWith('.md') || file.name.endsWith('.txt')) && <FileText className="mr-2 h-4 w-4 text-gray-500"/>}
-                            {file.name.includes('/') && !file.name.endsWith('.placeholder') && <Folder className="mr-2 h-4 w-4 text-yellow-500"/>}
-                            <span className="truncate">{file.name.replace(/\/$/, '')}</span>
+                            <span className="truncate">{file.name}</span>
                         </Button>
-                        {!file.name.endsWith('.placeholder') && (
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 opacity-0 group-hover:opacity-100">
@@ -508,7 +452,6 @@ export function CodeEditor() {
                                 </AlertDialog>
                             </DropdownMenuContent>
                         </DropdownMenu>
-                        )}
                     </div>
                 ))}
             </CardContent>
@@ -517,7 +460,7 @@ export function CodeEditor() {
 
     const IconLibrary = () => {
         const [iconSearch, setIconSearch] = useState("");
-        const allIcons = Object.keys(icons).filter(key => key !== 'createLucideIcon' && key !== 'icons');
+        const allIcons = Object.keys(icons).filter(key => key[0] === key[0].toUpperCase() && key !== 'createLucideIcon' && key !== 'icons');
         const filteredIcons = useMemo(() => 
             allIcons.filter(iconName => iconName.toLowerCase().includes(iconSearch.toLowerCase())),
             [iconSearch]
@@ -554,7 +497,7 @@ export function CodeEditor() {
             <div className="flex flex-wrap items-center justify-between gap-2">
                  <div className="flex gap-2">
                     <Button onClick={() => setIsNewProjectModalOpen(true)} size="sm" variant="outline">
-                        <FolderPlus className="mr-2 h-4 w-4" /> New Project
+                        <FilePlus className="mr-2 h-4 w-4" /> New Project
                     </Button>
                 </div>
                  <div className="flex flex-wrap justify-end gap-2 flex-1 min-w-[200px]">
@@ -642,7 +585,6 @@ export function CodeEditor() {
             </div>
             {!user && <p className="text-xs text-muted-foreground text-center mt-2">Please sign in to save and load your projects.</p>}
 
-            {/* New Project Dialog */}
             <Dialog open={isNewProjectModalOpen} onOpenChange={setIsNewProjectModalOpen}>
                 <DialogContent>
                     <DialogHeader>
@@ -681,7 +623,6 @@ export function CodeEditor() {
                 </DialogContent>
             </Dialog>
             
-            {/* AI Debugger Dialog */}
             <Dialog open={isDebuggerOpen} onOpenChange={setIsDebuggerOpen}>
                 <DialogContent className="max-w-3xl">
                     <DialogHeader>
@@ -723,24 +664,6 @@ export function CodeEditor() {
                 </DialogContent>
             </Dialog>
             
-            {/* New Folder Dialog */}
-            <Dialog open={isNewFolderModalOpen} onOpenChange={setIsNewFolderModalOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Create New Folder</DialogTitle>
-                    </DialogHeader>
-                    <div className="space-y-2 py-4">
-                        <Label htmlFor="new-folder-name">Folder name</Label>
-                        <Input id="new-folder-name" value={newFolderName} onChange={e => setNewFolderName(e.target.value)} />
-                    </div>
-                    <DialogFooter>
-                        <Button variant="ghost" onClick={() => setIsNewFolderModalOpen(false)}>Cancel</Button>
-                        <Button onClick={handleCreateFolder}>Create Folder</Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-
-            {/* Rename File Dialog */}
             <Dialog open={isRenameModalOpen} onOpenChange={setIsRenameModalOpen}>
                 <DialogContent>
                     <DialogHeader>

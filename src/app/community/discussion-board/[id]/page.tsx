@@ -117,12 +117,15 @@ export default function DiscussionPostPage() {
 
             await batch.commit();
 
-            addNotification({
-                title: "New Reply to your Post",
-                description: `"${user.displayName || user.email}" replied to your post: "${post.title}"`,
-                path: `/community/discussion-board/${id}`,
-                recipientEmail: post.authorEmail,
-            });
+            // Send notification to the original post author
+            if (post.authorId !== user.uid) {
+              addNotification({
+                  title: "New Reply to your Post",
+                  description: `"${user.displayName || user.email}" replied to your post: "${post.title}"`,
+                  path: `/community/discussion-board/${id}`,
+                  recipientEmail: post.authorEmail,
+              });
+            }
 
             setReplyContent("");
         } catch (error) {

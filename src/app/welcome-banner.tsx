@@ -30,7 +30,7 @@ export function WelcomeBanner() {
                 </div>
                  <div className="hidden md:block">
                     <Image 
-                        src="https://placehold.co/600x400.png"
+                        src="/images/book.jpg"
                         data-ai-hint="abstract geometric"
                         alt="Welcome Banner"
                         width={600}

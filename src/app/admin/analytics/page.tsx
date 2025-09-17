@@ -4,9 +4,11 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { courses, assignments } from "@/lib/data";
 import { Loader } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { db } from '@/lib/firebase';
+import { collection, onSnapshot } from 'firebase/firestore';
+import type { Course, Assignment } from '@/lib/types';
 
 export default function AnalyticsPage() {
   const [lessonsPerCourseData, setLessonsPerCourseData] = useState<any[]>([]);
@@ -14,19 +16,30 @@ export default function AnalyticsPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const lessonsData = courses.map(course => ({
-      name: course.title,
-      lessons: course.lessons.length,
-    }));
-    setLessonsPerCourseData(lessonsData);
+    const coursesUnsubscribe = onSnapshot(collection(db, "courses"), (snapshot) => {
+      const coursesData = snapshot.docs.map(doc => doc.data() as Course);
+      const lessonsData = coursesData.map(course => ({
+        name: course.title,
+        lessons: course.lessons.length,
+      }));
+      setLessonsPerCourseData(lessonsData);
+    });
 
-    const assignmentData = [
-      { name: 'Graded', value: assignments.filter(a => a.status === 'Graded').length, fill: 'hsl(var(--primary))' },
-      { name: 'Submitted', value: assignments.filter(a => a.status === 'Submitted').length, fill: 'hsl(var(--secondary))' },
-      { name: 'Not Submitted', value: assignments.filter(a => a.status === 'Not Submitted').length, fill: 'hsl(var(--muted))' },
-    ].filter(item => item.value > 0);
-    setAssignmentStatusData(assignmentData);
-    setIsLoading(false);
+    const assignmentsUnsubscribe = onSnapshot(collection(db, "assignments"), (snapshot) => {
+        const assignmentsData = snapshot.docs.map(doc => doc.data() as Assignment);
+        const assignmentData = [
+            { name: 'Graded', value: assignmentsData.filter(a => a.status === 'Graded').length, fill: 'hsl(var(--primary))' },
+            { name: 'Submitted', value: assignmentsData.filter(a => a.status === 'Submitted').length, fill: 'hsl(var(--secondary))' },
+            { name: 'Not Submitted', value: assignmentsData.filter(a => a.status === 'Not Submitted').length, fill: 'hsl(var(--muted))' },
+        ].filter(item => item.value > 0);
+        setAssignmentStatusData(assignmentData);
+        setIsLoading(false);
+    });
+
+    return () => {
+        coursesUnsubscribe();
+        assignmentsUnsubscribe();
+    }
   }, []);
   
   if (isLoading) {

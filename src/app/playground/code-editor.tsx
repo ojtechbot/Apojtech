@@ -3,16 +3,16 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Bug, Upload, Star, Folder, Sparkles } from 'lucide-react';
+import { Play, Trash2, Loader, Save, FilePlus, FolderPlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Bug, Upload, Sparkles, Folder, PanelLeft, X } from 'lucide-react';
 import * as icons from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { auth, db } from '@/lib/firebase';
-import { doc, setDoc, getDoc, collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, getDoc } from "firebase/firestore";
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { generateReadme, debugCodeAction } from './actions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import JSZip from 'jszip';
@@ -29,22 +29,26 @@ interface ProjectFile {
     content: string;
 }
 
-interface IconDisplayProps {
-    iconName: string;
-}
-
 const initialProject: ProjectFile[] = [{
     name: "script.js",
     content: 'console.log("Hello, World!");'
 }];
 
-function IconDisplay({ iconName }: IconDisplayProps) {
+
+interface IconDisplayProps {
+    iconName: string;
+}
+
+const IconDisplay = ({ iconName }: IconDisplayProps) => {
     const { toast } = useToast();
     const IconComponent = (icons as any)[iconName];
+    const [copied, setCopied] = useState(false);
 
     const copyToClipboard = (text: string) => {
         navigator.clipboard.writeText(text);
         toast({ title: `Copied "${text}"` });
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
     };
 
     return (
@@ -61,7 +65,7 @@ function IconDisplay({ iconName }: IconDisplayProps) {
             </DropdownMenuContent>
         </DropdownMenu>
     );
-}
+};
 
 export function CodeEditor() {
     const [projectFiles, setProjectFiles] = useState<ProjectFile[]>(initialProject);
@@ -102,9 +106,10 @@ export function CodeEditor() {
      useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             setUser(currentUser);
-            setIsLoading(false);
             if (currentUser) {
                 loadProject(currentUser);
+            } else {
+                 setIsLoading(false);
             }
         });
 
@@ -146,6 +151,8 @@ export function CodeEditor() {
                 title: "Error loading project",
                 description: "Could not load your saved project from Firestore.",
             });
+        } finally {
+            setIsLoading(false);
         }
     }
 
@@ -291,7 +298,7 @@ export function CodeEditor() {
             </html>
         `;
         setPreviewContent(srcDoc);
-        setIsPreviewOpen(true);
+        setIsPreviewOpen(prev => !prev);
     };
     
     const clearConsole = () => setOutput([]);
@@ -566,7 +573,8 @@ export function CodeEditor() {
                         {isSaving ? 'Saving...' : 'Save'}
                     </Button>
                      <Button onClick={handleOpenPreview} size="sm" variant="outline" className="flex-1 sm:flex-none" disabled={!projectFiles.some(f => f.name.endsWith('.html'))}>
-                        <Eye className="mr-2 h-4 w-4" /> Preview
+                        <Eye className="mr-2 h-4 w-4" />
+                        {isPreviewOpen ? 'Close Preview' : 'Preview'}
                     </Button>
                     <Button onClick={runCode} size="sm" disabled={!projectFiles.some(f => f.name.endsWith('.js'))} className="flex-1 sm:flex-none">
                         <Play className="mr-2 h-4 w-4" />
@@ -575,7 +583,7 @@ export function CodeEditor() {
                 </div>
             </div>
             
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 h-[500px]">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 h-[60vh]">
                 <div className="lg:col-span-1 flex border rounded-md">
                    <NavRail />
                    <div className="flex-1">
@@ -585,7 +593,7 @@ export function CodeEditor() {
                    </div>
                 </div>
 
-                <div className="lg:col-span-3 flex flex-col gap-4 h-full">
+                <div className={cn("flex flex-col gap-4 h-full", isPreviewOpen ? 'lg:col-span-2' : 'lg:col-span-3')}>
                     <div className="flex-grow">
                         <Textarea
                             value={activeFile?.content || ""}
@@ -614,6 +622,23 @@ export function CodeEditor() {
                         </div>
                     </div>
                 </div>
+
+                {isPreviewOpen && (
+                    <div className="lg:col-span-1 flex flex-col border rounded-md">
+                         <div className="p-2 border-b flex-row items-center justify-between flex">
+                            <h3 className="text-sm font-semibold">Web Viewer</h3>
+                             <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setIsPreviewOpen(false)}>
+                                <X className="h-4 w-4" />
+                            </Button>
+                        </div>
+                        <iframe
+                            srcDoc={previewContent}
+                            title="Live Preview"
+                            className="w-full h-full bg-white"
+                            sandbox="allow-scripts"
+                        />
+                    </div>
+                )}
             </div>
             {!user && <p className="text-xs text-muted-foreground text-center mt-2">Please sign in to save and load your projects.</p>}
 
@@ -731,26 +756,6 @@ export function CodeEditor() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-
-            {/* Preview Dialog */}
-            <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-                <DialogContent className="w-screen h-screen max-w-full p-0 sm:p-4">
-                    <DialogHeader className="p-4 border-b">
-                        <DialogTitle>Live Preview</DialogTitle>
-                    </DialogHeader>
-                    <div className="h-full w-full bg-white">
-                        <iframe
-                            srcDoc={previewContent}
-                            title="Live Preview"
-                            className="w-full h-full"
-                            sandbox="allow-scripts"
-                        />
-                    </div>
-                </DialogContent>
-            </Dialog>
         </div>
     );
 }
-
-
-    

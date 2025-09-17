@@ -1,8 +1,9 @@
+
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Trash2, Loader, Save, FilePlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Bug, Upload, PanelLeft, X, Folder } from 'lucide-react';
+import { Play, Trash2, Loader, Save, FilePlus, FileText, FileCode2, MoreVertical, FilePenLine, Share2, Download, Eye, Bot, Bug, Upload, PanelLeft, X, Sparkles } from 'lucide-react';
 import * as icons from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
@@ -11,7 +12,7 @@ import { doc, setDoc, getDoc } from "firebase/firestore";
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { generateReadme, debugCodeAction } from './actions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { AlertDialog, AlertDialogTrigger, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import JSZip from 'jszip';
@@ -366,7 +367,7 @@ export function CodeEditor() {
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <Button variant={activeView === 'explorer' ? 'secondary' : 'ghost'} size="icon" onClick={() => setActiveView('explorer')}>
-                            <Folder />
+                            <FileCode2 />
                         </Button>
                     </TooltipTrigger>
                     <TooltipContent side="right"><p>File Explorer</p></TooltipContent>
@@ -374,7 +375,7 @@ export function CodeEditor() {
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <Button variant={activeView === 'icons' ? 'secondary' : 'ghost'} size="icon" onClick={() => setActiveView('icons')}>
-                            <icons.Sparkles />
+                            <Sparkles />
                         </Button>
                     </TooltipTrigger>
                     <TooltipContent side="right"><p>Icon Library</p></TooltipContent>

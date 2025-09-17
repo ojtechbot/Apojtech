@@ -1,27 +1,48 @@
 
+"use client";
+
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ArrowRight, BookOpen, Search, Loader } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
 import type { Course } from "@/lib/types";
 import { CourseImageFallback } from "@/components/course-image-fallback";
 
-async function getCourses(): Promise<Course[]> {
-    try {
+export default function CoursesPage() {
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [filteredCourses, setFilteredCourses] = useState<Course[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  
+  useEffect(() => {
+    async function getCourses() {
+      try {
         const coursesQuery = query(collection(db, "courses"), orderBy("createdAt", "desc"));
         const coursesSnapshot = await getDocs(coursesQuery);
-        return coursesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Course);
-    } catch (error) {
+        const coursesData = coursesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Course);
+        setCourses(coursesData);
+        setFilteredCourses(coursesData);
+      } catch (error) {
         console.error("Error fetching courses:", error);
-        return [];
+      } finally {
+        setIsLoading(false);
+      }
     }
-}
+    getCourses();
+  }, []);
 
-export default async function CoursesPage() {
-  const courses = await getCourses();
+  useEffect(() => {
+    const results = courses.filter(course =>
+      course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      course.description.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setFilteredCourses(results);
+  }, [searchTerm, courses]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -33,9 +54,24 @@ export default async function CoursesPage() {
           Browse our catalog of expert-led courses.
         </p>
       </div>
-      {courses.length > 0 ? (
+
+       <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <Input 
+            placeholder="Search for courses by title or description..." 
+            className="pl-10 h-12" 
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+      </div>
+
+      {isLoading ? (
+        <div className="flex justify-center items-center py-20">
+          <Loader className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : filteredCourses.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {courses.map((course) => (
+            {filteredCourses.map((course) => (
             <Card key={course.id} className="flex flex-col overflow-hidden group">
                 <div className="relative aspect-[16/9]">
                 {course.image ? (
@@ -73,12 +109,10 @@ export default async function CoursesPage() {
       ) : (
          <Card className="flex flex-col items-center justify-center p-12 text-center border-dashed">
             <BookOpen className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-xl font-semibold">No courses available yet</h3>
-            <p className="text-muted-foreground mt-2">Please check back later for our course catalog.</p>
+            <h3 className="text-xl font-semibold">No courses found</h3>
+            <p className="text-muted-foreground mt-2">Try adjusting your search term or check back later.</p>
         </Card>
       )}
     </div>
   );
 }
-
-    

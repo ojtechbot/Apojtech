@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Calendar, Clock, User, Check, FileText, Video, File, ListVideo, Bot } from "lucide-react";
+import { Calendar, Clock, User, Check, FileText, Video, File, ListVideo, Bot, Lock } from "lucide-react";
 import { CourseContent } from "./course-content";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,8 @@ import { CourseHelper } from "./course-helper";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Course, Lesson } from "@/lib/types";
 import { CourseImageFallback } from "@/components/course-image-fallback";
+import { useAuth } from "@/hooks/use-auth";
+import Link from "next/link";
 
 function LessonContentDisplay({ lesson }: { lesson: Lesson | null }) {
     if (!lesson) {
@@ -68,6 +70,7 @@ export function CourseClientPage({ course }: { course: Course }) {
   const params = useParams();
   const id = params.id as string;
   const { toast } = useToast();
+  const { user, loading: authLoading } = useAuth();
   const [isCourseHelperOpen, setIsCourseHelperOpen] = useState(false);
   
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
@@ -95,6 +98,34 @@ export function CourseClientPage({ course }: { course: Course }) {
         case 'pdf': return <File className="h-4 w-4" />;
         default: return <FileText className="h-4 w-4" />;
     }
+  }
+
+  if (authLoading) {
+      return (
+          <div className="grid gap-8 md:grid-cols-3 lg:grid-cols-4">
+              <div className="md:col-span-2 lg:col-span-3 flex flex-col gap-8">
+                  <Skeleton className="h-10 w-1/2" />
+                  <Card><CardContent className="p-6"><Skeleton className="h-64 w-full" /></CardContent></Card>
+              </div>
+              <div className="md:col-span-1 lg:col-span-1 flex flex-col gap-8">
+                  <Card><CardContent className="p-6"><Skeleton className="h-32 w-full" /></CardContent></Card>
+                  <Card><CardContent className="p-6"><Skeleton className="h-48 w-full" /></CardContent></Card>
+              </div>
+          </div>
+      )
+  }
+
+  if (!user) {
+      return (
+          <Card className="flex flex-col items-center justify-center p-12 text-center border-dashed">
+              <Lock className="h-12 w-12 text-muted-foreground mb-4" />
+              <h3 className="text-xl font-semibold">Access Denied</h3>
+              <p className="text-muted-foreground mt-2">Please sign in to access this course.</p>
+              <Button asChild className="mt-4">
+                  <Link href="/auth">Sign In</Link>
+              </Button>
+          </Card>
+      )
   }
 
   return (
@@ -215,5 +246,3 @@ export function CourseClientPage({ course }: { course: Course }) {
     </>
   );
 }
-
-    

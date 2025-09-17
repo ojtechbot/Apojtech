@@ -67,6 +67,34 @@ body {
     }
 ];
 
+// New component to display a single icon and manage its own state
+function IconDisplay({ iconName }: { iconName: string }) {
+    const { toast } = useToast();
+    const [copied, setCopied] = useState(false);
+    const IconComponent = (icons as any)[iconName];
+
+    const copyToClipboard = (text: string) => {
+        navigator.clipboard.writeText(text);
+        setCopied(true);
+        toast({ title: `Copied "${text}"` });
+        setTimeout(() => setCopied(false), 2000);
+    };
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <button className="flex flex-col items-center justify-center gap-1 p-2 rounded-md hover:bg-muted text-muted-foreground aspect-square">
+                    <IconComponent className="h-6 w-6" />
+                    <p className="text-xs truncate w-full text-center">{iconName}</p>
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => copyToClipboard(iconName)}>Copy Name</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => copyToClipboard(`<${iconName} />`)}>Copy JSX</DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
 
 export function CodeEditor() {
     const [projectFiles, setProjectFiles] = useState<ProjectFile[]>(initialProject);
@@ -640,32 +668,9 @@ Please attach the receipt screenshot.
                         <Input placeholder="Search icons..." value={iconSearch} onChange={e => setIconSearch(e.target.value)} />
                         <ScrollArea className="h-64 border rounded-md p-2">
                             <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
-                                {filteredIcons.map(iconName => {
-                                    const IconComponent = (icons as any)[iconName];
-                                    const [copied, setCopied] = useState(false);
-                                    
-                                    const copyToClipboard = (text: string) => {
-                                        navigator.clipboard.writeText(text);
-                                        setCopied(true);
-                                        toast({ title: `Copied "${text}"`});
-                                        setTimeout(() => setCopied(false), 2000);
-                                    }
-
-                                    return (
-                                        <DropdownMenu key={iconName}>
-                                            <DropdownMenuTrigger asChild>
-                                                <button className="flex flex-col items-center justify-center gap-1 p-2 rounded-md hover:bg-muted text-muted-foreground aspect-square">
-                                                    <IconComponent className="h-6 w-6" />
-                                                    <p className="text-xs truncate w-full text-center">{iconName}</p>
-                                                </button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent>
-                                                <DropdownMenuItem onClick={() => copyToClipboard(iconName)}>Copy Name</DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => copyToClipboard(`<${iconName} />`)}>Copy JSX</DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    )
-                                })}
+                                {filteredIcons.map(iconName => (
+                                    <IconDisplay key={iconName} iconName={iconName} />
+                                ))}
                             </div>
                         </ScrollArea>
                     </TabsContent>

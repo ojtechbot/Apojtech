@@ -15,6 +15,7 @@ import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
 import type { Course } from "@/lib/types";
 import { CourseImageFallback } from "@/components/course-image-fallback";
 import { useAuth } from "@/hooks/use-auth";
+import { useRouter } from "next/navigation";
 
 const features = [
   {
@@ -76,15 +77,26 @@ async function getFeaturedCourses(): Promise<Course[]> {
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const router = useRouter();
   const [courses, setCourses] = useState<Course[]>([]);
 
   useEffect(() => {
+    if (user && user.email === "aziptechinc@gmail.com") {
+      router.replace('/admin/dashboard');
+      return;
+    }
+
     async function fetchCourses() {
       const featuredCourses = await getFeaturedCourses();
       setCourses(featuredCourses);
     }
     fetchCourses();
-  }, []);
+  }, [user, router]);
+
+  // Don't render the student dashboard if we are redirecting the admin
+  if (user && user.email === "aziptechinc@gmail.com") {
+    return null;
+  }
 
   return (
     <div className="flex flex-col gap-12">

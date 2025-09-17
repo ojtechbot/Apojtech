@@ -18,32 +18,32 @@ import {
     generateLessonAudio,
     type GenerateLessonAudioInput,
 } from "@/ai/flows/generate-lesson-audio-flow";
+import {
+  gradeAssignment,
+  type GradeAssignmentInput,
+  type GradeAssignmentOutput,
+} from "@/ai/flows/grade-assignment-flow";
 import { db, storage } from "@/lib/firebase";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { ref, uploadString, getDownloadURL } from "firebase/storage";
 import type { Course } from "@/lib/types";
 
-// This action now handles both course structure and banner image generation.
 export async function createCourseAndBannerAction(
   values: CreateCourseFromContentInput
 ): Promise<{ result: { course: Course } | null; error: string | null }> {
   try {
-    // Step 1: Generate course structure from content
     const courseResult = await createCourseFromContent(values);
     if(!courseResult.course) throw new Error("Course content generation failed.");
     
-    // Step 2: Generate banner image from course title and description
     const imageResult = await generateCourseImage({
       title: courseResult.course.title,
       description: courseResult.course.description,
     });
 
-    // Step 3: Upload the generated image to Firebase Storage
     const storageRef = ref(storage, `course_banners/${Date.now()}.png`);
     const uploadResult = await uploadString(storageRef, imageResult.imageDataUri.split(',')[1], 'base64', { contentType: 'image/png' });
     const imageURL = await getDownloadURL(uploadResult.ref);
 
-    // Step 4: Assemble the full course object with the image URL
     const newCourseData: Omit<Course, 'id'> = {
       ...courseResult.course,
       image: imageURL,
@@ -55,7 +55,6 @@ export async function createCourseAndBannerAction(
       createdAt: serverTimestamp(),
     };
     
-    // Step 5: Save the new course to Firestore
     const docRef = await addDoc(collection(db, "courses"), newCourseData);
     
     return { result: { course: { ...newCourseData, id: docRef.id, createdAt: new Date() } }, error: null };
@@ -97,4 +96,19 @@ export async function generateAudioAction(values: GenerateLessonAudioInput): Pro
         console.error("Audio generation error:", e);
         return { audioUrl: null, error: "Failed to generate or save audio." };
     }
+}
+
+export async function gradeSubmissionAction(
+  values: GradeAssignmentInput
+): Promise<{ result: GradeAssignmentOutput | null; error: string | null }> {
+  try {
+    const result = await gradeAssignment(values);
+    return { result, error: null };
+  } catch (e: any) {
+    console.error("Grading error:", e);
+    return {
+      result: null,
+      error: "An error occurred while grading the submission. Please try again.",
+    };
+  }
 }

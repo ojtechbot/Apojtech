@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useNotifications } from "@/hooks/use-notifications";
-import { gradeSubmission } from "./actions";
+import { gradeSubmissionAction } from "@/app/admin/courses/actions";
 import type { GradeAssignmentOutput } from "@/ai/flows/grade-assignment-flow";
 import type { Assignment } from "@/lib/types";
 import { db } from "@/lib/firebase";
@@ -50,7 +50,7 @@ export function AssignmentClientPage({ assignment: initialAssignment }: Assignme
     setError(null);
     setGradingResult(null);
 
-    const result = await gradeSubmission({
+    const result = await gradeSubmissionAction({
       assignmentTitle: assignment.title,
       assignmentDescription: assignment.description,
       studentSubmission: submission,
@@ -200,5 +200,3 @@ export function AssignmentClientPage({ assignment: initialAssignment }: Assignme
     </div>
   );
 }
-
-    

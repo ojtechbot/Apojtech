@@ -558,15 +558,7 @@ Please attach the receipt screenshot.
                         Run JS
                     </Button>
                 </div>
-                 <Tabs defaultValue="standard" onValueChange={(value) => {
-                    if (value === 'advanced') {
-                         const isAdmin = user?.email === "aziptechinc@gmail.com";
-                         const hasPaid = false; // Placeholder
-                         if (!isAdmin && !hasPaid) {
-                             setIsPaymentModalOpen(true);
-                         }
-                    }
-                 }}>
+                 <Tabs defaultValue="standard">
                     <TabsList>
                         <TabsTrigger value="standard">Standard Editor</TabsTrigger>
                         <TabsTrigger value="advanced" onMouseDown={(e) => {
@@ -588,13 +580,16 @@ Please attach the receipt screenshot.
                         />
                     </TabsContent>
                      <TabsContent value="advanced">
-                        <Textarea
-                            value={activeFile?.content || ""}
-                            onChange={(e) => handleCodeChange(e.target.value)}
-                            className="font-code h-80 rounded-md border bg-muted/50 p-4 text-sm flex-grow"
-                            placeholder={"Advanced Monaco editor will be here. For now, enjoy the same great editor!"}
-                            disabled={!user || !activeFile}
-                        />
+                        <div className="h-80 flex flex-col items-center justify-center bg-muted/50 rounded-md border text-center p-4">
+                           <Star className="h-10 w-10 text-amber-400 mb-4"/>
+                           <h3 className="text-lg font-bold">Advanced Editor Locked</h3>
+                           <p className="text-muted-foreground text-sm max-w-sm">
+                               Upgrade to unlock the advanced editor with features like code completion, syntax highlighting, and integrated debugging.
+                           </p>
+                            <Button className="mt-4" onClick={() => setIsPaymentModalOpen(true)}>
+                                Unlock Now for ₦5,000
+                            </Button>
+                        </div>
                     </TabsContent>
                 </Tabs>
             </div>

@@ -548,8 +548,24 @@ Please attach the receipt screenshot.
                     </Button>
                 </div>
                  <Card className="flex-grow">
-                    <CardHeader className="p-2 border-b">
-                        <CardTitle className="text-sm">Files</CardTitle>
+                    <CardHeader className="p-2 border-b flex-row items-center justify-between">
+                        <CardTitle className="text-sm">File Explorer</CardTitle>
+                         <div className="flex gap-1">
+                             <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button size="icon" variant="ghost" className="h-7 w-7"><FilePlus className="h-4 w-4" /></Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    <DropdownMenuItem onClick={() => addNewFile('js')}>JavaScript (.js)</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => addNewFile('html')}>HTML (.html)</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => addNewFile('css')}>CSS (.css)</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => addNewFile('txt')}>Text (.txt)</DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setIsNewFolderModalOpen(true)}>
+                                <FolderPlus className="h-4 w-4" />
+                            </Button>
+                        </div>
                     </CardHeader>
                     <CardContent className="p-2">
                         {projectFiles.map((file, index) => (
@@ -559,17 +575,17 @@ Please attach the receipt screenshot.
                                     className="w-full justify-start h-8 mb-1 flex-1"
                                     onClick={() => setActiveFileIndex(index)}
                                 >
-                                    {file.name.endsWith('.js') && <FileCode2 className="mr-2 h-4 w-4"/>}
-                                    {(file.name.endsWith('.html') || file.name.endsWith('.css')) && <FileCode2 className="mr-2 h-4 w-4"/>}
-                                    {file.name.endsWith('.md') && <FileText className="mr-2 h-4 w-4"/>}
-                                    {file.name.endsWith('.txt') && <FileText className="mr-2 h-4 w-4"/>}
+                                    {file.name.endsWith('.js') && <FileCode2 className="mr-2 h-4 w-4 text-yellow-500"/>}
+                                    {file.name.endsWith('.html') && <FileCode2 className="mr-2 h-4 w-4 text-orange-500"/>}
+                                    {file.name.endsWith('.css') && <FileCode2 className="mr-2 h-4 w-4 text-blue-500"/>}
+                                    {(file.name.endsWith('.md') || file.name.endsWith('.txt')) && <FileText className="mr-2 h-4 w-4 text-gray-500"/>}
                                     {file.name.includes('/') && !file.name.endsWith('.placeholder') && <Folder className="mr-2 h-4 w-4 text-yellow-500"/>}
                                     <span className="truncate">{file.name.replace(/\/$/, '')}</span>
                                 </Button>
                                 {!file.name.endsWith('.placeholder') && (
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 opacity-50 group-hover:opacity-100">
+                                        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 opacity-0 group-hover:opacity-100">
                                             <MoreVertical className="h-4 w-4" />
                                         </Button>
                                     </DropdownMenuTrigger>
@@ -579,7 +595,7 @@ Please attach the receipt screenshot.
                                         </DropdownMenuItem>
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
-                                                <Button variant="ghost" className="w-full justify-start h-auto font-normal text-destructive hover:text-destructive px-2 py-1.5 text-sm relative select-none items-center rounded-sm">
+                                                <button className="relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 w-full text-destructive">
                                                     <Trash2 className="mr-2 h-4 w-4"/> Delete
                                                 </Button>
                                             </AlertDialogTrigger>
@@ -599,22 +615,6 @@ Please attach the receipt screenshot.
                                 )}
                             </div>
                         ))}
-                        <div className="flex gap-2 mt-2">
-                             <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button size="sm" variant="outline" className="w-full"><FilePlus className="mr-2 h-4 w-4" /> Add File</Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                    <DropdownMenuItem onClick={() => addNewFile('js')}>JavaScript (.js)</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => addNewFile('html')}>HTML (.html)</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => addNewFile('css')}>CSS (.css)</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => addNewFile('txt')}>Text (.txt)</DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                             <Button size="sm" variant="outline" className="w-full" onClick={() => setIsNewFolderModalOpen(true)}>
-                                <FolderPlus className="mr-2 h-4 w-4" /> Add Folder
-                            </Button>
-                        </div>
                     </CardContent>
                 </Card>
             </div>

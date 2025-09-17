@@ -167,6 +167,7 @@ export default function ProfileSettingsPage() {
       return;
     }
     setIsGenerating(true);
+    setGeneratedAvatar(null);
     const result = await generateAvatarAction({ description: generatorPrompt });
     if (result.error || !result.result) {
       toast({ variant: "destructive", title: "Generation Failed", description: result.error });
@@ -188,10 +189,11 @@ export default function ProfileSettingsPage() {
 
   const uploadAvatar = async (dataUri: string): Promise<string | null> => {
     if (!user) return null;
-    // We expect a data URI like 'data:image/png;base64,iVBORw0KGgo...'
     const storageRef = ref(storage, `avatars/${user.uid}/profile.png`);
     try {
-        const snapshot = await uploadString(storageRef, dataUri, 'data_url');
+        // Correctly handle the data URI by splitting it
+        const base64Data = dataUri.split(',')[1];
+        const snapshot = await uploadString(storageRef, base64Data, 'base64', { contentType: 'image/png' });
         const downloadURL = await getDownloadURL(snapshot.ref);
         return downloadURL;
     } catch (error) {

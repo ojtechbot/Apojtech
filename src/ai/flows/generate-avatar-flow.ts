@@ -17,7 +17,11 @@ const GenerateAvatarInputSchema = z.object({
 export type GenerateAvatarInput = z.infer<typeof GenerateAvatarInputSchema>;
 
 const GenerateAvatarOutputSchema = z.object({
-  avatarDataUri: z.string().describe("The generated avatar image as a data URI, which must include a MIME type and use Base64 encoding. Expected format: 'data:image/png;base64,<encoded_data>'."),
+  avatarDataUri: z
+    .string()
+    .describe(
+      "The generated avatar image as a data URI, which must include a MIME type and use Base64 encoding. Expected format: 'data:image/png;base64,<encoded_data>'."
+    ),
 });
 export type GenerateAvatarOutput = z.infer<typeof GenerateAvatarOutputSchema>;
 
@@ -34,23 +38,19 @@ const generateAvatarFlow = ai.defineFlow(
     outputSchema: GenerateAvatarOutputSchema,
   },
   async input => {
-    const response = await ai.generate({
-      // IMPORTANT: ONLY this model can generate images.
-      model: 'googleai/gemini-2.0-flash-preview-image-generation',
+    const {media} = await ai.generate({
+      // Use the recommended model for text-to-image generation.
+      model: 'googleai/imagen-4.0-fast-generate-001',
       prompt: `Generate a square profile picture avatar based on the following description: "${input.description}". The avatar should be clean, modern, and suitable for a user profile.`,
       config: {
-        // You MUST request both TEXT and IMAGE modalities.
-        responseModalities: ['TEXT', 'IMAGE'],
-        // Request a square aspect ratio for the avatar
         aspectRatio: '1:1',
       },
     });
 
-    const media = response.media();
     if (!media?.url) {
       throw new Error('Image generation failed to return an avatar.');
     }
-    
+
     return {
       avatarDataUri: media.url,
     };

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { MoreVertical, PlusCircle, Download, Loader, Trash2, Eye } from "lucide-react";
+import { MoreVertical, PlusCircle, Download, Loader, Trash2, Eye, Sparkles } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,14 +20,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from '@/components/ui/label';
 import Link from "next/link";
-import { createCourseFromContentAction } from "./actions";
+import { createCourseFromContentAction, generateQuizAction } from "./actions";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { db } from "@/lib/firebase";
 import { collection, onSnapshot, addDoc, serverTimestamp, deleteDoc, doc } from "firebase/firestore";
 import { CourseImageFallback } from "@/components/course-image-fallback";
-import type { Course } from "@/lib/types";
+import type { Course, Lesson } from "@/lib/types";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const emptyCourse: Omit<Course, 'id' | 'lessons' | 'schedule' | 'createdAt'> = {
   title: "",
@@ -45,11 +46,16 @@ export default function AdminCoursesPage() {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
   
   const [importContent, setImportContent] = useState("");
   const [isImporting, setIsImporting] = useState(false);
   const [newCourseData, setNewCourseData] = useState(emptyCourse);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+
+  // For Quiz Generation
+  const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
+  const [selectedLessons, setSelectedLessons] = useState<Lesson[]>([]);
 
   const { toast } = useToast();
 
@@ -125,6 +131,48 @@ export default function AdminCoursesPage() {
     setIsViewModalOpen(true);
   }
 
+  const handleOpenQuizGenerator = (course: Course) => {
+    setSelectedCourse(course);
+    setSelectedLessons([]);
+    setIsQuizModalOpen(true);
+  };
+
+  const handleLessonSelection = (lesson: Lesson) => {
+    setSelectedLessons(prev => {
+        if (prev.find(l => l.id === lesson.id)) {
+            return prev.filter(l => l.id !== lesson.id);
+        } else {
+            return [...prev, lesson];
+        }
+    })
+  };
+
+  const handleGenerateQuiz = async () => {
+      if (!selectedCourse || selectedLessons.length === 0) {
+          toast({variant: "destructive", title: "No lessons selected", description: "Please select at least one lesson to generate a quiz."});
+          return;
+      }
+      setIsGeneratingQuiz(true);
+      
+      const content = selectedLessons.map(l => `Lesson: ${l.title}\n${l.content}`).join('\n\n---\n\n');
+      const result = await generateQuizAction({ courseTitle: selectedCourse.title, content });
+
+      if (result.error || !result.result) {
+          toast({variant: "destructive", title: "Quiz Generation Failed", description: result.error});
+      } else {
+          const newQuiz = {
+              ...result.result.quiz,
+              createdAt: serverTimestamp(),
+          };
+          await addDoc(collection(db, "quizzes"), newQuiz);
+          toast({title: "Quiz Generated!", description: `A new quiz for "${selectedCourse.title}" has been created.`});
+          setIsQuizModalOpen(false);
+      }
+      
+      setIsGeneratingQuiz(false);
+  };
+
+
   const CourseTableSkeleton = () => (
     <div className="space-y-4">
         <Skeleton className="h-16 w-full" />
@@ -178,7 +226,7 @@ export default function AdminCoursesPage() {
                           Instructor
                       </TableHead>
                       <TableHead className="hidden md:table-cell">
-                          Duration
+                          Lessons
                       </TableHead>
                       <TableHead>
                           <span className="sr-only">Actions</span>
@@ -208,8 +256,8 @@ export default function AdminCoursesPage() {
                           <TableCell className="hidden md:table-cell">
                           {course.instructor}
                           </TableCell>
-                          <TableCell className="hidden md:table-cell">
-                          {course.duration}
+                           <TableCell className="hidden md:table-cell">
+                          {course.lessons.length}
                           </TableCell>
                           <TableCell>
                           <DropdownMenu>
@@ -227,6 +275,10 @@ export default function AdminCoursesPage() {
                                   <Link href={`/admin/courses/edit/${course.id}`} passHref>
                                       <DropdownMenuItem>Edit</DropdownMenuItem>
                                   </Link>
+                                  <DropdownMenuItem onClick={() => handleOpenQuizGenerator(course)}>
+                                      <Sparkles className="mr-2 h-4 w-4 text-primary" />
+                                      Generate Quiz
+                                  </DropdownMenuItem>
                                   <DropdownMenuSeparator />
                                    <AlertDialog>
                                         <AlertDialogTrigger asChild>
@@ -373,8 +425,43 @@ export default function AdminCoursesPage() {
                 )}
             </DialogContent>
         </Dialog>
+
+        {/* Generate Quiz Dialog */}
+        <Dialog open={isQuizModalOpen} onOpenChange={setIsQuizModalOpen}>
+            <DialogContent>
+                 {selectedCourse && (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>Generate Quiz for &quot;{selectedCourse.title}&quot;</DialogTitle>
+                            <DialogDescription>Select the lessons you want to include in the quiz. The AI will generate questions based on the content.</DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto">
+                            {selectedCourse.lessons.length > 0 ? selectedCourse.lessons.map(lesson => (
+                                <div key={lesson.id} className="flex items-center space-x-2 p-2 rounded-md hover:bg-muted">
+                                    <Checkbox
+                                        id={`lesson-${lesson.id}`}
+                                        onCheckedChange={() => handleLessonSelection(lesson)}
+                                        checked={selectedLessons.some(l => l.id === lesson.id)}
+                                    />
+                                    <label htmlFor={`lesson-${lesson.id}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 flex-1 cursor-pointer">
+                                        {lesson.title}
+                                    </label>
+                                </div>
+                            )) : (
+                                <p className="text-muted-foreground text-center">This course has no lessons to generate a quiz from.</p>
+                            )}
+                        </div>
+                        <DialogFooter>
+                            <Button variant="ghost" onClick={() => setIsQuizModalOpen(false)}>Cancel</Button>
+                            <Button onClick={handleGenerateQuiz} disabled={isGeneratingQuiz || selectedLessons.length === 0}>
+                                {isGeneratingQuiz ? <Loader className="animate-spin mr-2 h-4 w-4"/> : <Sparkles className="mr-2 h-4 w-4"/>}
+                                Generate Quiz
+                            </Button>
+                        </DialogFooter>
+                    </>
+                )}
+            </DialogContent>
+        </Dialog>
     </>
   );
 }
-
-    

@@ -5,14 +5,22 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, Loader } from "lucide-react";
+import { User, Loader, MoreVertical } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, QueryDocumentSnapshot, DocumentData } from "firebase/firestore";
+import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
+import type { DocumentData, QueryDocumentSnapshot } from "firebase/firestore";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface AppUser {
     uid: string;
     photoURL?: string;
-    displayName?: string;
+    fullName?: string;
     email?: string;
     metadata?: {
         creationTime?: string;
@@ -24,36 +32,33 @@ export default function AdminUsersPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchUsers = async () => {
-        try {
-            // In a real production app, you would have strict Firestore rules
-            // to ensure only authenticated admins can perform this query.
-            const usersCollection = collection(db, "users");
-            const userSnapshot = await getDocs(usersCollection);
-            const userList = userSnapshot.docs.map((doc: QueryDocumentSnapshot<DocumentData>) => {
-                const data = doc.data();
-                return {
-                    uid: doc.id,
-                    displayName: data.fullName, // Using fullName from profile settings
-                    email: data.email,
-                    photoURL: data.photoURL,
-                    // Firestore timestamps need to be handled carefully.
-                    // This is a simplified example.
-                    metadata: {
-                        creationTime: new Date().toLocaleDateString() // Placeholder, real implementation would need user creation date
-                    }
-                };
-            });
-            setUsers(userList);
-        } catch (error) {
-            console.error("Error fetching users:", error);
-            // Handle error (e.g., show a toast notification)
-        } finally {
-            setIsLoading(false);
-        }
-    };
+    // In a real production app, you would have strict Firestore rules
+    // to ensure only authenticated admins can perform this query.
+    const usersQuery = query(collection(db, "users"), orderBy("fullName", "asc"));
     
-    fetchUsers();
+    const unsubscribe = onSnapshot(usersQuery, (snapshot) => {
+        const userList = snapshot.docs.map((doc: QueryDocumentSnapshot<DocumentData>) => {
+            const data = doc.data();
+            return {
+                uid: doc.id,
+                fullName: data.fullName,
+                email: data.email,
+                photoURL: data.photoURL,
+                // Firestore timestamps need to be handled carefully.
+                // This is a simplified example.
+                metadata: {
+                    creationTime: new Date().toLocaleDateString() // Placeholder
+                }
+            };
+        });
+        setUsers(userList);
+        setIsLoading(false);
+    }, (error) => {
+        console.error("Error fetching users:", error);
+        setIsLoading(false);
+    });
+    
+    return () => unsubscribe();
   }, []);
 
   const getFallback = (name?: string) => name ? name.charAt(0).toUpperCase() : <User />;
@@ -89,6 +94,7 @@ export default function AdminUsersPage() {
                     <TableHead>Display Name</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Joined Date</TableHead>
+                    <TableHead><span className="sr-only">Actions</span></TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -97,12 +103,29 @@ export default function AdminUsersPage() {
                         <TableCell>
                              <Avatar>
                                 <AvatarImage src={user.photoURL} />
-                                <AvatarFallback>{getFallback(user.displayName)}</AvatarFallback>
+                                <AvatarFallback>{getFallback(user.fullName)}</AvatarFallback>
                             </Avatar>
                         </TableCell>
-                        <TableCell className="font-medium">{user.displayName || 'N/A'}</TableCell>
+                        <TableCell className="font-medium">{user.fullName || 'N/A'}</TableCell>
                         <TableCell>{user.email}</TableCell>
                         <TableCell>{user.metadata?.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString() : 'N/A'}</TableCell>
+                        <TableCell>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                <span className="sr-only">Open menu</span>
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem>View Details</DropdownMenuItem>
+                              <DropdownMenuItem>Edit User</DropdownMenuItem>
+                              <DropdownMenuItem className="text-destructive">
+                                Delete User
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
                     </TableRow>
                     ))}
                 </TableBody>

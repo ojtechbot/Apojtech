@@ -21,17 +21,21 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     const fetchCounts = async () => {
-      const coursesCol = collection(db, "courses");
-      const usersCol = collection(db, "users");
-      const assignmentsCol = collection(db, "assignments");
-      
-      const courseSnap = await getCountFromServer(coursesCol);
-      const userSnap = await getCountFromServer(usersCol);
-      const assignmentSnap = await getCountFromServer(assignmentsCol);
+      try {
+        const coursesCol = collection(db, "courses");
+        const usersCol = collection(db, "users");
+        const assignmentsCol = collection(db, "assignments");
+        
+        const courseSnap = await getCountFromServer(coursesCol);
+        const userSnap = await getCountFromServer(usersCol);
+        const assignmentSnap = await getCountFromServer(assignmentsCol);
 
-      setCourseCount(courseSnap.data().count);
-      setUserCount(userSnap.data().count);
-      setAssignmentCount(assignmentSnap.data().count);
+        setCourseCount(courseSnap.data().count);
+        setUserCount(userSnap.data().count);
+        setAssignmentCount(assignmentSnap.data().count);
+      } catch (error) {
+        console.error("Error fetching counts: ", error);
+      }
     };
 
     fetchCounts();
@@ -40,6 +44,8 @@ export default function AdminDashboard() {
     const unsubscribe = onSnapshot(assignmentsQuery, (snapshot) => {
         const assignmentsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Assignment);
         setRecentAssignments(assignmentsData);
+        setIsLoading(false);
+    }, () => {
         setIsLoading(false);
     });
 
@@ -175,5 +181,3 @@ export default function AdminDashboard() {
     </div>
   );
 }
-
-    

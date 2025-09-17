@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -13,6 +13,7 @@ import { Eye, EyeOff, Loader } from "lucide-react";
 import Link from "next/link";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
@@ -21,18 +22,33 @@ export default function AdminLoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    // If the user is already logged in as an admin, redirect them away from the login page.
+    if (!loading && user && user.email === "aziptechinc@gmail.com") {
+      router.replace('/admin/dashboard');
+    }
+  }, [user, loading, router]);
+
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     
-    // In a real application, you would want to verify if the user has admin privileges
-    // on your backend after they successfully authenticate with Firebase.
-    // For this demo, we'll assume any successful login is a potential admin,
-    // but the root layout will still perform the final check.
-
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      
+      if (userCredential.user.email !== "aziptechinc@gmail.com") {
+         toast({
+            variant: "destructive",
+            title: "Access Denied",
+            description: "This account does not have admin privileges.",
+        });
+        await auth.signOut();
+        return;
+      }
+
       toast({
         title: "Login Successful",
         description: "Redirecting to admin dashboard...",

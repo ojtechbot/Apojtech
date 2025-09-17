@@ -3,11 +3,10 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BookOpen, ShieldCheck, Users, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, ShieldCheck, Users, Zap, Star, Quote } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { courses } from "@/lib/data";
-import { WelcomeBanner } from "./welcome-banner";
 import {
   Carousel,
   CarouselContent,
@@ -16,7 +15,8 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import banners from "@/lib/placeholder-images.json";
+import banners from "@/app/lib/placeholder-images.json";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const features = [
   {
@@ -41,9 +41,33 @@ const features = [
   },
 ];
 
+const testimonials = [
+  {
+    name: "Alex Johnson",
+    role: "Frontend Developer",
+    avatar: "https://i.pravatar.cc/150?u=alex-johnson",
+    text: "The React course was a game-changer for me. The hands-on projects in the playground made all the difference. I landed my dream job just a month after completing it!",
+    stars: 5,
+  },
+  {
+    name: "Samantha Lee",
+    role: "UX/UI Designer",
+    avatar: "https://i.pravatar.cc/150?u=samantha-lee",
+    text: "As a designer, understanding HTML and CSS deeply was crucial. The instructors are fantastic and the community is so supportive. Highly recommended!",
+    stars: 5,
+  },
+  {
+    name: "Mike Chen",
+    role: "Aspiring Coder",
+    avatar: "https://i.pravatar.cc/150?u=mike-chen",
+    text: "I started with zero coding knowledge. The 'HTML for Absolute Beginners' course was perfectly paced and easy to follow. I'm now confidently building my own web pages.",
+    stars: 4,
+  }
+];
+
 export default function Dashboard() {
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-12 sm:gap-16 md:gap-24">
       <Carousel
         opts={{
           loop: true,
@@ -73,7 +97,7 @@ export default function Dashboard() {
                       </Link>
                     </Button>
                   </div>
-                  <div className="hidden md:block h-full">
+                  <div className="hidden md:block h-[350px]">
                     <Image
                       src={`https://picsum.photos/seed/${banner.seed}/${banner.width}/${banner.height}`}
                       alt={banner.title}
@@ -106,7 +130,7 @@ export default function Dashboard() {
               key={course.id}
               className="flex flex-col overflow-hidden group"
             >
-              <div className="relative">
+              <div className="relative overflow-hidden">
                 <Image
                   src={course.image}
                   alt={course.title}
@@ -120,7 +144,7 @@ export default function Dashboard() {
                 <h3 className="font-headline text-lg h-14 mb-2">
                   {course.title}
                 </h3>
-                <p className="text-sm text-muted-foreground flex-grow">
+                <p className="text-sm text-muted-foreground flex-grow line-clamp-3">
                   {course.description}
                 </p>
                 <Button asChild className="mt-4 w-full">
@@ -153,6 +177,66 @@ export default function Dashboard() {
             </Card>
           ))}
         </div>
+      </section>
+
+       <section>
+        <h2 className="text-3xl font-bold text-center font-headline mb-2">
+          What Our Students Say
+        </h2>
+        <p className="text-muted-foreground text-center mb-8 max-w-2xl mx-auto">
+          Thousands of learners have found success with our courses. Here's what they have to say.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {testimonials.map((testimonial) => (
+            <Card key={testimonial.name} className="flex flex-col p-6">
+              <CardContent className="p-0 flex-grow">
+                <div className="flex items-center mb-4">
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      className={cn(
+                        "h-5 w-5",
+                        i < testimonial.stars ? "text-amber-400 fill-amber-400" : "text-muted-foreground"
+                      )}
+                    />
+                  ))}
+                </div>
+                <Quote className="h-6 w-6 text-primary/30 mb-2" />
+                <p className="text-muted-foreground italic mb-4">"{testimonial.text}"</p>
+              </CardContent>
+              <div className="flex items-center gap-4 mt-auto">
+                <Avatar>
+                  <AvatarImage src={testimonial.avatar} />
+                  <AvatarFallback>{testimonial.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <p className="font-semibold">{testimonial.name}</p>
+                  <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <Card className="bg-gradient-to-br from-primary/80 to-primary text-primary-foreground overflow-hidden">
+            <div className="p-8 md:p-12 grid md:grid-cols-2 items-center gap-8">
+                <div className="space-y-4">
+                    <h2 className="text-3xl font-bold font-headline">Ready to Start Learning?</h2>
+                    <p className="text-primary-foreground/80">
+                        Create an account today and join thousands of students who are building their future with APOJ LMS.
+                    </p>
+                </div>
+                <div className="flex justify-start md:justify-end">
+                     <Button asChild size="lg" variant="secondary" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+                      <Link href="/auth">
+                        Sign Up for Free <ArrowRight className="ml-2 h-5 w-5" />
+                      </Link>
+                    </Button>
+                </div>
+            </div>
+        </Card>
       </section>
     </div>
   );

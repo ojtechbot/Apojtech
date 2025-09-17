@@ -1,10 +1,9 @@
-
 "use client";
 
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { BookOpen, Search } from "lucide-react";
 import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
 import { CourseImageFallback } from "@/components/course-image-fallback";
@@ -36,5 +35,3 @@ export function WelcomeBanner() {
         </Card>
     )
 }
-
-    

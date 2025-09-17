@@ -1,42 +1,68 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Default deny all reads and writes to all documents
-    match /{document=**} {
-      allow read, write: if false;
-    }
-
-    // Allow anyone to read from the assignments collection
-    // Allow only authenticated users to write to the assignments collection
-    match /assignments/{assignmentId} {
+    
+    // Courses are publicly readable, but only admins should write.
+    // For now, we'll keep writes restricted.
+    match /courses/{courseId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if false; // Future: request.auth != null && request.auth.token.email == 'aziptechinc@gmail.com';
+    }
+    
+    // Lessons subcollection within courses
+    match /courses/{courseId}/lessons/{lessonId} {
+      allow read: if true;
+      allow write: if false; // Future: admin only
     }
 
-    // Allow authenticated users to read and write to their own user document
+    // Users can only read/write their own profile data.
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
+    
+    // Users can only manage their own playground data.
+    match /playgrounds/{userId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
 
-    // Allow authenticated users to read and write editor requests
-    match /editorRequests/{requestId} {
-      allow read, write: if request.auth != null;
+    // Assignments are specific to users.
+    // Reading a single assignment is allowed if you are the user it's assigned to.
+    // Listing assignments should be done via queries secured by rules.
+    match /assignments/{assignmentId} {
+      allow read: if request.auth != null && resource.data.studentEmail == request.auth.token.email;
+      allow write: if request.auth != null && request.auth.token.email == 'aziptechinc@gmail.com'; // Admin create
+      allow update: if request.auth != null && resource.data.studentEmail == request.auth.token.email; // Student submit
+    }
+
+    // Notifications can be read by their recipient or by anyone if global.
+    match /notifications/{notificationId} {
+       allow read, write: if request.auth != null; // Simplified for now
     }
     
-    // Allow anyone to read discussions
-    // Allow authenticated users to create discussions
-    match /discussions/{discussionId} {
-      allow read: if true;
+    // Discussion posts can be read by any authenticated user.
+    // Users can only create posts, not modify/delete others' posts.
+    match /discussions/{postId} {
+      allow read: if request.auth != null;
       allow create: if request.auth != null;
-      // Only allow the author to update/delete their post
-      allow update, delete: if request.auth != null && resource.data.authorId == request.auth.uid;
+      // Allow update only for reply counts, by authenticated users
+      allow update: if request.auth != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyCount']);
+    }
+    
+    match /discussions/{postId}/replies/{replyId} {
+        allow read, create: if request.auth != null;
     }
 
-    // Allow authenticated users to create replies
-    // Allow anyone to read replies
-    match /discussions/{discussionId}/replies/{replyId} {
-       allow read: if true;
+    // Payment and request submissions can be created by authenticated users.
+    // Reading/updating should be admin-only.
+    match /tutorialPayments/{paymentId} {
+        allow create: if request.auth != null;
+        allow read, update: if request.auth != null && request.auth.token.email == 'aziptechinc@gmail.com';
+    }
+
+    match /editorRequests/{requestId} {
        allow create: if request.auth != null;
+       allow read, update: if request.auth != null && request.auth.token.email == 'aziptechinc@gmail.com';
     }
   }
 }
